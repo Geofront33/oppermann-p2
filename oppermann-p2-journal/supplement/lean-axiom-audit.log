@@ -1,0 +1,8 @@
+oppermann_p2 : Target
+row_count : rows.length = 99
+OppermannP2.HalfTerminalQuadratic.ExtendedCover.rowAt_cover {n : ℕ} (band : InFiniteScore 29504 31296 n) :
+  ∃ i, InFiniteScore (rowAt i).lo (rowAt i).hi n
+'OppermannP2.oppermann_p2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OppermannP2.stock64_bridge_p2_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OppermannP2.stock64_bridge_wheel_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final theorem selects one of 99 height rows. Legacy wide row ledgers are absent.

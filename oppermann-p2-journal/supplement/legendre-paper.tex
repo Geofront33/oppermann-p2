@@ -1,0 +1,2663 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[hmargin=1.10in,vmargin=1.04in]{geometry}
+\usepackage{amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A prime or semiprime between consecutive squares},pdfauthor={Ruixin Wang}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\title[A prime or semiprime between consecutive squares]{A prime or semiprime between consecutive squares}
+\author{Ruixin Wang}
+\date{}
+\subjclass[2020]{Primary 11N25, 11N36}
+\keywords{Almost primes, short intervals, weighted sieve, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+For every positive integer \(n\), the interval \((n^2,(n+1)^2)\) contains a prime or a product of two distinct primes. We give a computer-assisted proof. In the finite range, prime-gap bounds and a weighted sieve for a triangular window give lower bounds for individual square intervals. At intermediate heights, bilinear estimates for reciprocal exponential sums control the discrepancy of the sieve. At large heights, an explicit linear sieve and three integrals give a uniform positive lower bound after the contribution of repeated prime factors is removed. The accompanying programs verify the finite inequalities with directed rounding.
+
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Write \(\Omega(m)\) for the number of prime factors of \(m\), counted with multiplicity, with \(\Omega(1)=0\). An integer with \(\Omega(m)=2\) is a semiprime. Throughout, put
+\[
+ I_n=\{n^2+1,\ldots,n^2+2n\},\qquad X=n^2+2n .
+\]
+Thus the endpoints of the square interval are excluded.
+
+\begin{theorem}\label{thm:main}
+For every integer \(n\ge1\) there exists \(m\) such that
+\[
+             n^2<m<(n+1)^2,\qquad 1\le\Omega(m)\le2 .
+\]
+\end{theorem}
+
+In the semiprime case the two factors are necessarily distinct, since the square of an integer cannot belong to \(I_n\). Legendre's conjecture asks for a prime in every \(I_n\).
+
+Chen obtained the two-factor assertion for all sufficiently large \(n\) in his work on almost primes in short intervals \cite{chen}. For every positive \(n\), Dudek and Johnston proved the four-factor result \cite[Theorem~1.2]{dudekjohnston}. Campbell proved the three-factor result and obtained the two-factor conclusion throughout \(n^2\le10^{31}\) \cite[Theorem~1.1 and Lemma~2.1]{campbell}. Theorem~\ref{thm:main} gives the two-factor conclusion for every \(n\).
+
+The interval \(I_n\) contains \(2n\) integers and its right endpoint is of order \(n^2\). Summing an error of order one for each sieve divisor can exhaust the main term. We use a triangular weight to retain the sign and size of the divisibility errors. A further constraint enters through the prime factors themselves. If a squarefree \(m\le X\) has at least three prime factors, the sum of the logarithms of any three of them is at most \(\log X\). Section~\ref{sec:criteria} uses this constraint to turn a positive weighted sum into a prime or semiprime in \(I_n\).
+
+Section~\ref{sec:finite} treats \(n<2^{262}\). Bounds for prime gaps cover the initial range. A weighted sieve then treats 133 consecutive intervals of \(128\log_2(n+1)\), followed by joint estimates for the contributions of smaller prime divisors. The integer recurrences for these estimates are in Appendix~\ref{sec:finite-algorithm}. For \(524\le\log_2 X<3608\), Section~\ref{sec:large} combines a lower bound for the sieved mass with estimates for single prime divisors and pairs of prime divisors. Section~\ref{app:standalone-tail} treats \(\log X\ge2500\). Here a factorization of the sieve divisors permits a bilinear estimate for the discrepancies at the two endpoints of \(I_n\). The last two ranges overlap.
+
+\subsection{External estimates}\label{sec:inputs}
+Write \(\theta(x)=\sum_{p\le x}\log p\) and \(\pi(x)=\#\{p\le x\}\), with \(p\) always prime in these expressions. All unqualified logarithms are natural. We use the following four estimates for the distribution of primes.
+\begin{enumerate}
+\item There is a single real constant \(C\) such that for every real \(x\ge2\,278\,383\),
+\[
+ \left|\sum_{p\le x}\frac1p-\log\log x-C\right|
+                  \le \frac{1}{5(\log x)^3}.
+\]
+Here \(C\) is the Meissel--Mertens constant. Theorem~2 and Section~1.3 of \cite{mertens-sums} give a constant below \(0.2\) at this threshold, recovering the bound stated in \cite[Theorem~5.6]{dusart}.
+\item For every real \(x\ge2\),
+\[
+             |\theta(x)-x|\le\frac{151.3x}{(\log x)^4}.
+\]
+The case \(k=4\) of \cite[Theorem~1 and the discussion following Table~4]{chebyshev-sharper} gives this bound, also stated in \cite[Theorem~4.2]{dusart}.
+\item For \(1427\le x\le10^{19}\),
+\[
+                  0\le x-\theta(x)\le1.95\sqrt{x}.
+\]
+We use B\"uthe's estimate \cite[Theorem~2]{buthe} with the endpoint in \cite[Proposition~2.1]{lichtman-pomerance}. Its applications below start at \(2^{22}\).
+\item For reals \(x>0,\ y>1\),
+\[
+         \pi(x+y)-\pi(x)\le\frac{2y}{\log y}.
+\]
+This is the Montgomery--Vaughan form of the Brun--Titchmarsh bound with modulus one \cite[Theorem~2, (1.12)]{mv}.
+\end{enumerate}
+These published results apply with their stated real endpoints. In particular, replacing \(x\) by its integer floor in the index set \(\{p:p\le x\}\) preserves both the reciprocal sum and the prime count.
+
+
+\subsection{Reciprocal masses of prime intervals}\label{sec:reciprocal}
+Write \(P(x)=\sum_{p\le x}1/p\). Three elementary consequences of the external estimates will be used when the individual primes in a sieve block are too large to enumerate.
+
+\begin{lemma}\label{lem:primeblock}
+For \(x_0\ge2278383\) and \(x\ge x_0\), one has
+\[
+ \left|P(x)-P(x_0)-\log\frac{\log x}{\log x_0}\right|
+ \le \frac{1}{5\log^3 x}+\frac{1}{5\log^3 x_0}.
+\]
+For \(2\le a\le b\), \(\log a\ge t\ge26\), and \(\log(b/a)\le0.7\), an independent bound is
+\[
+ \left|P(b)-P(a)-\log\frac{\log b}{\log a}\right|\le\frac{650}{t^5}.
+\]
+\end{lemma}
+\begin{proof}
+For the first bound subtract the reciprocal-sum estimates at \(x\) and \(x_0\). For the second write \(E(v)=\theta(v)-v\) and \(g(v)=1/(v\log v)\). Partial summation gives the exact error \(g(b)E(b)-g(a)E(a)-\int_a^b g'(v)E(v)\,dv\). The bound for \(\theta\) gives at most \(151.3/t^5\) in absolute value at each endpoint. Since \(-g'(v)=(1+\log v)/(v^2\log^2v)\), the absolute integrand is at most \(302.6/(vt^5)\). The sum of the three bounds is less than \(650/t^5\).
+\end{proof}
+
+For the fine mesh below, put \(x_k=2^{k/128}\). If \(k>128\), \(x_k\) cannot be prime, since \(x_k^{128}=2^k\) would force that prime to equal 2. Thus either choice of open endpoint gives the same prime sums. Let \(k_0=2816\), \(K>k_0\), and \(F_k=\max_{k\le j<K} f_j\) for nonnegative \(f_j\). The total charge from a prime in bin \(k\) is at most \(f_k/p\). Lemma~\ref{lem:primeblock} bounds each partial sum of the masses starting at \(x_{k_0}=2^{22}\) by its logarithmic model plus \(2/(5\log^3 x_{k_0})\). Setting \(F_K=0\), summation by parts multiplies these partial sums by the nonnegative differences \(F_j-F_{j+1}\). The model increment is \(\log(1+1/k)\le1/k\). The errors telescope with total coefficient \(F_{k_0}\). It follows that
+\begin{equation}\label{eq:prime-suffix}
+ \sum_{k=k_0}^{K-1}\ \sum_{x_k\le p<x_{k+1}}\frac{f_k}{p}
+ \le \sum_{k=k_0}^{K-1}\frac{F_k}{k}
+       + \frac{400000F_{k_0}}{1518^3},
+\end{equation}
+where \(\log 2>0.69\) gives the rational coefficient. This proves the outward-rounded upper sum used in the finite calculation.
+
+Some blocks are defined by their reciprocal mass. Put \(P_0=2^{25}\), \(v_0=3200\), and \(C(v_0)=P_0\). For \(v>v_0\), take \(C(v)\) to be the first prime for which \(P(C(v))-P(P_0)\ge\log(v/v_0)\). Its existence follows from the first bound of Lemma~\ref{lem:primeblock}. For every \(x\ge P_0\), the error in that bound is less than \(1/12001\), using \(\log2>0.69\). Write \(a(v)=\lceil v/12000\rceil\). Evaluating at \(x_{v+a(v)}\) and at \(x_{v-a(v)}\) shows that
+\[
+                x_{v-a(v)}<C(v)\le x_{v+a(v)}
+\]
+whenever the lower argument is at least \(P_0\). Indeed \(\log(1+1/12000)>1/12001\) and \(-\log(1-a(v)/v)>a(v)/v\). The excess over the target at \(C(v)\) lies between zero and \(1/C(v)\). The reciprocal mass of the block \((C(u),C(v)]\) is therefore \(\log(v/u)\) plus the difference of two excesses with known signs and bounds. This constructs genuine disjoint sets of primes even when the primes at their endpoints have not been enumerated.
+
+Finally, for a block \(B\) put \(e_j(B)=\sum_{|A|=j,A\subset B}\prod_{p\in A}p^{-1}\) and \(e_0=1\). Given \(l\le\sum_{p\in B}1/p\le u\) and \(P_-\le p\le P_+\), its coefficients satisfy
+\begin{equation}\label{eq:symmetric}
+ \frac{(l-(j-1)/P_-)_+}{j}\,e_{j-1}\le e_j\le
+ \frac{(u-(j-1)/P_+)_+}{j}\,e_{j-1}.
+\end{equation}
+Count an ordered choice of a \((j-1)\)-subset and one more prime, with weight equal to the reciprocal of their product. Each \(j\)-subset occurs \(j\) times. The unused mass is the total mass less that of the chosen subset. The same argument gives the upper bound \(ue_{j-1}/j\) whenever only \(P_-\) is used. These estimates and ordinary integer sieving for explicitly enumerated primes give the coefficients used below.
+
+\begin{lemma}\label{lem:volume}
+If \(z\ge 2^{22}\), the sieve density \(V(z)=\prod_{p<z}(1-1/p)\) satisfies \(V(z)\log z>0.56\). In particular \(V(e^{0.124 L})>4/L\) for \(L\ge2500\), and \(1/V(2^{Z/4})<0.31Z\) when \(Z\ge88\).
+\end{lemma}
+\begin{proof}
+Let \(x_0=2^{22}\). The following four-line calculation gives a lower bound for its product. Set \(q=2^{60}\) and \(b=q\). Mark all integers \(2,\dots,x_0-1\) as candidates. For each still marked \(j\le\sqrt{x_0-1}\), unmark \(j^2,j^2+j,\dots\). For each remaining \(p\), in increasing order, set \(b\leftarrow\lfloor b(p-1)/p\rfloor\). The resulting integers are
+\[
+       \#\{p<x_0\}=295947,\qquad b=42447883614880862 .
+\]
+Each floor is taken downwards, so \(V(x_0)\ge b/q\). For \(0<t<1\), the series for \(-\log(1-t)\) is at most \(t+t^2/(1-t)\). For \(p>x_0\) the sum of the second terms is bounded by \(\sum_{k>x_0}1/(k(k-1))=1/x_0\). Lemma~\ref{lem:primeblock} now gives
+\[
+  V(z)\log z\ \ge\frac bq\,\log x_0\,
+      \exp\!\left(-\frac{2}{5\log^3 x_0}-\frac1{x_0}\right)>0.56 .
+\]
+For the last inequality use \(0.6931<\log2<0.6932\) and \(e^{-t}\ge1-t\). Both specializations follow by substitution.
+\end{proof}
+
+\section{From a positive sieve sum to an integer in the interval}\label{sec:criteria}
+
+Call \(m\) \emph{\(z\)-rough} if every prime divisor of \(m\) is at least \(z\). Repeated factors require a separate estimate because the prime sums in the weights run over distinct divisors. The square endpoints give a convenient count valid throughout the proof.
+
+\begin{lemma}\label{lem:squares}
+For \(n\ge1\) and real \(z>1\), the number of \(z\)-rough integers in \(I_n\) divisible by a prime square is at most
+\[
+                  E(n,z)=\frac{2n}{z-1}+2X^{1/3}.
+\]
+\end{lemma}
+\begin{proof}
+Put \(T=\lfloor X^{1/3}\rfloor\). For each integer \(q\) with \(\lceil z\rceil\le q\le T\) there are at most \(2n/q^2+1\) multiples of \(q^2\) in \(I_n\). The sum of the terms \(1/q^2\) is bounded by \(1/(z-1)\), by comparison with \(1/(q-1)-1/q\). For larger \(q\) write \(m=dq^2\). Then \(1\le d<X^{1/3}\). For each fixed \(d\), the integer \(q\) belongs to the open interval \((n/\sqrt d,(n+1)/\sqrt d)\) of length at most one. This contributes at most \(T\) further possibilities, giving the stated bound.
+\end{proof}
+
+Let \(s(t)\) be a positive multiple of \(\log_2 t\). Take \(Y>0\)
+and \(J\ge s(X)\) with \(V=J-2Y\le s(z)\) and \(\lambda=3Y-J\ge0\).
+For a \(z\)-rough \(m\in I_n\), write \(P(m)\) for the set of its
+distinct prime factors, \(a\) for its least prime factor, and
+\(\tau_p=s(p)\). Put
+\[
+          D(t)=(Y-t)_+,\qquad R(x,t)=(J-Y-x-t)_+ ,
+          \qquad v_+=\max(v,0).
+\]
+For the dyadic sieve define
+\[
+ W_2(m)=\lambda-\sum_{p\in P(m)}D(\tau_p)
+                   +\sum_{p\in P(m),\,p>a}R(\tau_a,\tau_p).
+\]
+For the finite sieve define \(\lambda-U(m)\), where
+\(U(m)=\sum_{p\in P(m)}u_p(m)\) and
+\[
+ u_p(m)=
+ \begin{cases}
+ D(\tau_p),&p=a,\\
+ 0,&\exists\,q,r\in P(m),\ q<r<p,\ \tau_q+\tau_r<J-Y,\\
+ \min\{D(\tau_p),\tau_a-V\},&\text{otherwise}.
+ \end{cases}
+\]
+
+\begin{lemma}\label{lem:three}
+Both weights are at most \(\lambda\) and have equal positive parts.
+If \(m\) has at least three distinct prime factors, both weights are
+nonpositive.
+\end{lemma}
+\begin{proof}
+Since \(\tau_a\ge V\), the charges \(u_p(m)\) and the net charges
+\(D(t)-R(\tau_a,t)=\min\{D(t),\tau_a-V\}\) are nonnegative.
+Suppose that the two least factors have scores \(x,y\) with
+\(x+y<J-Y=Y+V\). Then \(x,y<Y\). In both weights their net charges
+are \(Y-x\) and \(x-V\), which sum to \(\lambda\). In the finite
+weight all subsequent charges vanish, and in the dyadic weight they
+are nonnegative. Thus both positive parts are zero.
+
+In the other case every pair has score sum at least \(J-Y\), or there
+is only one prime factor. Each charge is then \(D(\tau_p)\) in both
+weights. For three or more distinct primes, their scores sum to at
+most \(s(m)\le J\), so the charges sum to at least
+\(|P(m)|Y-\sum_{p\in P(m)}\tau_p\ge\lambda\).
+\end{proof}
+
+Section~\ref{sec:large} uses \(s(t)=4\log_2 t\) for the dyadic sieve, and
+Section~\ref{sec:finite} uses \(s(t)=128\log_2 t\) for the finite sieve.
+The pair lower bound retains only selected terms. If \(m=pqk,\ p<q\) are primes, and every prime dividing \(k\) exceeds \(p\), then \(p=a\). For each fixed \(m\) this selects at most one term for a given \(q\). Rounding the sum of the two prime scores upwards decreases the refund. These observations permit the estimation of a pair contribution on a rectangle of primes and explain the direction of rounding.
+
+\begin{proposition}\label{prop:fixed}
+Let \(\mathcal S\) be any set of \(z\)-rough integers in \(I_n\) with weights \(0\le w(m)\le1\). Denote the sum of \(w\) by \(A\), and the \(w\)-weighted sums of the single charges and pair refunds in \(W_2\) by \(D_*\) and \(R_*\), respectively. If
+\[
+             \lambda A-D_*+R_*-\lambda E(n,z)>0 ,
+\]
+then \(I_n\) contains a prime or a semiprime.
+
+More precisely, take a real normalization \(N>0\), an integer \(Q\ge1\), nonnegative integers \(B,\ell\), and integers \(M,F,e\). Suppose
+\[
+\begin{gathered}
+ BN\le QA,\qquad \ell Y\le Q\lambda,\qquad QD_*\le MYN,\\
+ FYN\le QR_*,\qquad Q\lambda E(n,z)\le eYN .
+\end{gathered}
+\]
+It suffices that
+\begin{equation}\label{eq:fixed}
+                 \lfloor B\ell/Q\rfloor-M+F-e>0 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+In the absence of a witness all squarefree \(m\in\mathcal S\) contribute at most zero by Lemma~\ref{lem:three}. Each remaining integer contributes at most \(\lambda\), and Lemma~\ref{lem:squares} bounds their number. For the integer criterion multiply the real difference by \(Q/(YN)>0\). Its first term is at least \(B\lambda/Y\ge B\ell/Q\). Substituting the other three inequalities gives \eqref{eq:fixed} as a lower bound.
+\end{proof}
+
+\section{The finite range below \texorpdfstring{\(2^{262}\)}{2 to the power 262}}\label{sec:finite}
+
+For a closed score interval \([l,h]\), the range to be proved is precisely
+\[
+                 2^l\le (n+1)^{128}\le 2^h .
+\]
+Write \(s(u)=128\log_2 u\) for \(u>0\). We use logarithms to describe the
+sieve, and integer powers to join neighboring ranges. We shall show that every
+\(1\le n<2^{262}\) has a prime or a product of two primes in
+\(I_n=(n^2,(n+1)^2)\cap\mathbb Z\).
+
+\subsection{The initial range}
+
+A prime gap bound supplies products in the first square intervals. Write
+\(H_0=2^{26}\) and \(G=256\). A segmented sieve of Eratosthenes
+checks that for every real \(2\le t\le H_0\) there is a prime in
+\((t,t+G]\). To verify this assertion, start at 2, sieve through the
+first prime above \(H_0\), and check that consecutive primes differ
+by at most \(G\). The same test on a local interval \([A,B]\) starts
+at the last prime at or below \(A\) and ends at the first above \(B\).
+
+If \(p\) is prime, \(2\le n^2/p\le H_0\), and \(Gp<2n+1\), this
+bound gives a prime \(q>n^2/p\) with \(pq\le n^2+Gp<(n+1)^2\).
+For \(n=1\) take 2. For \(2\le n\le256\) take \(p=2\) and check the
+next prime above \(n^2/2\) directly. For \(256\le n\le11000\) use
+\(p=2\), and for \(11000\le n\le50000\) use \(p=41\).
+For \(50000\le n\le300000\), take the first prime above \(n^2/H_0\).
+Then \(p\le n^2/H_0+G\) and \(2\le n^2/p<H_0\). The inequality
+\(G(n^2/H_0+G)<2n+1\) follows from the two endpoints by concavity of
+the difference between the right and left sides.
+
+For \(N=300000\cdot2^j\), \(0\le j<14\), put \(S=512\), \(A=SN\), and
+\[
+ B=A+\left\lfloor\frac{GS^2N}{N-GS}\right\rfloor+1 .
+\]
+The local sieve checks that every \(t\in[A,B]\) has a prime in
+\((t,t+S]\). For \(N\le n\le2N\) we have
+\(2\le n^2/B<H_0\) by checking \(2B\le N^2\) and \(4N^2<H_0B\)
+at each of the fourteen values of \(N\). The choice of \(B\) gives
+\(N^2(B-A)>GAB\). The first prime \(p>n^2/B\) therefore satisfies
+\(p\le n^2/B+G<n^2/A\). Apply the local bound at \(t=n^2/p\)
+to obtain a prime \(q\) with
+\[
+       n^2<pq\le n^2+Sp\le n^2+Sn^2/A\le n^2+2n .
+\]
+The last band ends at \(4\,915\,200\,000\), beyond the starting point
+\(n=2^{32}-1\) of the grouped sieve. The numerical supplement
+recomputes the prime gaps and the endpoint comparisons.
+
+\subsection{The interval weight and the sieve bounds}
+
+Put \(H=2n+1\), \(R=H/2\), \(c=n^2+R\), and \(Q=2^{43}\). We use the weight
+\[
+                g(m)=2(1-|m-c|/R)_+,\qquad x_+=\max(x,0).
+\]
+It has peak two and vanishes at both square endpoints. The bounds on
+its sums over divisibility classes come from the two slopes of the
+tent in each residue class, as calculated in Appendix~\ref{sec:finite-algorithm}.
+
+To bound the sieved sum, group the inclusion--exclusion terms by the number of prime factors.
+For a finite set \(P\) of primes and an integer \(v\ge0\), put
+\[
+ T_v(m)=\sum_{i=0}^v(-1)^i
+     \sum_{\substack{A\subseteq P\\ |A|=i}}
+       \mathbf{1}_{\prod_{p\in A}p\mid m}.
+\]
+If \(m\) has \(a>0\) distinct factors in \(P\), the inner sum is
+\(\binom ai\), and \(T_v(m)=(-1)^v\binom{a-1}v\).
+For \(a=0\), \(T_v(m)=1\). Thus odd orders give lower bounds and even
+orders upper bounds for avoidance of \(P\). Multiplication by a
+nonnegative weight and summation preserves the inequalities.
+\subsection{A pointwise criterion for the prime-factor weights}\label{sec:joint-criterion}
+
+Greaves's weighted linear sieve distinguishes integers with zero or
+one prime divisor below a cutoff \cite[(2.9)--(2.10)]{greaves}.
+Here the charge assigned to a prime factor depends on the scores of
+the smaller prime factors of the same integer.
+
+Let \(\mathcal R\) consist of the \(z\)-rough integers in \(I_n\).
+We use the charges \(u_p(m)\) from Section~\ref{sec:criteria}.
+When \(\tau_p<Y\) and there is no earlier pair with score sum below
+\(J-Y\), the product of the factors
+\(\min\{1,(\tau_q-V)/(Y-\tau_p)\}\) over \(q\in P(m)\) with \(q<p\)
+has at most one factor less than one. Indeed, if \(q<r<p\) both gave
+such factors, then \(\tau_q+\tau_r<\tau_r+\tau_p<J-Y\).
+If a factor is less than one it comes from \(a\).
+Multiplication by \(Y-\tau_p\) therefore gives \(u_p(m)\), with
+the empty product at \(p=a\).
+
+When \(p^2\mid m\), the least-prime charge is at least
+\((Y-\tau_p)_+\). Thus
+\[
+  (\lambda-U(m))_+\le w(\tau_p),\qquad
+  w(v)=\min\{\lambda,(v-V)_+\}.
+\]
+Consequently the weighted difference
+\begin{equation}\label{eq:finite-joint}
+     \lambda\sum_{m\in\mathcal R} g(m)
+           -\sum_{m\in\mathcal R}g(m)U(m)
+\end{equation}
+can exceed the total allowance for repeated primes only if the interval
+contains a prime or semiprime. By Lemma~\ref{lem:three}, each squarefree
+integer that fails the desired conclusion contributes at most zero.
+
+\subsection{Repeated-prime charges for the triangular weight}
+
+\begin{lemma}\label{lem:tent-squares}
+Let \(z>2\), \(T=\lfloor X^{1/3}\rfloor\), and \(c_0,c_1\ge0\).
+If \(0\le\omega(p)\le\min\{\lambda,c_0+c_1\log(p/z)\}\) for all
+primes \(p\ge z\), then
+\[
+ \sum_{p\ge z}\omega(p)
+       \sum_{\substack{m\in\mathcal R\\p^2\mid m}}g(m)
+ \le \frac{H(c_0+c_1)}{4(z-2)}+4\lambda T .
+\]
+\end{lemma}
+
+\begin{proof}
+For \(0<u<2\) the set where \(g>u\) is an interval of length
+\(H(1-u/2)\). The sum of \(g\) on a lattice of spacing \(d\) is the
+integral, over \(0<u<2\), of the number of its points in that interval.
+This gives the upper bound \(H/d+2\). Each \(m\in\mathcal R\) is odd.
+The odd multiples of \(p^2\) form a lattice of spacing \(2p^2\).
+For \(p\le T\) their contribution is bounded by
+\(\omega(p)(H/(2p^2)+2)\). The extra terms total at most \(2\lambda T\).
+For \(p>T\), the cofactor argument of Lemma~\ref{lem:squares} gives at
+most \(T\) pairs \((m,p)\), each contributing at most \(2\lambda\).
+
+Set \(S(t)=\sum_{p\ge t}p^{-2}\) for \(t\ge z\).
+The primes counted are odd. Integrating \(x^{-2}\) on the successive
+intervals of length two ending at odd integers gives
+\(S(t)\le 1/(2(t-2))\). Since
+\(\log(p/z)=\int_z^p dt/t\), nonnegativity gives
+\[
+ \sum_{p\ge z}\frac{\omega(p)}{p^2}
+ \le c_0 S(z)+c_1\int_z^\infty S(t)\frac{dt}{t}
+ \le \frac{c_0+c_1}{2(z-2)} .
+\]
+For the last step use \(t-2\ge(1-2/z)t\) in the integral. Combining
+the bounds proves the claim.
+\end{proof}
+
+\subsection{Greaves-type product weights on scores from 4096 to 17568}\label{sec:greaves}
+
+For a row \([l,h]\) take \(J=2h\) and \(Y=h\). Thus \(s(m)\le J\),
+\(V=0\) and \(\lambda=Y\) in Section~\ref{sec:joint-criterion}.
+For every prime \(p\mid m\) with \(\tau_p<Y\), its charge is bounded by
+\[
+     (Y-\tau_p)\prod_{q\mid m,\ q<p}
+                   \min\{1,\tau_q/(Y-\tau_p)\},
+\]
+where the product is over primes. The bound also holds when the pair
+condition in the pointwise criterion sets the charge to zero.
+The following table specifies consecutive rows of equal width within
+each score range. The last column is the least integer surplus over the
+rows of that range, in units of \(H/Q\).
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Score range & Width & Rows & \(\log_2 z\) & Least surplus\\
+\midrule
+\([4096,9216]\)   &128&40&10&9979552013\\
+\([9216,15360]\)  &128&48&16&622475921\\
+\([15360,16896]\) &64&24&16&822017757\\
+\([16896,17568]\) &32&21&16&841185334\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Write \(Z=s(z)\), let \(B\) be a lower bound for
+\((Q/H)\sum_{m\in\mathcal R}g(m)\), and for \(Z\le k<Y\) let \(f(k)\) bound
+\[
+  \frac{pQ}{HY}\sum_{\substack{m\in\mathcal R\\p\mid m}} g(m)u_p(m)
+          \qquad(k\le s(p)<k+1).
+\]
+Appendix~\ref{app:greaves} computes these bounds for each entire row.
+Put \(\mathcal P_k=\{p:k\le s(p)<k+1\}\),
+\(c_k=|\mathcal P_k|\) and \(W_k=\sum_{p\in\mathcal P_k}\lceil2^{70}/p\rceil\).
+For \(k<2816=s(2^{22})\) use
+\(M_k=c_k+\lceil W_k/2^{27}\rceil\), so that
+\(M_k/Q\ge\sum_{p\in\mathcal P_k}p^{-1}\). The total prime charge
+in units of \(HY/Q\) is at most
+\[
+       D=\sum_{k=Z}^{2815}\lceil f(k)M_k/Q\rceil+U(f),
+\]
+where \(U(f)\) is the rounded suffix sum in \eqref{eq:large-fee},
+obtained from \eqref{eq:prime-suffix}.
+
+By Lemma~\ref{lem:squares} the number of rough integers having a
+repeated prime factor is at most \(2n/(z-1)+2X^{1/3}\). Since
+\(g\le2\), \(X^{1/3}\le2^{\lceil J/384\rceil}\) and
+\(H\ge2^{\lceil l/128\rceil}\), their contribution divided by
+\(HY/Q\) is at most
+\[
+  C=\left\lceil\frac{2Q}{z-1}\right\rceil+
+    \left\lceil\frac{4Q}{2^{\min(50,\,\lceil l/128\rceil-\lceil J/384\rceil)}}\right\rceil .
+\]
+The table gives the minima of \(B-D-C\). The least of the 133 values is
+\(622475921\) on \([15232,15360]\).
+Thus \eqref{eq:finite-joint} exceeds the allowance for repeated
+prime factors throughout \([4096,17568]\).
+
+\subsection{A common bound for 77 rows}
+
+For \(22316\le s(n+1)\le25600\) there are five row widths
+\(w\in\{64,32,16,8,4\}\). For a row \([l,h]\) of width \(w\),
+write \(l_*\) for the lower endpoint of the last row of that width and
+translate its score variable by \(d=l_*-l\). With \(Y=h-336\), the translated height \(Y+d\)
+is constant in its family. The translated table gives an upper envelope
+\(M_w(j)\) for the integer numerators of the prime weights. The common
+estimate for the upper part of the prime sum uses only two reciprocal
+moments of this envelope.
+
+Take \(K=7552,\ a=(Y+d)K-d(K+d)\). For \(K\le k\le Y\) one has
+\[
+ k\{a(k+d)+d(Y+d)(K+d)\}-(k+d)^2YK
+                     =d^2(k-K)(Y-k)\ge0 .
+\]
+Here \(a\ge0\) on the tabulated rows. Put
+\[
+ A_t(b)=\sum_{j=b}^{Y+d-1}
+      \left\lceil\frac{M_w(j)K^t}{j^{t+1}}\right\rceil
+                          \quad(t=0,1).
+\]
+Dividing the preceding polynomial inequality by \(k(k+d)^2\) bounds a
+reciprocal at \(k\) by a linear combination of the two translated
+reciprocals. Allowing at most two units per score for rounding, the
+upper part of the prime charge is at most
+\[
+ 2(Y-K)+\left\lceil\frac{
+      Ka A_0(K+d)+d(Y+d)(K+d) A_1(K+d)}{Y^2 K^2}\right\rceil .
+\]
+For each row let \(L,U\) be integer upper bounds for the lower-score and
+upper-score prime charges, and let \(C\) be an integer lower bound for the
+available mass after the square allowance, all in units of \(H/Q\).
+The row estimates below give
+\(L\le L_w-1000d,\ U\le U_w-619000d,\ C\ge C_w-620000d\).
+Since \(1000+619000=620000\), every row of width \(w\) satisfies
+\[
+                 C-L-U\ge C_w-L_w-U_w\ge139018 .
+\]
+The last inequality uses one triple \((C_w,L_w,U_w)\) for each of the
+five widths. To construct the five envelopes, use the signed bounds of
+Appendix~\ref{sec:finite-algorithm} with reference score \(25600\),
+reference height \(25328\), and stride four. If \([l_*,h_*]\) is the
+last row of a given width, write \(Y_*=h_*-336\). For each
+\(2048\le j<Y_*\), minimize the marked upper bound at target
+\(Y_*-j\) over the allowed addresses and prefixes specified in that
+appendix. Write \(m_w(j)\) for the positive part of the minimum numerator. If
+several choices attain it, all may be kept. In the low-score scan use
+the least bound obtained by translating them; for an upper estimate it suffices
+to retain any one of them and check its charge. For a preceding row in the
+family, put \(j=k+d\). The identities
+\[
+    k+25600-l=j+25600-l_*,\qquad Y-k=Y_*-j
+\]
+preserve both the address and the residual argument. The active block
+endpoints are at most \(7552\); also \((2h-Y)/2>7552\) throughout
+the family. For \(k\ge7552\) the chosen prefix remains admissible,
+so the endpoint numerator is valid at every translated score. For
+\(k<7552\) shorten the prefix, if necessary, at the last block
+of upper score at most \(k\), leaving the offset unchanged. Read its
+marked upper bound at the same target, take the positive part and divide
+upwards by \(Y\) to get \(f_k\). Set
+\(M_w(j)=\max_{j\le i<Y_*}m_w(i)\) for \(j\ge K=7552\).
+
+Here are the remaining operations in the lower part of the sum.
+On \([2048,2816)\) add
+\(c_k+\lfloor f_kW_k/2^{70}\rfloor\) in each prime bin, with
+\(c_k,W_k\) as above. Start the descending scan from \(K-1\) with
+\(P=4096\lceil M_w(K+d)/(4096Y)\rceil\). At each
+\(k=K-1,\ldots,2816\), replace \(P\) by the larger of its old value
+and \(4096\lceil f_k/4096\rceil\), then add \(\lceil P/k\rceil\).
+Finally add \(\lceil400000P/1518^3\rceil\). Inequality
+\eqref{eq:prime-suffix} proves that these lower-score charges, together
+with the two reciprocal moments, bound the prime sum.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\(w\)& Rows & \(C_w\)& \(L_w\)& \(U_w\)& Reserve\\
+\midrule
+64&42&433005462014&297398740550&135592586748&14134716\\
+32&11&433176062063&297493565163&135682357882&139018\\
+16&10&433252030762&297544846448&135706171457&1012857\\
+8&7&433278392225&297562122497&135714891445&1378283\\
+4&7&433291529133&297570932548&135704372404&16224181\\
+\bottomrule
+\end{tabular}
+\end{center}
+Compute the two moments once for each width. At each of the 77 lower
+endpoints \(l\), the preceding scan gives \(L\) and the moment formula
+at \(K+d\) gives \(U\). Check \(L\le L_w-1000d\) and
+\(U\le U_w-619000d\) at that endpoint. Both values bound the charges
+throughout the row \([l,h]\). The hard-sieve lower bound at
+address \(25600-l\) is at least \(445185323076\) in each row.
+Appendix~\ref{sec:square-cost} gives a square allowance of \(33555458\)
+in units of \(H\lambda/Q\). The tabulated reserves use the larger
+allowance \(53687094\) in those units, giving the conservative bound
+\(C\ge445131635982(1-672/Y)-2\).
+Since \(Y\ge22044\), its decrease from the family endpoint is at most
+\(620000d\). Taking the integer part at \(Y_*\) and subtracting two
+gives the column \(C_w\). The three slopes cancel, leaving the least
+reserve \(139018\) on the entire span.
+
+\subsection{The final 156 rows}\label{sec:finite-finalrows}
+
+For a row \([l,h]\) between scores \(29600\) and \(33536\), set
+\(z=2^{15},\ Q=2^{43},\ J=2h,\ Y=h-528\). Then \(V=1056\).
+For \(p\ge z\) the repeated-prime charge \(w(s(p))\) is bounded by
+\(\min\{\lambda,864+185\log(p/z)\}\), since \(s(z)-V=864\) and
+\(128/\log 2<185\). Lemma~\ref{lem:tent-squares} gives the
+following allowance in units of \(HY/Q\).
+\begin{equation}\label{eq:terminal-square}
+ C_{\rm sq}=\left\lceil\frac{1049Q}{4(z-2)Y}\right\rceil+1 .
+\end{equation}
+Here \(0<\lambda\le Y\), and
+\(4Q\lambda T/(HY)\le4Q/(n+1)^{1/3}<1\)
+because \(s(n+1)\ge29600\).
+
+Let \(B\) be the integer lower bound for
+\((Q/H)\sum_{\mathcal R}g\), and \(f(k)\) the integer upper bound for
+\((pQ/(HY))\sum_{m\in\mathcal R,\ p\mid m}g(m)u_p(m)\) when
+\(k=\lfloor s(p)\rfloor\). The lower bound \(B\) and all the upper bounds
+\(f(k)\) are proved for the specified window. For \(p<2^{22}\) sum by
+score bins. Each bin of count \(c_k\) and upper reciprocal mass
+\(W_k/2^{70}\) contributes at most
+\(c_k+\lfloor f(k)W_k/2^{70}\rfloor\). Denote the sum of these bounds
+by \(L(f)\). For larger primes put \(F(k)=\max_{k\le j<Y}f(j)\).
+Partial summation with the reciprocal-prime estimate gives the integer bound
+\begin{equation}\label{eq:large-fee}
+ U(f)=\sum_{k=2816}^{Y-1}\left\lceil \frac{F(k)}{k}\right\rceil
+       +\left\lceil\frac{400000 F(2816)}{1518^3}\right\rceil .
+\end{equation}
+The resulting lower bound for \eqref{eq:finite-joint}, scaled by
+\(Q/(HY)\) and reduced by its repeated-prime allowance, is
+\[
+ N=\left\lfloor\frac{\lambda B}{Y}\right\rfloor-L(f)-U(f)
+       -C_{\rm sq}.
+\]
+To bound the charge on a marked prime \(p\), take \(k=\lfloor\tau_p\rfloor\) with \(k\le Y\). Process smaller primes in blocks, assigning weight \(b(q)\ge\tau_q-V\) to each prime \(q\). The processed primes have \(\tau_q<v\) for a threshold satisfying \(2v\le J-Y\). If none divides \(m\), then \(u_p(m)\le Y-k\). If a single processed prime \(q\) divides \(m\), the least prime factor of \(m\) has score at most \(\tau_q\), so \(u_p(m)\le b(q)\). Two processed divisors have score sum less than \(J-Y\), so \(u_p(m)=0\). These three bounds give the states in the following recurrence.
+
+Fix an
+integer \(m\), and among the primes already processed put \(u=1\) if none
+divide \(m\), and \(u=0\) otherwise. Put \(c'\) equal to the assigned
+weight of the unique divisor if exactly one divides \(m\), and zero
+otherwise. The value at a real parameter \(a'\) is \(u a'+c'\).
+If a new block of common assigned weight \(b'\ge0\) has \(K'\)
+divisors of \(m\), its updated value \(V_{K'}\) is respectively
+\(u a'+c'\), \(u b'\), or zero as \(K'=0,\ K'=1,\ K'\ge2\).
+For any integer \(j\ge0\), set
+\[
+ T_j=\sum_{t=0}^j(-1)^t\binom{K'}t\{u(a'-tb')+c'\}.
+\]
+The signed truncation bound, valid even if \(a'-(j+1)b'<0\), is
+\[
+ (-1)^j V_{K'}\le (-1)^j T_j+
+  \binom{K'}{j+1}u\big((j+1)b'-a'\big)_+ .
+\]
+For \(K'=0,1\) this follows directly. For \(K'\ge2\), the alternating
+binomial identities for the zeroth and first moments yield
+\[
+ (-1)^j T_j=(ua'+c')\binom{K'-1}{j}
+                  -ub'K'\binom{K'-2}{j-1},
+\]
+where a negative lower index gives zero. Use
+\(K'\binom{K'-2}{j-1}\le(j+1)\binom{K'-1}{j}\) and
+\(\binom{K'-1}{j}\le\binom{K'}{j+1}\) to obtain the bound.
+Upon summing over multiples in \(I_n\), each binomial coefficient becomes
+a sum over subsets of new primes, and each such subset enlarges the
+modulus by its product. The correction uses the mass with no previous
+hits. The terminal recurrence takes the minimum of the admissible
+bounds of orders \(j=0,1,2,3\) of the required parity and a direct bound.
+The five signed bounds and the rule for selecting the block prefix
+at each score are given in Appendix~\ref{sec:finite-algorithm}.
+Induction over the \(1722\) blocks therefore gives \(B\) and \(f(k)\)
+for the original interval. The supplement uses the conservative
+allowance \(\lceil 2Q\cdot1120/(5zY)\rceil+1\). Its minimum net
+over all \(156\) rows is \(1544458\), attained on \([33504,33512]\).
+Using \eqref{eq:terminal-square} increases each net by at least
+\[
+ \left\lfloor \frac{Q}{33008}
+       \left(\frac{2\cdot1120}{5z}-\frac{1049}{4(z-2)}\right)
+ \right\rfloor=1510469 ,
+\]
+since \(Y\le33008\) and the difference of ceilings is at least the floor
+of the difference. Thus \(N\ge3054927\) throughout this range, and
+\eqref{eq:finite-joint} supplies the desired prime or semiprime.
+
+\subsection{Joining the ranges}
+
+The closed score spans used in the proof are given below. Adjacent spans
+meet or overlap. The prime windows cover the range up to and beyond
+the first sieve endpoint.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Score of \(n+1\) & Finite estimate\\
+\midrule
+\([4096,17568]\) & 133 Greaves rows\\
+\([17568,20736]\) & Joint prime-factor weights\\
+\([20736,22316]\) & 39 rows with wheels of moduli 6 and 2310
+  (Appendix~\ref{app:wheel-rows})\\
+\([22316,25600]\) & 77 rows with two reciprocal moments\\
+\([25600,29600]\) & 80 joint-sieve rows, margin at least \(584386\)\\
+\([29600,33536]\) & 156 rows with the weighted square allowance\\
+\bottomrule
+\end{tabular}
+\end{center}
+Since \(33536=128\cdot262\), the last upper bound is exactly
+\(n+1\le2^{262}\). Thus the finite argument reaches \(n=2^{262}-1\),
+including that endpoint.
+
+\section{The dyadic range \texorpdfstring{\(524\le\log_2 X<3608\)}{of binary heights 524 to 3608}}\label{sec:large}
+
+Put \(X=(n+1)^2-1,\ H=2n,\ h=\log_2X\), and \(L=\log X\).
+Thus \(I_n=(n^2,X]\cap\mathbb Z\) contains exactly \(H\) integers.
+We use two normalizations. For the tent of peak one and radius \(n\)
+centred at \(n^2+n\), the unsieved mass is \(n\). For the indicator of
+\(I_n\), it is \(H\). In both cases the sieving density is
+\(V(z)=\prod_{p<z}(1-p^{-1})\), where products and sums indexed by \(p\)
+in this section are over primes.
+
+\subsection{Divisibility estimates for the triangular weight}
+
+Put \(\sigma(x)=4\log_2 x,\ Q=2^{43}\). All weighted counts in this
+subsection use the tent \(w(m)=(1-|m-c|/n)_+\), \(c=n^2+n\).
+We give the two recursions used on this range. One encloses the count
+in the actual translate of the tent, including tents on multiples of
+two specified primes. The other estimates the mean of a signed upper
+sieve on the cofactor of a single marked prime. The discrepancy from
+this mean requires a separate estimate.
+
+\paragraph{A pair of bounds for every cofactor.}
+For a finite set \(P\) of primes put \(V(P)=\prod_{p\in P}(1-1/p)\)
+and
+\[
+ U_P(d)=\frac{d}{n}\sum_{\substack{d\mid m\\(m/d,\prod_{p\in P}p)=1}}w(m).
+\]
+Write \(e_P^-(s),e_P^+(s)\) for nonnegative bounds such that
+\[
+ -e_P^-(s)\ \leq\ U_P(d)/V(P)-1\ \leq e_P^+(s)
+       \qquad(d^{16}2^o\leq2^s,\quad 0\leq s<K).             \tag{D1}
+\]
+The integer \(o\) permits the same bounds to be used at different
+heights. More precisely, a table with largest quarter height \(A\) is
+valid at lower quarter height \(a\leq A\) with \(o=2(A-a)\), provided
+\(a\leq\sigma(X)\). This follows from
+\[
+ d/n\leq 2^{s/16-A/8}(1+1/n).
+\]
+Every table used below has \(8K\leq16A+392\); adding one unit \(1/Q\)
+to an upper approximation for \(2^{s/16-A/8}\) therefore covers the
+factor \(1+1/n\).
+
+The initial set is \(P=\{2,3,5,7,11\}\). Here the quantity before
+division by \(V(P)\) has the elementary formula
+\[
+ U_P(d)=b^{-2}\sum_{(k,2310)=1}(b-|k-c/d|)_+,\qquad b=n/d.
+                                                               \tag{D2}
+\]
+The sum in (D2) is periodic in the centre modulo 2310. For fixed \(b\), the
+corners in the centre are \(k,k-b,k+b\). Along any such corner the
+unnormalized sum is affine between successive half-integer radii.
+Compute its extrema over all centres at each half-integer, and
+interpolate the lower and upper extrema separately. This is valid
+because the minimum of affine functions is concave and their maximum
+is convex. For radii above a full period one may subtract whole
+periods in the two linear slopes. Write \(N(b,c')\) for the unnormalized
+sum in (D2) at centre \(c'\). For \(b=j/2\) the enumerated
+extrema \(l_j,u_j\) of \(2N(b,c')\), \(0\le j\le4621\), satisfy
+\[
+ -4886400\le2(2310)l_j-480j^2,\qquad
+ 2(2310)u_j-480j^2\le4878720 .
+\]
+Linear interpolation incurs at most \(480/16\) in the quadratic
+term at a half-unit step. Thus
+\(-19545600\le16(2310N(b,c')-480b^2)\le19515360\).
+The expression in parentheses is periodic in \(b\):
+each of the 480 admissible progressions adds \(2b+2310\) on
+increasing \(b\) by 2310. These facts prove the extrapolation
+to all larger radii used by (D2).
+
+For integer \(t\), let \(g_t\) be the upper integer bound for
+\(Q2^{t/128}\) from the score grid of Appendix~\ref{app:wheel-seed}.
+At address \(s\) set
+\[
+ x_s=g_{8s-16A}+1,\qquad y_s=\lceil x_s/2\rceil,\qquad
+ j_s=\lfloor64Q/y_s\rfloor .
+\]
+Then \(Qd/n\le x_s\le2y_s\), so \(b=n/d\ge Q/(2y_s)\ge j_s/128\).
+The table limits above give \(y_s\le32Q\), hence \(j_s\ge2\).
+For \(1\le j_s<128\cdot2310\), read the two wheel bounds of
+Appendix~\ref{app:wheel-seed} at the largest retained index \(r\le j_s\).
+The retained indices in this range are \(1\), the positive multiples of
+\(64\), and the integers \(\lfloor64Q/g_t\rfloor\) with
+\(-2048\le t\le512\). Each entry at \(r\) encloses every radius at
+least \(r/128\), hence also the required \(b\). For \(j_s\ge128\cdot2310\)
+use the periodic residual bounds above with \(b\ge Q/(2y_s)\).
+In both radius ranges, round the lower mass bound down and the upper
+mass bound up to multiples of \(1/Q\). Divide the rounded bounds by
+\(V(P)=480/2310\), then round each nonnegative one-sided error from
+\(1\) upwards to a multiple of \(1/Q\). This gives (D1) at the wheel.
+
+A useful second bound begins at \(P=\{2,3\}\). For \(x\ge d/n\), the
+normalized error bounds there are
+\[
+ e^-=\min(1,4x^2),\qquad
+ e^+=\min\{3x^2,\max(1/2,3x-1)\}.
+\]
+Indeed the two admissible residues modulo 6 are \(1,5\); summing the
+two slopes over these progressions gives the quadratic bounds.
+For radii less than a period the maximum can also be bounded by the
+piecewise linear numerator in (D2). Inserting \(p=5,7,11\)
+successively sends each sign bound \(f^\pm\) to
+\((pf^\pm(x)+f^\mp(px))/(p-1)\), by
+\(U_{P\cup\{p\}}(d)=U_P(d)-U_P(dp)/p\); the lower error is at most
+one by nonnegativity. At address \(s\), evaluate this bound at
+\(x=x_s/Q\), rounding the initial errors and each update upwards in
+units of \(1/Q\). For each sign take the smaller of this bound and
+the bound from (D2).
+
+Suppose a disjoint block \(C\) is now to be inserted, with
+\(p^{16}\le 2^v\) on \(C\) and \(\sum_{p\in C}1/p\le\alpha<1\).
+Let \(l_0=1,\ l_t=\alpha l_{t-1}/t\), with \(l_t=0\) for
+\(t>|C|\) when the size is known. These numbers majorize the
+elementary symmetric sums of the reciprocals in \(C\). An upper
+candidate of even order \(j\), or a lower candidate of odd order
+\(j\), is
+\[
+ \frac{l_{j+1}+\sum_{t=0}^j l_t
+                e_P^{\,\epsilon(-1)^t}(s+tv)}{1-\alpha},
+ \qquad \epsilon=(-1)^j,\quad s+jv<K.                         \tag{D3}
+\]
+To verify this, expand the coprimality condition on \(C\) to order
+\(j\) by the Bonferroni inequalities. A subset of size \(t\) and
+product \(u\) contributes \(U_P(du)/u\), and \( (du)^{16}2^o\le
+2^{s+tv}\). Replace each term by the applicable side of (D1).
+The discrepancy between the truncated independent sum and
+\(\prod_{p\in C}(1-1/p)\) is at most its first omitted elementary
+sum. Finally \(V(C)\ge1-\alpha\). This proves (D3). Take the minimum
+of the admissible candidates \(j\le12\), also permitting the bound
+one on the lower side. All operations forming an error are rounded up.
+
+For \(57\le v\le352\), the blocks are \(2^{v-1}\le p^{16}<2^v\).
+Enumerating the primes below \(2^{22}\) supplies both cardinalities
+and reciprocal sum upper bounds, by summing \(\lceil2^{70}/p\rceil\).
+Thereafter insert one quarter-bit block \(b-1\le\sigma(p)<b\) at
+\(v=4b\). With \(t=b-1\ge88\), take
+\[
+ \alpha=t^{-1}-(2t^2)^{-1}+79t^{-3}.
+\]
+Indeed partial summation of the reciprocal-prime estimate at the two
+ends gives an error at most \( (2/5)/((t/4)\log 2)^3\le78/t^3\);
+the alternating expansion of \(\log(1+1/t)\) gives the rest.
+The table at cutoff \(Z\) now proves the lower rough mass coefficient
+\(B/Q=1-e^-(o)\) for \(z=2^{Z/4}\).
+
+\paragraph{The upper single-prime sieve.}
+Split the marked primes into bands \(i\leq \log_2p<i+1\), cutting
+the first and last bands at \(Z,Y\) in the \(\sigma\) coordinate.
+The debit includes weight \(1-\sigma(p)/Y\). Let \(j\) be a chosen
+integer level for one band. Group the sieving primes below \(z\) by
+upper integer score \(v\). Expand the upper Rosser weight by taking
+groups in decreasing order; inside one group sum over unordered
+sets. If \(m\ge1\) primes from the current group are chosen at
+remaining level \(j\) and sign index \(\epsilon=0,1\) (lower, upper),
+retain that branch when
+\[
+ j>(m+2-\mathbf1_{m\bmod2\ne\epsilon})v.
+\]
+The lower branch with \(m=1\) is always retained. Continue at
+\(\max(0,j-mv)\) and sign index \(\epsilon+m\bmod2\).
+The empty branch continues at level \(j\). This rule gives the
+usual pointwise pair of upper and lower Bonferroni polynomials.
+In detail, at each node with \(t\) actual prime divisors in the
+current group, sum \((-1)^m\binom tm\) over the retained orders:
+\(\sum_{m=0}^r(-1)^m\binom tm=(-1)^r\binom{t-1}r\) for \(t>0\).
+The stopped orders have the sign required on their respective side,
+and the reversal at odd \(m\) preserves the induction. On the
+harmonic model replace subset sums by the elementary symmetric
+sums \(s_m=\sum_{\#S=m}\prod_{p\in S}p^{-1}\). For upper
+enclosures \(u_m\) and lower enclosures \(l_m\), a stopped block of
+order \(m\) can be paid by
+\[
+ f_m=\min(u_m,u_m-l_{m+1}+u_{m+2}).
+\]
+This is the one-term or three-term Bonferroni bound for its
+alternating remainder (where the terms decrease). Normalize each
+step by a bound for \(\prod(1-1/p)^{-1}\).
+The resulting positive error \(E^+_Z(j)\) bounds the upper model
+mean by \(V(z)(1+E^+_Z(j))\). The recurrence starts with zero errors
+for the empty prime set. Before normalization, carry forward the
+old sign-error entry at level \(j\); for every retained \(m\ge1\)
+add \(u_m\) times the corresponding previous opposite- or same-sign
+error. Also add \(f_m\) for \(m\equiv\epsilon\bmod2\) and
+\(mv<j\le(m+2)v\), dropping the first inequality for \(m=1,2\).
+These are the first stopped orders of the required sign.
+Orders above 18 contribute at most \(u_{18}/18\) times the maximum
+of one and the two preceding arrays, since \(s_{m+1}\le
+s_m/(m+1)\). If an upper elementary coefficient has already rounded
+to a single unit at \(m\ge2\), one may pay the remaining series,
+including that coefficient, by \((m+1)/m\) units. In the early
+bands replace a lower sieve whose error bound has reached one by
+the identically zero lower sieve, and set its support bounds to zero.
+In the last bands retain all branches. The integer recurrence uses \(2^{48}\) as its denominator.
+For the elementary symmetric sums and the Euler products in each score
+block, use \eqref{tail:A8}--\eqref{tail:A9} and the estimates following \eqref{tail:A9}.
+
+For integer score endpoints \(u<v\) in the same bit, put \(d=v-u\)
+and \(L=\lfloor69u/400\rfloor\). Partial summation against
+\(|\vartheta(x)-x|\le151.3x/\log^4 x\) yields the error
+\(650/L^5\) in the reciprocal sum: the endpoint errors contribute
+\(2(151.3)/L^5\), and the integral of the error kernel is at most
+\(302.6\log(2)/L^5\). The same calculation with the weight
+\(1-\sigma(p)/Y\) gives the upper bound
+\[
+ \begin{aligned} m(u,v)&=d/u-d^2/(2u^2)+d^3/(3u^3)+650/L^5,\\
+ m_Y(u,v)&=\min\{(1-u/Y)m(u,v),\,m(u,v)-d/Y\}.\end{aligned}                 \tag{D4}
+\]
+For the second bound, apply partial summation to the weighted
+function itself: its logarithmic integral is
+\(\log(v/u)-d/Y\), and its endpoint and integrated errors fit the
+same \(650/L^5\). Each band's harmonic contribution is at most
+\(m_Y(u,v)(1+E^+_Z(j))\). In every band, use (D1) for the highest
+21 marked-prime bits. Their total contribution is at most
+\(\sum_{v>4(\lceil Y/4\rceil-21)}^{Y}m_Y(v-1,v)
+ [1+e^+(o+4v)]\). This uses \(p^{16}\le2^{4v}\), and the
+normalizing Euler product is the same throughout.
+
+\paragraph{The discrepancy on one rectangle.}
+Let \(A_d=\sum_{d\mid m}w(m)\). With \(r=n\bmod d\), convolution of
+two length-\(n\) integer boxes shows that
+\[
+ -\min(r,d-r)^2\ \le nd(A_d-n/d)\le r(d-r).
+\]
+Indeed each residue count of a length-\(n\) box is
+\(\lfloor n/d\rfloor\) plus the indicator of a translate of \(r\)
+consecutive residues. Their overlap ranges from
+\(\max(0,2r-d)\) to \(r\). This gives
+\(\lvert A_d-n/d\rvert\le\min(1,d/(4n))\).
+For a marked prime and sieve divisor the same identity applies
+with modulus their product.
+
+Consider two integer axes in \([P,2P),[T,2T)\) of respective
+densities at most \(\rho,\tau\), with coefficients bounded by one.
+Put \(P=2^p,\ T=2^t,\ e=p+t,\ H_0\le\log_2X\).
+The following bounds for the absolute discrepancy are in units
+\(\sqrt X\). First, summation of the preceding direct bound gives
+\[
+ \rho\tau\min\{2^{e-H_0/2},(100/99)2^{2e-H_0}\}.               \tag{D5}
+\]
+The factor \(100/99\) uses \(n\ge0.99\sqrt X\). Second, fully
+expanding the \(P\)-axis gives
+\[
+ \sqrt{\rho\tau}\left(2.55\,2^{(2e-p-H_0)/2}
+ +5.50\sqrt\rho\,2^{(8e-4t-3H_0)/8}
+ +27.82\rho^{1/4}\,2^{(8e-5H_0)/8}\right).                    \tag{D6}
+\]
+Third, difference the \(P\)-axis only up to \(R=2^b,\ 1\le b\le p\).
+The resulting bound is
+\[
+ \begin{gathered}\sqrt{\rho\tau(1+R/P)}\,(d_0^2+d_1^2+d_2^2)^{1/2},\\ d_0=2.55\,2^{(2e-b-H_0)/2},\quad d_1=8.10\sqrt{a_b}\,2^{(8e-4t+2b-2p-3H_0)/8},\\ d_2=26.20\sqrt{c_b}\,2^{(8e+2p-2b-5H_0)/8}.\end{gathered}                                                \tag{D7}
+\]
+For an unrestricted axis take \(a_b=4/15,\ c_b=4/3\).
+On a prime axis one may take
+\[
+ a_b=\min\{4/15,0.385\min(1,200/(69b))\},\qquad
+ c_b=\min\{4/3,2^{-b/8}+1600/(207b)\}.
+\]
+Each of (D6) and (D7) is available with the axes interchanged,
+giving five estimates including (D5).
+
+Here are the analytic details behind these constants. Write
+\(\mathrm e(x)=\exp(2\pi i x)\). The nonzero Fourier coefficient
+of the periodized tent at a modulus \(d\) is
+\(d\sin^2(\pi kn/d)/(\pi^2k^2n)\), with translate
+\(\mathrm e(kc/d)\). The sine square identity expresses it as a
+linear combination of reciprocal phases at \(c,c-n,c+n\). At low
+frequency use instead the integral of two translates of a unit box.
+In both representations the resulting sums have separated
+coefficients of modulus at most one (absorb the relevant factors of
+the two axes into the coefficients). The common majorant for the
+pair of modes \(\pm k,\ k>0\), on putting \(t_0=PT/n,\ u=k/t_0\),
+is \(2t_0^{-1}\min(1,4/(\pi^2u^2))\) times a uniform reciprocal
+phase estimate, with \(n^2\le x\le n^2+2n\). Thus
+\(u\sqrt X/2\le D=kx/(PT)\le u\sqrt X/0.99\).
+For \(\gamma=0,1/4,-1/4,1/2,-1/2\), the sums of the majorant
+times \(u^\gamma\) are bounded respectively by
+\(2.55,2.66,3.05,3.05,4.256\).
+For negative powers the summand is decreasing and can be bounded
+by its integral from zero. For positive powers use the constant
+\((2/\pi)^\gamma\) on \(0<u\le2/\pi\) before applying the same
+integral bound. These comparisons also apply when \(PT<n\).
+
+Both the tent discrepancy here and the floor discrepancy in
+Section~\ref{app:standalone-tail} use the following reciprocal-phase bound.
+For \(C>0\) and every integer \(T\ge1\),
+\[
+ \left|\sum_{T\le m<2T}\mathrm e(C/m)\right|
+ \le \tfrac83\{\tfrac32\sqrt{C/T}+4T/\sqrt{C/T}\}.             \tag{D8}\label{eq:recip-phase}
+\]
+The first differences \(-C/(m(m+1))\) have range of length at most
+\(V=3C/(4T^2)\), and consecutive ones differ by at least
+\(\lambda=C/(4T^3)\). Put \(s=\sqrt{\lambda}\).
+When \(s\le1/8\), divide the differences into the parts within
+\(\delta=s/2\) of an integer and the complementary monotone runs.
+There are at most \(V+2\) occupied integer strips. In each strip
+the two endpoint portions contain at most \(2+2\delta/\lambda\)
+terms together. On the intervening run put \(f(m)=C/m\) and
+\(v_m=(1-\mathrm e(\Delta f(m)))^{-1}
+=\tfrac12+\tfrac i2\cot(\pi\Delta f(m))\).
+Summing \(v_m(\mathrm e(f(m))-\mathrm e(f(m+1)))\) by parts costs at
+most two endpoint terms and the variation of \(v_m\). Their sum is at most
+\(\csc(\pi\delta)+\cot(\pi\delta)=\cot(\pi\delta/2)<2/(3\delta)\).
+Thus the sum is at most
+\((V+2)(2/(3\delta)+2\delta/\lambda+2)\le8(V+2)/(3s)\).
+For \(s\ge1/8\), the trivial bound \(T\) suffices because
+\(V=3s^2T\). Substitution proves (D8).
+
+After Cauchy--Schwarz on the \(T\)-axis, two elements a distance
+\(v>0\) apart on the \(P\)-axis yield a phase \(C/m\) with
+\(Dv/(4P)\le |C|/T\le Dv/P\). By (D8) this correlation costs
+\[
+ 4\sqrt D\sqrt{v/P}+(64/3)\,T\sqrt P/(\sqrt D\sqrt v).
+\]
+For \(N\) elements on the axis the two unordered pair sums of
+\(\sqrt{v/P}\) and \(v^{-1/2}\) are at most \(N^2/2\) and
+\((4/3)N^{3/2}\); the latter follows by ordering the elements,
+using \(v\ge j-i\), and integrating the decreasing rank sum.
+The diagonal costs \(NT\). Taking the square root gives at
+frequency \(k\) the bound
+\[
+ \sqrt{\rho\tau}
+ \{PT/\sqrt P+2\sqrt\rho\,P\sqrt T D^{1/4}
+       +\sqrt{512/9}\rho^{1/4}PT D^{-1/4}\}.
+\]
+Integrating the three mode bounds just proved yields (D6).
+
+For (D7), average the sum over \(R\) shifts, apply Cauchy--Schwarz,
+and expand the square. The resulting off-diagonal lags carry the
+factor \(1-v/R\), and the length of the outer sum is at most \(P+R\).
+For each fixed initial member the two normalized lag sums are bounded by
+\(a_bR\) and \(c_b\sqrt R\), with weights
+\((1-v/R)\sqrt{v/R}\) and \((1-v/R)/\sqrt v\).
+On an integer axis these bounds follow by comparison with
+\(\int_0^1(1-u)\sqrt u\,du=4/15\) (use concavity and the trapezoid
+rule) and \(\int_0^1(1-u)u^{-1/2}du=4/3\).
+For a prime axis, Brun--Titchmarsh gives at most
+\(2R/\log R\) prime neighbours; the positive weight never exceeds
+\(2/(3\sqrt3)<0.385\). For the negative weight, apply partial
+summation to the counting function of these neighbours, using the
+trivial count for short lengths and Brun--Titchmarsh beyond them;
+the split at \(R^{3/4}\) gives
+\(R^{-1/8}+16/(3\log R)\). Use \(\log2\ge0.69\).
+Insert the two lag sums into the squared correlation estimate,
+and apply Cauchy--Schwarz to the Fourier sum with its nonnegative
+majorant. The moments \(0,\pm1/2\) give (D7).
+
+\paragraph{Uniform discrepancy bounds in height and modulus.}
+On marked-prime bit \(i\) use density \(1.001/(0.69i)\);
+on sieve divisors \(2^r\le d<2^{r+1}\) one can always use one,
+and \(0.623\) for \(r\ge15\) by counting squarefree residues.
+The two elementary densities in this estimate can be seen directly.
+For \(A=2^i\) and \(\log A\ge26\), the bound on \(\theta\) gives
+\[
+ \theta(2A)-\theta(A)\le A\{1+3(151.3)/26^4\}<1.001A.
+\]
+Every prime counted contributes at least \(0.69i\). For squarefree
+integers discard the multiples of \(4,9,25,49,121\).
+Inclusion--exclusion in an interval of length \(M\) gives an upper
+bound \(M\prod_{p\in\{2,3,5,7,11\}}(1-p^{-2})+32\): each of the
+\(2^5\) divisor counts has absolute error at most one. The product
+is less than \(0.622\); hence this is at most \(0.623M\) when
+\(M\ge2^{15}\).
+
+To locate the support of the upper sieve at level \(j\), take a
+retained divisor \(d>1\). List the upper scores of its distinct prime
+factors in decreasing order \(v_1\ge\cdots\ge v_t\), and put
+\(S_i=v_1+\cdots+v_i\). At each odd position \(i\) the group rule
+requires \(j>S_i+2v_i\). Indeed, the retention test uses the last
+odd position in the group. Earlier odd positions in that group have
+the same score and a smaller prefix sum. The unrestricted lower
+singleton adds only an even position.
+The level after an odd position exceeds \(2v_i\), so subtracting
+the next score leaves a positive level. Thus the remaining level
+after each selection is exactly \(j-S_i\). Replacing a
+lower sieve by zero can only remove branches.
+
+If \(t\) is odd, \(j-S_t>2v_t\ge8\). If \(t\) is even, the last
+odd position gives \(j-S_t>2v_{t-1}-v_t\). This last difference
+is at least eight when \(v_{t-1}\ge8\). Otherwise the last two
+primes must be \(3,2\), with scores \(7,4\). Hence in both cases
+\(4\log_2 d\le S_t<j-8\), and every occupied bit
+\(2^r\le d<2^{r+1}\) for \(d>1\) has \(r\le\lceil j/4\rceil-3\).
+
+A sharper density bound in such a bit uses the remaining level
+\(s=j-S_t\) (with \(S_0=0\) for \(d=1\)). Put \(k=\lceil j/4\rceil-r\)
+and \(f_k(s)=\mathbf{1}_{0\le s\le4k}\min(2,2^{k-s/4})\).
+For a divisor in the bit, \(S_t\ge4\log_2d\ge4r\), so \(0\le s\le4k\)
+and \(2^{k-s/4}\ge d/2^r\). Since \(d/2^r<2\), this gives
+\(f_k(s)/d\ge2^{-r}\). Summing these contributions over all retained
+subsets therefore bounds the fraction of occupied integers in the bit
+from above. The same subset recursion computes an upper bound for
+this sum using unsigned coefficients and initial values \(f_k\).
+
+Every monomial in (D6)--(D7) decreases at least as
+\(2^{-3s/8}\) on raising \(H_0\) by \(s\ge0\); the two components
+in (D5) decrease faster still. Taking a Euclidean norm preserves
+the factor. Thus a single choice of model and rectangles at \(H_0\)
+bounds the marked bins by \(M+2^{-3s/8}E\) throughout the band.
+Here \(M,E\) are in units \(nV(z)/Q\) for the normalized debit
+of weight \(1-\sigma(p)/Y\).
+
+There is a second geometric sum in the modulus direction.
+Put \(l=\max(0,\lfloor H_0/2\rfloor+1-i-22)\),
+\(R_0=\lceil j/4\rceil-3\). For \(r<l\), (D5) costs at most
+\(1/Q\). For \(l\le r\le R_0\), use a common density and the
+same method as at \(R_0\). Each monomial is bounded by its value
+there times \(2^{(r-R_0)/2}\), as follows by subtracting its
+exponents. In the truncated-modulus case fix \(b\le l\); the
+factor \((1+2^{b-r})^{1/2}\) costs at most \(3/2\).
+Since \(\sum_{d\ge0}2^{-d/2}<4\), all the later moduli together
+cost at most four times the last price (six for truncated moduli).
+Multiplication by \(\sqrt X/(nV(z))\le124Z/400\) converts these
+prices into the common sieve units. The bound for this factor follows
+from Lemma~\ref{lem:volume}: the ratio is at most
+\((1+2^{-262})Z\log 2/(4\cdot 0.56)<0.31Z\).
+This gives the simultaneous modulus and height bound for the final
+43 bands.
+
+\paragraph{Disjoint pairs and the endpoint test.}
+Choose disjoint ordered prime rectangles with first scores in
+\((u,v]\), second scores in \((s,t]\), the two intervals being
+identical or ordered without overlap. Require \(p<q\) and that
+\(m/(pq)\) has no prime factor below \(2^{v/4}\). This ensures
+that \(p\) is a least prime factor and gives a subset of the
+authorized pair contributions in the score inequality. In a
+rectangle the cofactor loss is at most \(e^-_v(o+4(v+t))\).
+The normalization for this cofactor uses \(V(2^{v/4})\), and
+partial summation of the prime product gives
+\[
+ V(2^{v/4})/V(2^{Z/4})\ge (Z/v)\,36^4/(36^4+65)
+                  \qquad(212\le Z\le v).
+\]
+To verify this last inequality, let \(x=2^{Z/4},\ y=2^{v/4}\).
+Since \(Z\ge212\), \(x\ge2^{53}\) and \(\log x>36\).
+As in Lemma~\ref{lem:volume}, taking logarithms shows
+\[
+ \log\frac{V(x)}{V(y)}
+ \le \log\frac{v}{Z}+\frac{2}{5\cdot36^3}
+                         +\frac{1}{\lfloor x\rfloor-1}.
+\]
+Here an endpoint with score greater than four cannot be prime.
+For \(0\le t<1\) we have \(e^t\le1/(1-t)\); with
+\(t=2/(5\cdot36^3)+1/(2^{53}-1)\) this gives
+\(e^t<1+65/36^4\), as required.
+
+For each full unit score \(j\ge213\), put \(t=j-1\) and
+\(a=\lfloor69t/400\rfloor\). We use the reciprocal-mass lower
+bound \(d_j=D_j/Q\), where \(Q=2^{43}\) and
+\[
+ D_j=\max\!\left\{0,
+      \left\lfloor\frac Qt\right\rfloor
+      -\left\lceil\frac{Q}{2t^2}\right\rceil
+      -\left\lceil\frac{650Q}{a^5}\right\rceil\right\}.
+\]
+The positive term is rounded down and each deduction is rounded up.
+In particular \(D_{213}=41\,298\,592\,334\). Sum \(d_j\)
+over the scores on each axis to obtain \(m_1,m_2\).
+For ordered disjoint intervals use \(m_1m_2\). For identical
+intervals use \(m_1(m_1-1/Q)_+/2\), since
+\(\sum1/p^2\le Q^{-1}\sum1/p\) here. Multiply by the
+prime-product ratio and the nonnegative lower cofactor coefficient.
+Call the result \(w\). For reference score \(J_0\ge Y+v+t\),
+round both terms down separately: the rectangle contributes at least
+\[
+ \left\lfloor Qw(J_0-Y-v-t)/Y\right\rfloor+
+ k\left\lfloor Qw/Y\right\rfloor
+ \qquad(J=J_0+k,\ k\in\mathbb Z_{\ge0}).
+\]
+The sum over the selected rectangles is \(F+kG\). The diagonal
+subtraction removes the repeated prime, and restricting the cofactor
+ensures that the first prime has the required rank. Distinct
+rectangles count disjoint ordered pairs even if the same integer
+contributes more than one permissible pair.
+
+For a whole-height cell \(H_0+i\le h<H_0+i+1\) put
+\(J=4(H_0+i+1)\), and require \(2Y\le J<3Y,\ J\le Z+2Y\).
+Proposition~\ref{prop:fixed} then gives existence whenever
+\[
+ \left\lfloor\frac BQ\left\lfloor Q(3Y-J)/Y\right\rfloor\right\rfloor
+ -M-\left\lceil E\,2^{-3i/8}\right\rceil-T-D_z
+ +F+(J-J_0)G>0,\tag{D9}\]
+where \[D_z=\left\lceil6\left\lceil124Q Z/400\right\rceil/Q\right\rceil .
+\]
+The square deduction follows from Lemma~\ref{lem:squares}.
+Here \(Q E(n,z)/\sqrt X\le Q(2/(z-1)+2 X^{-1/6})<6\)
+since \(z\ge2^{53},\ X\ge2^{524}\), and \(\lambda/Y\le1\). In (D9), \(T\) is the
+rounded cost of the final marked bins, and each displayed subtraction
+uses an upper bound. Taking \(J\) at the upper endpoint both weakens
+the gross mass coefficient and increases the refund. Both terms use the same upper bound \(J\ge\sigma(X)\), as required by Proposition~\ref{prop:fixed}.
+
+On an integer-height band \([H_0,H_1)\) with \(H_0\ge968\), fix the
+prime cutoffs, the boxes and the sieve levels. Put \(b=H_1-H_0-1\),
+\(J_i=4(H_0+i+1)\), and \(\rho=27/35\). The integer comparison
+\(8\cdot27^8>35^8\) gives \(2^{-3/8}<\rho\). The normalized sieve
+difference in cell \(i\) is therefore at least
+\[
+ \Phi_\rho(i)=B(3Y-J_i)/Y-M-E\rho^i-T-D_z+F+(J_i-J_0)G .
+\]
+Here and in (D9) the unit is \(nV(z)/Q\) for the weight divided by \(Y\).
+Since \(E\ge0\), successive differences satisfy
+\[
+ \Phi_\rho(i+1)-\Phi_\rho(i)
+ =-4(B/Y-G)+E(1-\rho)\rho^i
+ \le -4(B/Y-G)+\frac{8E}{35}.
+\]
+Thus \(35(B-GY)\ge2EY\) makes \(\Phi_\rho\) nonincreasing. The
+admissibility inequalities for \(J_i\), including \(J_i\ge J_0\), hold
+throughout the band if they hold at both ends. Check (D9) only at
+\(i=b\), using the upper error \(\lceil E\,27^b/35^b\rceil\) in place
+of \(\lceil E\,2^{-3b/8}\rceil\). The resulting integer is at most
+\(\Phi_\rho(b)\), so its positivity implies positivity throughout the band.
+
+On \(524\le h<955\) the quarter-score envelope uses 210 contiguous
+intervals, covering \([2096,3825)\) in \(\sigma(X)\).
+For each such interval \([a,b)\), evaluate the model and the rectangle
+error at \(H_0=a/4\) and take \(J=J_0=b\) in the pair and endpoint
+tests. Use all payable first-prime strips up to score 386, and on the
+second axis stop at \(\lfloor(K-1-o)/4\rfloor-v\). Take the first
+of the following width pairs for which the resulting net is positive:
+\[
+ (32,128),\ (16,64),\ (8,32),\ (4,16),\
+ (2,8),\ (1,4),\ (1,2),\ (1,1).
+\]
+The 210 selected grids consist of 328346
+rectangles and give a minimum net numerator of \(17066063\), attained
+on \(2225\le\sigma(X)<2229\).
+On \([955,968)\) one sieve with \(Z=386,\ Y=1871\) supplies the two
+endpoint tests. On \([968,1074)\) eleven selections have \(Z=386\),
+\(Y=2H_0-32\); the reference \(J_0=4(H_0+1)\) here accounts for
+the first height already included in the refund. Between 1074 and
+1799 the moving-cutoff selections have \(J_0=4H_0\). The selection
+at 1799 extends to 1825, and one further choice with \(Z=737,\
+Y=3610\) extends to 1837. On the band starting at 955 choose
+\(J_0=3824\), first-axis cap 515 and widths \((1,2)\); use endpoint
+3860 for heights below 965 and 3872 for the remainder, with starting
+height errors decreased by \(2^{-30/8}\) in the latter case.
+The subsequent eleven selections have first-axis cap 545, and the
+remaining selections below 1837 have cap 820. The middle-width pairs
+and all endpoints are given in Appendix~\ref{app:griddata}. In terms of the
+left quarter-score \(a\), the cofactor table parameters \((A,K)\) are
+\((3820,7689)\) for \(a\le3820\), \((4292,8633)\) for \(3820<a<4296\),
+and \((7200,14449)\) for \(4296\le a\le7300\).
+At height 1825 use the table for the lower height 1800.
+
+For the remaining range the table has \((A,K)=(14432,28913)\).
+Appendix~\ref{app:griddata} specifies the 43 lines \((H_0,H_1,Z,Y,d_p,d_q,t_{\max})\).
+Start the first prime intervals at \(Z\), in steps of \(d_p\) up to
+\(t_{\max}\), shortening the last interval if necessary.
+For a first interval \((u,v]\), start with the identical second
+interval. Follow it by consecutive disjoint intervals of length
+\(d_q\), up to \(\lfloor(K-1-o)/4\rfloor-v\), again shortening
+the last interval. Keep a box only when \(4H_0>Y+v+t\), its
+cofactor is positive, and its constant credit rounds to a positive
+integer. The level choices for the 42309 lower marked-prime bins are given in the numerical supplement. For each chosen level, evaluate the admissible discrepancy bounds at the largest modulus and take their minimum. Appendix~\ref{app:griddata} specifies the ranges of the levels and the mesh parameters. For example, the
+first band \([1837,1860)\) has \(Z=742,\ Y=3626,\ d_p=8,\ d_q=32,\
+t_{\max}=934\). The formulas give
+\[
+ \begin{aligned}(B,M,E)&=(8779754772837,8413058488845,27250362037),\\ (T,F,G)&=(47767717718,131057904626,67011046).\end{aligned}
+\]
+For these bands \(J_0=4H_0\). The table gives the least right-endpoint
+numerator in each group. For \([955,968)\) it gives the minimum of the two
+fixed-height tests.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Binary height interval & Number of bands & Least numerator\\
+\midrule
+\([955,968)\)&1&434120133\\
+\([968,1074)\)&11&2769556832\\
+\([1074,1799)\)&41&113873106\\
+\([1799,1825)\)&1&9485263513\\
+\([1825,1837)\)&1&2842666564\\
+\([1837,3608)\)&43&73572955\\
+\bottomrule
+\end{tabular}
+\end{center}
+The monotonicity condition holds on all 97 bands. The 97 right-endpoint
+positivity checks cover the 2640 integer-height cells in \([968,3608)\),
+with the least numerator attained at \(2428\le h<2429\).
+Together with the lower-height estimates they give the desired conclusion
+throughout \(524\le h<3608\).
+
+The elementary coordinate bounds needed for the level minimization are
+as follows. Discard a level if its support is empty or if a required
+modulus has no admissible discrepancy estimate. For the geometric
+sum require \(l\le\lceil j/4\rceil-3\); for truncation on the
+modulus axis require the lag exponent to be at most \(l\).
+Take the least of the certified bounds. For the truncated bounds, start
+at \(b=1\), increase \(b\) by three while \(b+3<p\), then by one up to
+\(p\), subject to the stated restrictions. Each tested bound applies
+to the actual interval. Appendix~\ref{app:griddata} gives the level ranges
+and the parameters for each band.
+
+\section{Sieve coefficients and error estimates for \texorpdfstring{\(\log X\ge2500\)}{large logarithmic heights}}
+\label{app:standalone-tail}
+
+In this section \(L=\log X,\ H=2n,\ u=31/250,\ G=11/20,\ \beta=14/29\),
+\(b=263/125,\ v=1/b,\ z=X^u,\ y=X^v,\ \alpha=2(G-\beta)\), and
+\(\tau=2\beta-G\). Write \(D_1=X^G\) and
+\(D_p=\min(X^G/p,X^{2\beta}/p^2)\) for \(z\le p<y\).
+All normalizations of an interval sum in this section use \(HV(z)\).
+Let \(\mathcal A_z=\{m\in I_n:q\mid m,\ q\text{ prime}\Rightarrow q\ge z\}\).
+On this set use
+\[
+       W(m)=3-b-\sum_{p\mid m}(1-\log p/\log y)_+ .
+\]
+For squarefree \(m\) with at least three factors, the debit is at least
+\(3-\log m/\log y\ge3-b\). Always \(W(m)\le3-b<1\). By
+Lemma~\ref{lem:squares} the squareful integers of \(\mathcal A_z\)
+contribute at most \(H/(z-1)+2X^{1/3}\). Using \(H\ge\sqrt X\) and
+\(V(z)>4/L\) from Lemma~\ref{lem:volume}, their contribution in units of
+\(HV(z)\) is at most
+\[
+             (L/4)\bigl((e^{uL}-1)^{-1}+2e^{-L/6}\bigr)<10^{-6}
+             \qquad(L\ge2500).
+\]
+It therefore suffices to bound the weighted sum from below by
+\(10^{-6}HV(z)\).
+
+\paragraph{The lower and upper weights.}
+For a set of sieving primes, form a polynomial in their divisibility
+indicators. The coefficient of the empty product is one. A product of
+distinct primes \(q_1>\cdots>q_k\) has coefficient \((-1)^k\) if its
+tests pass and zero otherwise. Test the odd positions \(i\) for an
+upper polynomial and the even positions for a lower polynomial. Let
+\(a(q)=\lceil4\log_2 q\rceil\). We use the following two choices.
+\begin{itemize}
+\item For \(2500\le L\le8900\), the ordinary primes are all \(q<z\).
+At level \(D\) test
+\(\sum_{j<i}a(q_j)+3a(q_i)<\lfloor4\log_2 D\rfloor\).
+The set of small primes is empty.
+\item For \(L\ge8900\), put \(w=e^{15}\). The ordinary primes are
+\(w\le q<z\), with test \(q_1\cdots q_{i-1}q_i^3<D\).
+The small primes are \(q<w\), with test
+\(\sum_{j<i}a(q_j)+2a(q_i)<433\).
+\end{itemize}
+At \(L=8900\) either choice gives a complete estimate. Passing the
+ordinary integer test implies the real product inequality at the same
+level.
+
+Write \(\chi_s(m),\chi_o(m)\) for the indicators that \(m\) has
+no small or no ordinary prime divisor, respectively. Let \(S^\pm(m)\)
+be the two small-prime polynomials, both equal to one for the empty set.
+Write \(R_1^\pm(m)\) for the ordinary polynomials at level \(D_1\),
+and \(R_p^+(m)\) for the upper one at level \(D_p\).
+These polynomials bracket the respective indicators. Indeed, in the
+inclusion--exclusion expansion on the prime divisors of \(m\), group
+the rejected subsets by the first prefix at which a test fails.
+Summing over all continuations gives \((-1)^i\) times the indicator
+that no smaller sieving prime divides \(m\). The fixed parity of \(i\)
+gives the claimed direction.
+
+The full roughness indicator is \(\chi_s\chi_o\). Use
+\[
+  \mathcal L=S^+R_1^--(S^+-S^-)R_1^+,\qquad
+  \mathcal U_p=S^+R_p^+ .
+\]
+Since \(S^+\ge0\) and \(S^+-S^-\ge0\), pointwise we have
+\[
+ \mathcal L\le S^+\chi_o-(S^+-S^-)\chi_o
+       =S^-\chi_o\le\chi_s\chi_o\le\mathcal U_p .
+\]
+With \(\omega_p=1-b\log p/L\ge0\) on \(z\le p<y\), it follows that
+\begin{equation}\label{eq:tail-interval}
+ \sum_{m\in\mathcal A_z}W(m)\ \ge\
+ (3-b)\sum_{m\in I_n}\mathcal L(m)
+ -\sum_{z\le p<y}\omega_p
+                \sum_{\substack{m\in I_n\\p\mid m}}\mathcal U_p(m).
+\end{equation}
+On expanding the right side, each term counts multiples of
+\(k=p_*ed\), where \(e\) uses small primes, \(d\) uses ordinary primes,
+and \(p_*=1\) in the base term or \(p_*=p\) in a marked term. These
+three factors are pairwise coprime. The exact count is
+\(\lfloor X/k\rfloor-\lfloor n^2/k\rfloor\). Replacing it by \(H/k\)
+and dividing by \(HV(z)\) gives the normalized main term \(\mathcal M_n\).
+Let \(\Delta\) be the signed difference between the normalized right
+side of \eqref{eq:tail-interval} and \(\mathcal M_n\).
+
+The factorization \(1/k=(1/p_*)(1/e)(1/d)\) also gives the main term
+explicitly. Write \(V_s,V_o\) for the Euler products over the small
+and ordinary prime sets, so \(V_sV_o=V(z)\). Denote by \(s_\pm\) the
+reciprocal means of \(S^\pm\) divided by \(V_s\), and by
+\(a_\pm,a_{p,+}\) those of \(R_1^\pm,R_p^+\) divided by \(V_o\).
+Here the reciprocal mean replaces a divisibility indicator of modulus
+\(d\) by \(1/d\). Thus
+\begin{equation}\label{eq:tail-model}
+ \mathcal M_n=s_+\bigl((3-b)a_--\mathcal C\bigr)
+          -(3-b)(s_+-s_-)a_+,\qquad
+ \mathcal C=\sum_{z\le p<y}\frac{\omega_p}{p}\,a_{p,+}.
+\end{equation}
+In the finite logarithmic range \(s_+=s_-=1\).
+We bound \(|\Delta|\) by \eqref{tail:A6} and \eqref{tail:A7} in the
+two ranges, respectively. It then suffices in each range to prove
+\(\mathcal M_n-|\Delta|\ge10^{-6}\).
+
+\subsection{Separating the two divisor variables}
+
+Let \(p_*=1\) for the base term, and \(p_*=p\) for a marked term.
+We factor \(p_*d=m l\) with \(p_*\) on the \(l\)-axis. For every accepted
+ordinary divisor and each of its prime factors \(q=q_j\), one has
+\[
+                q\le (D/d)\prod_{i>j}q_i .                         \tag{A1}\label{tail:A1}
+\]
+Indeed the test at \(j\) implies this with \(q^2\) on the left.
+If \(j\ge2\) was untested, the preceding test gives
+\(q_{j-1}^2<(D/d)q_j\prod_{i>j}q_i\), while \(q_{j-1}>q_j\).
+The untested first layer is possible only for the unmarked lower
+sieve, where \(q_1^2<z^2<D_1\). The same last-layer argument shows
+\(d<D\) for nonempty accepted divisors. The empty divisor is allowed.
+
+Put \(A=X^\alpha\). If \(d<A\), set \(m=d\).
+Otherwise let \(s<A\) be the longest decreasing prefix product below
+\(A\), and let \(q\) be the next prime. If \(q\le A^{1/3}\) or
+\(s\le A^{2/3}\), take \(m=s q\). Since \(z<A\), the prefix is
+nonempty and \(q\le s\), so \(m\le A^{4/3}\). In the remaining case,
+take the shortest suffix product \(h\) of \(d/s\), starting with its
+smallest prime, which satisfies \(s h\ge A\) and set \(m=s h\). For
+\(r=P^+(h)\), the maximal prime factor of \(h\), \eqref{tail:A1} gives
+\(r\le(D/d)h/r\), while \(s h/r<A\). Thus
+\(s h<(D/d)A^2/s<(D/d)A^{4/3}\). Also \(m<Az\), and \(s\)
+has one or two prime factors because they all exceed \(A^{1/3}\).
+
+Retain a dyadic rectangle \(M\le m<2M,\ N\le l<2N\) only if it
+contains an accepted pair, and put \(\mathcal D=MN\). The preceding
+construction gives
+\[
+ \begin{gathered}
+ \mathcal D\le X^G,\quad M\le X^{\alpha+u},\quad N\le X^v,\\
+ \mathcal D M\le X^{4\alpha/3+G},\qquad
+ \mathcal D\max(M,N)\le X^{2\beta}.                               \tag{A2}\label{tail:A2}
+ \end{gathered}
+\]
+For example, when \(m\ge A\), the square of \(p_*d\) divided by
+\(m\) is at most \(X^{2G-\alpha}=X^{2\beta}\).
+When \(m<A\), \(l=p_*\). For a mark of size \(p=X^t\) use
+\(p^2d\le X^{\min(G,2\beta-t)+t}\). The other contribution to the
+last inequality uses \(G+\alpha+u<2\beta\).
+
+We specify the inverse map, since the sign of the discrepancy depends
+on counting each accepted pair once. Local tests on the two axes check
+squarefreeness, prime ranges, and the relevant threshold for the prefix
+or suffix. If the term is marked, \(p\) is the unique largest prime of
+\(l\) and put \(c=l/p_*\). For a front prefix the primes of \(c\) must
+come after those of \(m\). Its crossing prime is \(P^-(m)\), so the
+condition selecting the front branch can therefore be tested on \(m\).
+For a mixed choice, the one or two largest primes of \(m\) give \(s\),
+and \(h=m/s\). In the mixed branch the lower factor of \(s\)
+exceeds \(A^{1/3}\), so the split by one or two leading primes is
+disjoint once \eqref{tail:A3} and the threshold checks are imposed. The row tests check \(A^{2/3}<s<A\le s h\) and
+\(s h/P^+(h)<A\). For nonempty \(c\), check
+\[
+ A/s\le P^+(c)<P^-(s),\qquad P^-(c)>P^+(h),\qquad P^+(c)>A^{1/3}.
+                                                                    \tag{A3}\label{tail:A3}
+\]
+The last test depends on \(c\) alone. The first interval test is the
+difference of two one-sided tests once emptiness of the interval has
+been checked on \(m\). When \(c=1\), the next prime after \(s\) is
+\(r=P^+(h)\). The remaining conditions are
+\(r<P^-(s)\), \(sr\ge A\), and \(r>A^{1/3}\), all on the \(m\)-axis.
+The first two make \(s\) the longest prefix below \(A\). Together with
+\(s h/r<A\le s h\) they recover the prescribed prefix and suffix.
+
+For a consecutive string \(a\) with its starting parity fixed, let
+\(J(a)\) be the maximum of the tested quantities ``prefix times the
+cube of the next prime'', with empty maximum zero. On a mixed string
+\(s,c,h\) the remaining tests are exactly
+\[
+                 J(s)<D,\qquad sJ(c)<D,\qquad sJ(h)<D/c .
+\]
+Each separates into a comparison of a function of \(m\) with a
+function of \(l\). The parity of \(c\) determines the parity at the
+start of \(h\). With integer scores use addition and subtract the
+prefix scores from the level. Constant or impossible tests can be
+clipped before ranking their values. Thus for nonempty \(c\) there
+are two choices of length for \(s\), two parities for \(c\), and two
+terms for the first comparison in \eqref{tail:A3}, giving eight terms. Empty \(c\)
+gives two further terms. The ordinary front branch above the threshold
+has two prefix parities and the below-threshold branch has one term.
+Altogether there are 13 separated masks per weight, 12 above the
+threshold. Each needs at most two prime-order comparisons and three
+level comparisons. Below threshold only one level comparison is needed.
+The parity sign and the factor \(1-b\log p/L\) are products of functions
+on separate axes.
+
+To bound the cost of each comparison, rank its integer values in
+\([0,J]\). On \(\mathbb Z/(2J+2)\), the half-interval indicator of
+\([0,J]\) applied to the difference implements the weak inequality
+including its equality case. The nonzero even Fourier coefficients
+vanish. For a nonzero odd frequency at distance \(k\) from zero its
+coefficient has modulus at most \(1/(2k)\), by the finite geometric
+sum and the chord bound for sine. The sum of the moduli is therefore
+at most \(1.5+\tfrac12\log(J+1)\). Every Fourier term splits between
+the axes, so products of comparisons multiply their costs. For the integer
+sieve the prime comparisons have \(J\le\lceil z\rceil+2\) and cost
+at most \(0.064L\). For precision, let \(J_0=\lfloor GL/(\log2/4)\rfloor\),
+let \(j\le J_0\) be the actual level on the column axis, and write \(S_t\)
+for the total score of a string \(t\). Let \(r_t\) be zero when that
+string has no tested position, and otherwise one plus the maximum tested
+prefix score (including the triple score of the current prime). Take
+the starting parity appropriate to the position of each string. The
+three tests on \(s,c,h\) are \(r_s\le j\),
+\(r_c=0\) or \(S_s+r_c\le j\), and
+\(r_h=0\) or \(S_s+S_c+r_h\le j\).
+In a row-to-column strict comparison the pairs of entries can therefore
+be taken as
+\[
+ \begin{array}{ll}
+ \min(J_0+2,r_s), & j+1,\\
+ \min(J_0+1,S_s), &
+ \begin{cases}J_0+2&r_c=0,\\j-r_c+1&0<r_c\le j,\\0&r_c>j,\end{cases}\\
+ \min(J_0+2,\,\mathbf1_{r_h>0}(S_s+r_h)),&1+(j-S_c)_+ .
+ \end{array}
+\]
+These three comparisons use values only in \([0,J_0+2]\), even for an
+empty string or an exhausted score allowance. Since \(J_0+3\le4L\),
+write \(J_L=1.5+\tfrac12\log(4L)\) for their individual cost.
+For the real-level sieve, ordering the distinct outputs on the \(m\)
+axis suffices: there are at most \(M\) values. Each output on the
+other axis is replaced by the number of these values passing the test,
+with its original strict endpoint. Since \(M\le X^{\alpha+u}\), the
+same half-interval bound is at most \(0.19L\) when \(L\ge8900\),
+including both sentinels. This last bound holds for prime comparisons
+as well.
+
+\subsection{Reciprocal phases and the dyadic sums}
+
+We give a direct analytic deduction of the floor-discrepancy bound.
+For a positive integral modulus \(e\), either endpoint \(x\in[X/2,2X]\),
+put \(P=\min(M,N)\), \(T=\max(M,N)\). For unit-bounded coefficients set
+\[
+ S(t)=\sum_{T\le m<2T}\sum_{P\le l<2P}a_mb_l
+                 \exp(2\pi i t/(ml)).
+\]
+Here \(\mathcal D=TP\). For \(\xi^2=t/(TP^2)>0\) and integer
+\(1\le R\le P\),
+\[
+ \frac{|S(t)|^2}{\mathcal D^2}
+     \le 2/R+86\xi\sqrt R/T+256/(\xi\sqrt R).                      \tag{A4}\label{tail:A4}
+\]
+Indeed Cauchy--Schwarz in \(m\) removes \(a_m\). Extend the \(l\)-sum
+by zero, average over \(R\) shifts and apply Cauchy--Schwarz to the
+shifted sum, whose support has length at most \(P+R\le2P\).
+After division by \(\mathcal D^2\), the diagonal costs at most \(2/R\).
+The two signs of the lag and \(|b_{l+r}\overline{b_l}|\le1\) bound the
+off-diagonal contribution by
+\[
+ \frac4{TPR}\sum_{1\le r<R}\sum_{P\le l<2P-r}
+                     \left|\sum_m\exp(2\pi i C/m)\right|,
+\]
+where \(C=tr/(l(l+r))\). Since \(P\le l<l+r<2P\),
+\(\xi\sqrt r/2\le\sqrt{C/T}\le\xi\sqrt r\). The inner sum is over
+\(T\le m<2T\), so \eqref{eq:recip-phase} bounds it by
+\(4\xi\sqrt r+(64/3)T/(\xi\sqrt r)\). There are at most \(P\) choices
+of \(l\) for each lag. Using
+\(\sum_{1\le r<R}\sqrt r\le2R^{3/2}/3\) and
+\(\sum_{1\le r<R}r^{-1/2}\le2\sqrt R\), the two off-diagonal terms
+are at most \((32/3)\xi\sqrt R/T\) and \(512/(3\xi\sqrt R)\).
+This proves \eqref{tail:A4}.
+
+Suppose \(B<\mathcal D,\ \mathcal D T\le B^2,\ X\mathcal D^4P\le B^7\),
+and \(e\mathcal D^3P\le XB^2\). Take \(R=\lfloor(\mathcal D/B)^2\rfloor\).
+Then \(1\le R\le P\), and for \(1\le |k|\le\mathcal D/B\) and
+\(t=|k|x/e\), \eqref{tail:A4} gives \(|S(t)|\le26B\).
+For clarity, \(2\mathcal D^2/R\le4B^2\). From
+\(\xi^2=|k|x/(e\mathcal D P)\le2X/(BP)\) and
+\(\sqrt R\le\mathcal D/B\), the second term times
+\(\mathcal D^2\) is at most \(86\sqrt2 B^2\).
+From \(\xi^2\ge X/(2e\mathcal D P)\) and
+\(\sqrt R\ge\mathcal D/(\sqrt2 B)\), the last term is at most
+\(512 B^2\). Their sum is less than \(26^2B^2\).
+
+Use Vaaler's degree-\(K\) approximation to
+\(\psi(t)=\{t\}-1/2\) \cite[Theorem~18, equation (7.14)]{vaaler}. Its nonzero
+coefficients have modulus at most \(1/(2\pi |k|)\), and the error is
+bounded by the Fej\'er kernel of order \(K+1\) divided by \(2(K+1)\).
+The same inequality holds at an integer: the kernel there equals \(K+1\)
+and the polynomial vanishes. Choose \(K=\lfloor\mathcal D/B\rfloor\).
+The bound \(26B\) applies to both the coefficients \(a_mb_l\) and
+\(|a_mb_l|\). The mean Fourier term of the error kernel costs at
+most \(\mathcal D/(2(K+1))\). Thus at the two endpoints together the
+absolute floor discrepancy costs at most
+\[
+       \mathcal D/(K+1)+52B\{1+(1+\log K)/\pi\}.                    \tag{A5}\label{tail:A5}
+\]
+This deduction follows by summing the harmonic series up to \(K\), using the exact identity for the discrepancy
+\(\psi(n^2/(eml))-\psi(X/(eml))\). If \(\mathcal D\le B\), each
+individual floor discrepancy has modulus below one.
+
+In the finite logarithmic range \(e=1\), take
+\[
+ B=\max\{\sqrt{\mathcal DT},(X\mathcal D^4P)^{1/7},
+                       (\mathcal D^3P/X)^{1/2}\}.
+\]
+Since \(X\mathcal D^6\le B^9\), \(\log K\le(13/180)L\) by
+\(\mathcal D\le X^G\). Formula \eqref{tail:A5} is therefore at most \(2.63LB\).
+To sum the scales over all rectangles, write \(\mathcal D=2^d,\ M=2^a\).
+For fixed \(d\), sum \(2^{a/7}\) up to the bound on \(\mathcal D M\)
+in \eqref{tail:A2}, then sum \(2^{3d/7}\) up to \(X^{3G/7}\). This gives
+\[
+ \sum(X\mathcal D^4P)^{1/7}
+ \le \frac{X^{(1+4G+4\alpha/3)/7}}
+             {(1-2^{-1/7})(1-2^{-3/7})}<42 X^\beta .
+\]
+Here \((1+4G+4\alpha/3)/7=\beta\). Above the threshold, \(M>A/2\),
+so summing \(\mathcal D/\sqrt M\), first in \(a\) and then in \(d\),
+costs less than \(2\sqrt2\,X^\beta/(1-2^{-1/2})<10X^\beta\).
+Below threshold, \(\sqrt{\mathcal D N}\le X^\beta\) by \eqref{tail:A2}, and for
+each of at most \(0.70L\) columns its sum costs at most
+\(X^\beta/(1-2^{-1/2})\). The remaining terms
+\(\sqrt{\mathcal D M}\) and \((\mathcal D^3P/X)^{1/2}\) are bounded
+by \(X^{(G+\alpha+u)/2}\) and \(X^{7G/4-1/2}\).
+For each of them the factor \((0.38L)(0.70L)\), bounding the number of
+cells by the ranges of \(M,N\), leaves a sum below \(X^\beta\).
+It suffices to check \(L=2500\), since the ratios then decrease.
+Consequently the sums of the box scales in the two cases are bounded by
+\(54X^\beta\) and \((44+2.4L)X^\beta\), respectively. The mask counts
+above and \(3-b<1\) therefore give
+\[
+ |\Delta|\le\frac L4(2.63L)e^{-L/58}
+       \{24\cdot55(0.064L)^2J_L^3+2(44+2.4L)J_L\}.                  \tag{A6}\label{tail:A6}
+\]
+We used \(H\ge\sqrt X,\ V(z)>4/L,\ \beta-1/2=-1/58\).
+
+For the unbounded range take \(B=X^\beta\). The small sieve constructed
+at the start of this section has \(e<X^{0.009}\).
+Indeed the total score of a nonempty accepted product is less than 433.
+When its last position is tested this follows from that test. When it is
+untested, the preceding test bounds the total score since the scores
+are nonincreasing. For a single untested prime use \(q<e^{15}\).
+Thus \(e\le 2^{(\sum_{q\mid e}a(q))/4}<2^{433/4}<X^{0.009}\).
+Consequently
+\(X\mathcal D^4P\le X^{1+4G+4\alpha/3}=B^7\) by \eqref{tail:A2}, and
+\(e\mathcal D^3P\le X^{0.009+7G/2}<XB^2\). Equations \eqref{tail:A4}--\eqref{tail:A5} now cost
+at most \(100(1+L)X^\beta\) in each separated rectangle.
+Summing the 13 masks, five comparisons and the two dyadic axes
+gives, per weight and per small divisor, the bound
+\[
+           13(0.19L)^5(0.38L)(0.70L)100(1+L)X^\beta .
+\]
+Let \(N_+,N_-\) be the respective numbers of upper and lower
+small-prime divisors, including the empty divisor. In
+\eqref{eq:tail-interval} the base costs at most
+\((3-b)(2N_++N_-)\) copies of this bound. All marked primes together
+cost at most \(N_+\) further copies, since the mark is recovered from the
+column variable and \(0\le\omega_p\le1\). The total is at most
+\(3(N_++N_-)\). Using \(N_++N_-<e^{65.2}\) from \eqref{tail:A15}
+and \(3\cdot13(0.19/0.27)^5<7\), we obtain
+\[
+ |\Delta|\le\frac{7L}{4}e^{65.2-L/58}
+     (0.27L)^5(0.38L)(0.70L)100(1+L)<0.00011055 .
+                                                            \tag{A7}\label{tail:A7}
+\]
+The last bound follows by evaluation at \(L=8900\), since the logarithmic
+derivative of the polynomial factor is at most \(9/L<1/58\) on this range.
+
+\subsection{The finite computation for \texorpdfstring{\(2500\le L\le8900\)}{logarithmic heights 2500 to 8900}}
+
+Let \(\delta=\log(2)/4\), \(\eta(t)=\min(G-t,2\beta-2t)\), and
+\(c=\lceil uL/\delta\rceil\). For the decreasing-prime sieve at an
+integer level \(j\), write \(E_+(j)=M^+(j)/V-1,\ E_-(j)=1-M^-(j)/V\)
+for the two normalized deviations of its independent model. They
+are nonnegative. Adjoining a prime \(p\) of score \(a\) divides every
+updated expression by \(1-1/p\): the lower deviation has numerator
+\(E_-(j)+E_+((j-a)_+)/p\). The upper deviation has numerator
+\(E_+(j)+1/p\) if \(j\le3a\), and \(E_+(j)+E_-((j-a)_+)/p\)
+otherwise. These identities follow by conditioning on the choice of
+the largest selected prime. Both deviations can only increase on
+adjoining additional primes, so a partially included block may be
+completed for this upper calculation.
+
+Group primes by score \(a\). For a block let \(e_k\) be its elementary
+symmetric sum of degree \(k\) in \(1/p\). In an updating entry let
+\(k_0\) be the first positive tested index with \(j\le(k_0+2)a\) and
+set \(e_k=0\) when \(k\) exceeds the block size. Put
+\(\rho=\prod_p(1-p^{-1})^{-1}\) for this block. The exact update is
+\[
+ \rho\left[
+  \sum_{0\le k<k_0}e_k E_{\text{parity after }k}((j-ka)_+)
+       +e_{k_0}-e_{k_0+1}+e_{k_0+2}-\cdots\right].               \tag{A8}\label{tail:A8}
+\]
+In the last series fix the first \(k_0\) selected primes and expand
+the product over smaller primes in the same block. Each extension
+occurs once with alternating sign. The series is nonnegative and is
+bounded by both \(e_{k_0}\) and \(e_{k_0}-e_{k_0+1}+e_{k_0+2}\).
+
+Here are sufficient instructions to regenerate the block enclosures.
+Use unit \(Q=2^{48}\), rounding upper and lower arithmetic outward
+at every operation. For \(a\le40\) enumerate the primes by
+Eratosthenes and update \(e_k\leftarrow e_k+e_{k-1}/p\) in decreasing
+\(k\) through degree 20 and multiply the factors for \(\rho\) directly.
+This includes the block of score \(4\) containing \(p=2\).
+For \(41\le a\le88\), sum \(\lceil2^{70}/p\rceil\), subtract the
+number of primes for a lower numerator, and divide by \(2^{70}\).
+For \(a>88\) put \(k=a-1,\ A=2^{k/4},\ B=2^{a/4}\).
+The reciprocal prime mass on \((A,B]\) differs from
+\(\log(1+1/k)\) by at most
+\[
+ d_k=\begin{cases}
+ 13/(k\,2^{\lfloor k/8\rfloor}),&a\le248,\\
+ 650/\lfloor69k/400\rfloor^5,&a>248 .
+ \end{cases}                                                       \tag{A9}\label{tail:A9}
+\]
+To see this integrate \(g(x)=1/(x\log x)\) against
+\(d(\vartheta(x)-x)\). In the first case the two bounds for \(x-\vartheta(x)\)
+give \( -1.95\sqrt B\le\vartheta(x)-x\le0\) throughout the block.
+The endpoint terms and \(-g'\ge0\) give absolute error at most
+\(1.95\sqrt B\,g(A)\le d_k\). In the second case the endpoint
+contributions are at most \(2\cdot151.3/(\log A)^5\), and the
+integral is at most \(302.6\log(B/A)/(\log A)^5\), by the
+bound for \(\vartheta\). These imply \eqref{tail:A9}. Enclose the logarithm
+by its alternating second and third partial sums. For each block of
+score \(a>40\), let \([a_0,b_0]\) enclose its reciprocal mass and put
+\(P_0=2^{\min(50,\lfloor(a-1)/4\rfloor)}>1\) and
+\(x=b_0P_0/(P_0-1)\). Then use
+\[
+ \frac{e_j(a_0-j/P_0)_+}{j+1}\le e_{j+1}
+      \le\frac{b_0 e_j}{j+1},\qquad
+ \rho\le1+x+\frac{3x^2}{2(3-x)}.
+\]
+The first bounds count extensions of a \(j\)-element set. The last
+uses \(-\log(1-1/p)\le (1/p)P_0/(P_0-1)\) and the exponential
+series. Each block has mass at most one. Accordingly the sum past
+degree 18 is at most \(e_{18}/18\). Multiply it by the larger of 1
+and all entries from the preceding block. If the degree-\(j\) upper
+coefficient has reached one fixed-point unit at \(2\le j<18\), the
+sum from this degree on is at most \((j+1)e_j/j\).
+These estimates justify all cutoffs in computing \eqref{tail:A8}.
+
+Divide each of \([u,\tau]\) and \([\tau,v]\) into 512 equal bins.
+In a bin \([i,d)\) the weighted reciprocal mass is at most
+\((1-bi)((d-i)/i+5/\lfloor2500i\rfloor^3)\). The reciprocal-sum
+estimate at the two ends gives the principal term
+\(\log(d/i)\). The two errors and a possible lower-endpoint prime
+cost less than \(5/(2500i)^3\). Denote the resulting upward-rounded
+mass by \(m_k\). For \(c_1\le c\le c_2\) all offsets are bounded by
+their values after adjoining block \(c_2\).
+Take the maximum lower deviation \(j_-\) over integer levels
+\(\lfloor(c_1-1)G/u\rfloor\) through \(\lfloor c_2G/u\rfloor\).
+For bin \([i,d)\) take the maximum upper deviation over levels
+\(\lfloor(c_1-1)\eta(d)/u\rfloor\) through \(\lfloor c_2\eta(i)/u\rfloor\).
+Denote the latter by \(j_k\). With \(s_+=s_-=1\),
+\eqref{eq:tail-model} gives
+\[
+           \mathcal M_n\ge (3-b)(1-j_-)-\sum_{k=0}^{1023}m_k(1+j_k).
+                                                                    \tag{A10}\label{tail:A10}
+\]
+
+The 240 intervals can be generated without storing endpoints. Start at
+\(c_1=1788\), append successive completed upper endpoints while the
+separately rounded \eqref{tail:A10}, using individual bin maxima, exceeds
+\(0.0063\). On failure emit the last successful interval and start a
+new one. Stop at \(6369\). In intervals starting at \(2157\) or above
+replace each group of eight consecutive upper deviations by its maximum
+before the final sum. The minimum resulting fixed-point numerators
+in the 34 earlier and 206 later intervals are \(1775168195980\) and
+\(97404680845\), respectively. The denominator is \(2^{48}\).
+In the first set this lower bound is greater than \(0.0063\), and in the
+second it is greater than \(0.000011\). The second set has \(L\ge3000\),
+as follows from \(2156\delta/u>3000\). The envelope in \eqref{tail:A6} is below
+\(0.0061\) at \(2500\) and \(0.000010\) at \(3000\), and decreases
+thereafter (differentiate its two positive summands). Thus
+\(\mathcal M_n-|\Delta|>10^{-6}\) in both sets, as required by
+\eqref{eq:tail-interval}.
+
+\subsection{Uniform control of the ordinary linear sieve}
+
+We now take \(L\ge8900\). For \(1<a<t\),
+the primes of the remaining sieve in \([a,t)\) satisfy
+\[
+ \prod_{a\le p<t}(1-p^{-1})^{-1}
+    \le K\frac{\log t}{\log a},\qquad K=1.0001199 .
+                                                                    \tag{A11}\label{tail:A11}
+\]
+It suffices to begin at \(a\ge w\). Besides the two
+endpoint errors, of total size \(0.4/15^3\), the possible prime at
+the lower endpoint costs at most \(1/(3\cdot10^6)\) and the logarithmic
+product correction at most \(1/(3\cdot10^6)\), by
+\(-\log(1-1/p)-1/p\le 1/(p-1)-1/p\) and telescoping.
+Their sum is below \(\log K\). Reducing the lower endpoint below \(w\)
+only increases the proposed bound. Write \(\epsilon=0.00012\).
+
+We record the constants entering the ordinary sieve, including enough
+information to compute them afresh. The notation \(V_o(t)\) below
+restricts the product to the ordinary primes. Let \(T_j(D,z)\) be the
+sum of \((q_1\cdots q_j)^{-1}V_o(q_j)\) over decreasing prefixes
+whose first failed test, when testing indices of the parity of \(j\),
+occurs at \(j\). Write \(s=\log D/\log z\).
+Let \(f_1(s)=(3-s)_+/s\), and set
+\[
+ sf_j(s)=\int_{A_j(s)-1}^\infty f_{j-1}(t)\,dt,\qquad
+ A_j(s)=\begin{cases}s,&j\text{ even},\\ \max(3,s),&j\text{ odd},
+           \end{cases}\quad (j\ge2).
+\]
+The domain begins at two for even \(j\) and one for odd \(j\).
+The recursions show that the layers are nonnegative and nonincreasing
+on their respective domains and vanish for \(s\ge j+2\).
+Put \(h(s)=e^{-2}\) for \(s\le2\), \(h(s)=e^{-s}\) for
+\(2<s\le3\), \(h(s)=3e^{-s}/s\) for \(s>3\), and set
+\(h_*(s)=e^2h(s)\).
+
+For each index \(j\) use an upper enclosure
+\(f_j(s)\le2c_j h_*(s)\). To compute \(c_1,\ldots,c_{20}\) from
+scratch use grid \(g=64\) and unit \(U=2^{84}\). Define suffix
+arrays \(S_j(i)\), zero for \(i\ge(j+2)g\). Run downwards in
+\(i\) from \((j+2)g-1\) to the first grid point of the domain.
+Use
+\[
+ \begin{aligned}
+ H_j(i)&=\lceil A/i\rceil,\qquad S_j(i)=S_j(i+1)+H_j(i),\\
+ A&=(3g-i)U\quad(j=1),\\
+ A&=S_{j-1}((i\ {\rm if}\ j\ {\rm even,\ else}\ \max(i,3g))-g)
+                 \quad(j\ge2).
+ \end{aligned}
+\]
+Indeed \(H_j(i)/U\) bounds \(f_j(i/g)\), since the integral of the
+preceding layer over each cell costs at most its left endpoint times
+\(1/g\). Monotonicity extends this to the whole cell. To minorize
+\(h_*\) at the right endpoint, take \(b_0=U,\ b_{r+1}=\lfloor
+63b_r/64\rfloor\), using \(63/64<e^{-1/64}\).
+Take \(c_j\) to be the largest of
+\[
+ \frac1{10^8}\left\lceil
+ \frac{10^8 H_j(i)\max(192,i+1)}
+ {384\,b_{\max(0,i+1-128)}}\right\rceil
+\]
+over the cells of its domain. For \(j>20\), take
+\(c_j=c_{20}\,0.9607^{j-20}\). This is valid by
+\(\int_{A_j(s)-1}^\infty h(t)\,dt\le0.9607\,s h(s)\),
+the \(s_0=2\) and low-\(s\) cases of \cite[Lemma~10]{bjs}.
+
+Here is the explicit induction relating this continuous calculation to
+the actual first failures. Write \(\tau_1=3\). We shall have
+\[
+           T_j(D,z)/V_o(z)\le f_j(s)+\epsilon\tau_j h_*(s).
+                                                                    \tag{A12}\label{tail:A12}
+\]
+For \(j=1\) the left side is zero if \(s\ge3\), and otherwise it is
+\(V_o(D^{1/3})/V_o(z)-1\). Apply \eqref{tail:A11} for \(s\le3\), using
+\(1/s\le h_*(s)\) on \([1,3]\).
+For induction, let
+\(U_j(t)=f_{j-1}(t-1)+\epsilon\tau_{j-1}h_*(t-1)\).
+Select the largest prime \(p\) in a failed prefix. The remaining
+first-failure sum has level \(D/p\), ordinary primes strictly below
+\(p\), and argument \(s'=(\log D)/\log p-1\). For even \(j\) one
+has \(s'\ge1\) because \(s\ge2\) and \(p<z\). For odd \(j>1\)
+the first test must have passed, so \(p^3<D\) and \(s'>2\), as
+required for the even preceding layer. The product condition \eqref{tail:A11}
+holds throughout each of these restricted prime lists. The
+discrete measure with atoms \(V_o(p)/(pV_o(z))\) at
+\(t=\log D/\log p\) has mass on \([s,T]\) at most \(KT/s-1\), since its partial sums telescope using
+\(V_o(p)-V_o(p)(1-1/p)=V_o(p)/p\), followed by \eqref{tail:A11}.
+Partial summation against nonincreasing \(U_j\) now bounds the
+left side of \eqref{tail:A12} by
+\[
+    (K-1)U_j(s)+(K/s)\int_s^\infty U_j(t)\,dt.                    \tag{A13}\label{tail:A13}
+\]
+This applies for even \(j\) with \(s\ge2\) and odd \(j\) with \(s\ge3\).
+For odd \(j\ge3\) with \(1\le s\le3\), the top ordinary prime must
+be \(<D^{1/3}\). Apply the last bound at 3 and restore the product,
+at cost \(V_o(D^{1/3})/V_o(z)\le3K/s\). The resulting bound is
+\[
+     (3K/s)(K-1)U_j(3)+(K^2/s)\int_3^\infty U_j(t)\,dt.           \tag{A14}\label{tail:A14}
+\]
+These are precisely the two integral inequalities underlying the
+first-failure estimate in \cite[proof of Lemma~11]{bjs}.
+
+Take vectors, indexed by the six left endpoints \(2,2.2,2.4,2.6,2.8,3\),
+\[
+ \begin{aligned}
+ k_i&=(.9607,.9557,.9457,.9261,.8914,.8349)_i,\\
+ g_i&=(1.222,1.492,1.823,2.226,2.719,3.625)_i .
+ \end{aligned}
+\]
+Here \(\int_{s-1}^\infty h(t)\,dt\le k_i s h(s)\) on and above the
+corresponding left endpoint, by \cite[Lemma~10]{bjs}. On the first
+five cells \(h(s-1)/h(s)=e^{s-2}\), bounded at the \emph{right}
+endpoint by \(g_i\). Above 3 its ratio is at most \(4e/3<3.625\).
+For \(1\le s\le3\) use
+\(\int_2^\infty h(t)\,dt\le0.9214\,s h(s)\) and \(h(2)\le s h(s)\).
+Define \(a=\tau_{j-1},x=c_{j-1},y=c_j\) and
+\[
+ \begin{aligned}
+ V_i&=(k_i+(g_i+k_i)\epsilon)a+2g_i x+2y,\\
+ V_*&=(.9214+(5+4\epsilon)\epsilon)a
+                     +6(1+\epsilon)x+2(2+\epsilon)y .
+ \end{aligned}
+\]
+For even \(j\), take \(\tau_j=\max_i V_i\). For odd \(j>1\)
+take \(\tau_j=\max(V_6,V_*)\), numbering the entries from one.
+Indeed \eqref{tail:A13} contributes \((K-1)f_{j-1}(s-1)\), \((K-1)f_j(s)\)
+and the two corresponding \(h_*\)-terms. Dividing by \(\epsilon h_*(s)\)
+gives the displayed \(V_i\). Applying the same calculation to \eqref{tail:A14}
+gives \(V_*\), using \(K<1+\epsilon\) and \(s\ge1\).
+Thus \eqref{tail:A12} uses only upper enclosures for known real functions.
+
+Compute the first twenty \(\tau_j\) from the displayed recurrence,
+rounding upwards to a multiple of \(10^{-7}\) at each step. This gives
+\[
+ \sum_{\substack{j\le20\\j\ {\rm odd}}}\tau_j\le87.6118822,\qquad
+ \sum_{\substack{j\le20\\j\ {\rm even}}}\tau_j\le92.8495872 .
+\]
+The last error satisfies \(\tau_{20}\le T=5.7501685\).
+Put \(C=c_{20}=0.00052211\) and \(q=0.9607\), so \(c_{20+r}=Cq^r\). For later indices take
+the majorant \(t_{20}=T\) and apply the same recurrence without
+rounding. With \(y=qx\), each candidate has the form \(Aa+Bx\).
+Throughout \(a\ge110x\), the maximum is \(V_1\) at an even index
+and \(V_*\) at an odd index. The respective coefficient pairs are
+\[
+ (A_e,B_e)=(0.960961924,4.3654),\qquad
+ (A_o,B_o)=(0.9220000576,9.843750568).
+\]
+Indeed each selected slope \(A\) is the largest among its candidates.
+At \(a=110x\), \(V_1-V_i\ge0.006502x\) for \(2\le i\le6\), and
+\(V_*-V_6\ge10.19x\). Also \(110A_e+B_e>110q\) and
+\(110A_o+B_o>110q\). Since \(T\ge110C\), induction therefore gives
+\(t_j=A_\nu t_{j-1}+B_\nu c_{j-1}\ge110c_j\), where \(\nu\) is
+the parity of \(j>20\). These \(t_j\) dominate \(\tau_j\) because
+all candidates are nondecreasing in the previous error.
+
+Let \(O=\sum_{r\ge0}t_{21+2r}\) and \(E=\sum_{r\ge0}t_{22+2r}\).
+They converge since the two-step recurrence has multiplier
+\(A_eA_o<1\) and its forcing terms are a multiple of \(q^{2r}\).
+With \(D=C/(1-q^2)\), summing at each parity gives
+\[
+ O=A_o(T+E)+B_oD,\qquad E=A_eO+B_e qD.
+\]
+Substitution of the rational coefficients gives
+\[
+ O=\frac{A_oT+(B_o+A_o B_e q)D}{1-A_o A_e}<47.324,\qquad
+ E=A_eO+B_e qD<45.505.
+\]
+Adding the first twenty terms proves that the full odd series is
+strictly below \(135\) and the full even series strictly below \(139\).
+Since an upper weight
+is \(V_o\) plus the sum of its odd failures, and a lower weight is
+\(V_o\) minus its even failures, \eqref{tail:A12} bounds the two normalized
+ordinary means by the linear-sieve functions \(F(s),f(s)\) with
+additive errors \(136\epsilon h_*(s)\) and \(140\epsilon h_*(s)\),
+respectively. We use the dimension-one normalization \(sF(s)=2e^\gamma\) for
+\(1\le s\le3\) and the expansion \(F(s)=1+\sum_{j\ {\rm odd}}f_j(s)\)
+\cite[Section~2, (8), (13) and Proposition~13]{bjs}.
+For \(s>3\), differentiating the expansion for \(sF(s)\) with the
+layer recursion gives
+\[
+     (sF(s))'=1-\sum_{j\ge2,\ j\ {\rm even}}f_j(s-1).
+\]
+The summable majorants \(2c_jh_*\) justify termwise differentiation
+on compact subintervals. The delay equation \((sF(s))'=f(s-1)\)
+therefore gives \(f(t)=1-\sum_{j\ {\rm even}}f_j(t)\) for \(t>2\),
+and at \(t=2\) by continuity.
+
+\subsection{Small-prime means, marked prime integrals and the final margin}
+
+To evaluate \(s_-,s_+\) and \(N_-,N_+\) for the small-prime
+polynomials, enumerate the primes \(p<3269018\).
+The elementary symmetric reciprocal sums \(e_j\) of a block with
+score \(a\) and cardinality \(m\) are obtained by adjoining each prime
+as in the finite model, now rounding downward and upward at unit
+\(2^{-90}\). Maintain three arrays indexed by current score and parity, recording
+lower mass, upper mass, and the number of choices. Process the blocks
+in order of decreasing score. A choice of \(j\) primes from the block
+advances the score from \(i\) to \(i+ja\). If the last chosen layer
+is tested require \(i+(j+1)a<433\). Otherwise require \(i+ja<433\).
+These conditions suffice because the last tested layer has the largest
+left side among the tests in this block. Multiply weights by the
+bounds for \(e_j\) and counts by \(\binom mj\), adding to new arrays.
+The zero choice copies the previous entry. Sum the final arrays with
+sign given by parity, enclosing a difference by corresponding opposite
+endpoints. Finally enclose \(V_s=\prod_{p<e^{15}}(1-1/p)\) by successive
+rounded products. This gives the small-prime normalized means and counts
+\[
+ \begin{gathered}
+ .998621<s_-\le1\le s_+<1.001405,\\
+ N_-=9386608846727572183394169700,\\
+ N_+=9572615355559486145036148486,\\
+ N_-+N_+<e^{65.2}.
+ \end{gathered}                                                     \tag{A15}\label{tail:A15}
+\]
+These are counts of admissible choices, including the empty choice.
+
+For the marked costs put \(s_0=G/u=275/62,\ r=\eta(t)/u\), and
+\(c_0=2e^\gamma\). On \(0<r<1\) one may replace \(z\) by \(D_p\)
+in the upper sum, since the first tested ordinary prime satisfies
+\(q^3<D_p\). The product then changes by at most \(1.000001/r\), using \(\log D_p\ge u\,r(v)L>130\), the reciprocal-sum estimate
+and the same telescoping logarithmic correction as in \eqref{tail:A11}.
+For \(r\ge1\) the original product is used. For \(1\le r\le3\),
+\(F(r)=c_0/r\). Up to \(r(u)<3.5\), the delay equation gives
+\((rF(r))'=f(r-1)\le c_0(r-3)/2\) on \([3,3.5]\). For the base
+\(4<s_0<5\), \(f(s_0)\ge c_0\log(s_0-1)/s_0\) by integrating
+\((sf(s))'=F(s-1)\) and \(tF(t)\ge c_0\) on the required interval.
+The ordinary base upper envelope is \(c_0/3\) here since \(F\) is
+nonincreasing. For a marked prime let \(t=(\log p)/L\). The
+bounds for the linear-sieve function and its error give the respective
+weights
+\[
+ q(t)=\frac{(1-bt)\{1+(r-3)_+^2/4\}}{r},\qquad
+ w_1(t)=\frac{(1-bt)\min(1,3/r)e^{-(r-2)_+}}{\min(1,r)} .
+\]
+Throughout \([u,v]\) we have \(w_1(t)\le2q(t)\).
+For \(t<v\), the ratio \(w_1/q\) equals one when \(0<r\le1\)
+and equals \(r\) when \(1\le r\le2\). For \(r\ge2\) the ratio
+is at most \(r e^{2-r}\le2\). Both weights vanish at \(t=v\).
+
+Put \(t_3=G-3u\), so \(u<t_3<\tau<v\). The ratio
+\((1-bt)/r\) decreases on both sides of \(\tau\) since
+\(bG>1\) and \(b\beta>1\). The factor \(1+(r-3)_+^2/4\) is also
+nonincreasing. Thus \(q\) decreases from \(q(u)<1/4\) to zero.
+For \(L\ge8900\), the reciprocal-sum estimate gives
+\(\lvert P(e^{Lt})-\log(Lt)-C\rvert\le\delta_L=1/(5(uL)^3)\)
+on \([u,v]\), including the left limit at \(u\).
+Partial summation, with that left limit to include a possible prime at
+\(z\), yields
+\[
+ \left|\sum_{z\le p<y}\frac{q((\log p)/L)}p
+             -\int_u^v q(t)\,\frac{dt}{t}\right|
+ \le 2q(u)\delta_L<10^{-9}.
+\]
+
+For each interval \([l,h]\) put
+\(J=\int_l^h(1-bt)\,dt/t\), \(U=\int_l^h(1-bt)\,dt\) and
+\(I_d=\int_l^h(1-bt)\,dt/[t(d-t)]\). Substitution of
+\(r=(G-t)/u\) below \(\tau\) and \(r=2(\beta-t)/u\) above it gives
+\[
+ \int_l^h q(t)\,\frac{dt}{t}=
+ \begin{cases}
+ (13u/4)I_G+((G-6u)J-U)/(4u), &[l,h]=[u,t_3],\\
+ uI_G, &[l,h]=[t_3,\tau],\\
+ (u/2)I_\beta, &[l,h]=[\tau,v].
+ \end{cases}
+\]
+Writing \(A=\log(h/l)\) and \(B=\log((d-l)/(d-h))\), one has
+\(J=A-b(h-l)\), \(U=(h-l)-b(h^2-l^2)/2\) and
+\(I_d=A/d+(1/d-b)B\).
+The logarithm series in Appendix~\ref{sec:replay} through degree 79,
+after reduction to \([1,2]\), bounds the sum of the three integrals
+by \(0.245921819\). The marked-prime sum with weight \(q\) is therefore
+less than \(Q_*=0.245922\).
+
+For the ordinary means and marked cost in \eqref{eq:tail-model},
+\eqref{tail:A12} gives
+\[
+ \begin{aligned}
+ a_-&\ge c_0\log(s_0-1)/s_0-.00012\cdot140\,(3/s_0)e^{2-s_0},\\
+ a_+&\le c_0/3+.00012\cdot136<1.204,\\
+ \mathcal C&\le1.000001\,(c_0+.00012\cdot272)Q_* .
+ \end{aligned}
+\]
+For the scalar bound \(3.562<c_0<3.563\), put \(H_N=\sum_{k=1}^N1/k\).
+The identity
+\(\log(1+1/k)-1/(k+1)=\int_0^1(1-t)/((k+t)(k+1))\,dt\)
+bounds its left side between \(1/(2(k+1)^2)\) and \(1/(2k(k+1))\).
+Summing from \(k=N\) to infinity gives
+\(1/(2(N+1))\le H_N-\log N-\gamma\le1/(2N)\).
+Taking \(N=64\) gives the stated bound. In \(.896a_--\mathcal C\) the
+coefficient of \(c_0\) is
+\(.896\log(s_0-1)/s_0-1.000001Q_*>0\). Substitution of the lower
+bound for \(c_0\) gives \(.896a_--\mathcal C>.0031447564\).
+Combining \eqref{eq:tail-model} and \eqref{tail:A15}, with
+\(s_+-s_-\ge0\), now gives
+\[
+ \mathcal M_n\ge 1.001405(.0031447564-.896\cdot1.204)
+                  +.896\cdot.998621\cdot1.204>.00014584 .
+\]
+After deducting \(|\Delta|\) from \eqref{tail:A7} and the squareful
+contribution, the normalized weight of the squarefree integers in
+\(\mathcal A_z\) exceeds
+\[
+                 .00014584-.00011055-10^{-6}=.00003429 .
+\]
+By \eqref{eq:tail-interval} and the pointwise bound for \(W\),
+some such integer has at most two prime factors.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Section~\ref{sec:finite} and Appendix~\ref{sec:finite-algorithm} give
+the assertion for \(1\le n<2^{262}\). For \(n\ge2^{262}\) we have
+\(X\ge2^{524}\). If \(\log_2 X<3608\), apply the dyadic interval
+estimates of Section~\ref{sec:large}. Otherwise
+\(\log X\ge3608\log2>2500\), and Section~\ref{app:standalone-tail}
+applies. In each case the positive weighted sum supplies an integer in
+the open interval \(I_n\) with at most two prime factors.
+\end{proof}
+
+\appendix
+\section{Construction of the finite sieve tables}\label{sec:finite-algorithm}
+
+The inputs are integers and prime sets. We give the recursions so that their
+sign, their range of application and the numerical checks can be reproduced
+independently. We use \(A=128\) and \(Q=2^{43}\).
+Unless a different scaling is indicated, tabulated upper, respectively lower,
+bounds are integers in units of \(1/Q\), rounded up, respectively down.
+The multiplication of a signed upper bound by a positive number in
+\([L/Q,U/Q]\) is bounded above by
+\[
+  \mathcal{M}(b;L,U)=
+   \begin{cases}\lceil bU/Q\rceil& b\ge0,\\
+                 \lceil bL/Q\rceil& b<0 .
+   \end{cases}
+\]
+For \(\alpha\) of either sign and signed upper bounds \(p,n_-\) on \(X,-X\),
+write \(\mathcal{L}(\alpha;p,n_-)=\alpha p\) for \(\alpha\ge0\) and
+\((-\alpha)n_-\) otherwise. In this appendix a prime cutoff \(v\) expressed
+in score units means the actual cutoff \(2^{v/A}\).
+
+\subsection{Sieve blocks and the initial wheel}\label{app:wheel-seed}
+
+For a row \([l,h]\), let \(P_\sigma(s)\), \(\sigma\in\{+,-\}\), bound
+\[
+  \sigma\,\frac{Qd}{H}
+   \sum_{d\mid m,\ m\in I_n}g(m)\,
+        \mathbf{1}_{(m/d,\prod_{p\in P}p)=1},
+   \qquad  d^A\le 2^s ,
+\]
+where \(P\) denotes the processed primes. The cofactor convention permits
+prescribing selected divisors before applying a sieve. When the sieve is
+started at modulus \(1\) or at a marked prime above its cutoff, this is
+exactly the required mass. The score table may be cut at \(S=l+639\);
+for a shared table replace \(l\) by its reference height \(E\) and translate
+a physical score \(s\) to at least \(s+E-l\). Indeed
+\(H\ge2^{(l+127)/A}\) for \(l\ge4096\), so the reference upper bound on
+\(d/H\) remains valid. This follows from \(H=2(n+1)-1\) and \(n+1\ge2^{32}\).
+
+Suppose a block consists of primes of score at most \(v\) and write \(E_j\)
+for the elementary symmetric function of order \(j\) of their reciprocals.
+To add the block, for each sign and each \(s\le S\) form
+\[
+  \sum_{j=0}^t \mathcal{M}\big(P_{\sigma(-1)^j}(s+jv);L_j,U_j\big),
+                 \qquad L_j\le Q E_j\le U_j .
+\]
+Take the least admissible value. The admissible \(t\) have
+\(s+tv\le S\), with \(t\) even for \(+\), odd for \(-\), or \(t\) equal
+to the known size of the block. Zero is an additional bound for the
+negative sign. For an order-\(j\) subset of the new block, write \(D\)
+for its product. When \(dD\mid m\), the cofactors \(m/d\) and \(m/(dD)\)
+have the same prime divisors in \(P\), since \(D\) is coprime to every
+prime in \(P\). The subset therefore contributes the old mass at \(dD\)
+with coefficient \(1/D\). Summing these coefficients gives \(E_j\).
+On a grid of stride four the least admissible address for an upper
+score \(u\) is \(4\lceil u/4\rceil\). The row rules below specify any
+additional admissible addresses.
+
+For the score grid, start the enclosing integer pair at \((2Q,2Q)\);
+seven times map it to
+\((\lfloor\sqrt{QL}\rfloor,\lceil\sqrt{QU}\rceil)\).
+The result encloses \(Q2^{1/128}\). With \(U\) its upper endpoint, set
+\(h_0=Q\) and \(h_{r+1}=\lceil h_r U/Q\rceil\) for \(0\le r<127\).
+For \(t=128k+r\), \(0\le r<128\), the upper grid value is
+\(g_t=\lceil 2^k h_r\rceil\). The lower grid uses the lower endpoint
+and rounds down at each operation.
+
+If the primes are enumerated, the coefficients can be formed by multiplying
+\(\prod_p(1+x/p)\) in descending coefficient order with directed rounding.
+An enclosure from a reciprocal sum \(L\le\sum_p1/p\le U\) and
+endpoint bounds \(p_0\le p\le p_1\) is
+\[
+ \frac{(L-(j-1)/p_0)_+}{j}E_{j-1}\le E_j
+ \le \frac{(U-(j-1)/p_1)_+}{j}E_{j-1}.
+\]
+The upper bound \(UE_{j-1}/j\) also suffices. The identity behind these
+bounds counts each \(j\)-subset in \(j\) ways. Below \(2^{22}\) the sieve
+of Eratosthenes supplies every prime. In the late tables one can enumerate
+up to \(2^{25}\) or \(2^{26}\); for \(p\ge 2^{22}\) in this list replace
+\(p\) by the endpoints of its containing interval
+\([4096\lfloor p/4096\rfloor,4096\lfloor p/4096\rfloor+4095]\)
+when bounding \(1/p\). A convenient finer denominator for these sums is
+\(2^{70}\). Score membership can always be decided by comparing \(p^{128}\)
+with powers of two.
+
+For a non-enumerated block with score endpoints \(u,v\) and
+\(\delta=(v-u)/u\), the reciprocal-prime hypothesis gives the bounds
+\[
+ \delta-\delta^2/2-\epsilon\ \le \sum_{\rm block}p^{-1}
+          \le\delta+\epsilon,\qquad
+ \epsilon=\frac{0.4}{(0.69u/A)^3},
+\]
+provided the lower endpoint \(2^{u/A}\) lies in its range. These follow by
+subtracting the two reciprocal-sum estimates and bounding \(\log(1+\delta)\).
+A second construction, used for the two uppermost spans, controls block mass
+more accurately. Set \(u_0=25A\), \(C(u_0)=2^{25}\), and for \(v>u_0\)
+let \(C(v)\) be the first prime for which
+\(\sum_{2^{25}<p\le C(v)}1/p\ge\log(v/u_0)\). Exhaustion of the reciprocal
+sum proves existence. The same estimate at \(2^{25}\) and at \(x\ge2^{25}\)
+has combined error below \(1/12001\). Thus, with \(b(v)=\lceil v/12000\rceil\),
+\[
+  2^{(v-b(v))/A}< C(v)\le2^{(v+b(v))/A}.
+\]
+For the upper comparison use
+\(\log(1+1/12000)>1/12001\); the lower comparison follows from
+\(-\log(1-x)>x\). Only \(v\ge u_0+8\) is needed. On
+\((C(u),C(v)]\) the reciprocal sum equals
+\(\log(v/u)+\epsilon_v-\epsilon_u\), where
+\(0\le\epsilon_v\le1/C(v)\) and \(\epsilon_{u_0}=0\).
+These inequalities together with the preceding bounds on the logarithm
+specify rational enclosures for every block. One may use
+\(2^{\min(40,\lfloor (u-b(u))/A\rfloor)}\) as the lower prime bound.
+Thus \(v+b(v)\) bounds every prime score in the block. The shared tables
+round this bound to their assigned grid address as specified in
+Appendix~\ref{app:joint-recurrences}. Use the parity-appropriate
+truncations, which do not require the block cardinality.
+
+Several ranges start with the wheel of modulus \(W=2310\) and \(\phi=480\)
+reduced residue classes. With \(a=H/(2d)\) and \(c\) the centre of
+\(I_n\) divided by \(d\), the initial positive mass divided by \(Q\) is
+\[
+ \frac{T_W(a,c)}{a^2},\qquad
+ T_W(a,c)=\sum_{\substack{j\in\mathbb Z\\(j,W)=1}}(a-|j-c|)_+.
+\]
+This gives an independent construction of the entire initial table from
+the residue classes. For each class sum the two arithmetic progressions of
+the tent. Increasing \(a\) by \(W\) increases their sum by \(2a+W\);
+thus \(T_W(a,c)-\phi a^2/W\) is periodic in \(a\) with period \(W\).
+Both \(T_W\) and its extrema in \(c\) are periodic in \(c\). For fixed
+\(a\) the extrema are attained at \(c=k,k+a,k-a\) with integer \(k\).
+At those moving breakpoints the function is affine in \(a\) between
+successive half-integers. Linear interpolation between maximum values
+at consecutive endpoints bounds the maximum from above, and the analogous
+interpolation bounds the minimum from below. This proves that the following
+finite recipe encloses every real phase.
+
+For \(t=0,\ldots,2W+1\), enumerate doubled centres \(b=0,\ldots,2W+1\)
+and the doubled tent values
+\(\sum_{-W\le j<2W,\,(j,W)=1}(t-|2j-b|)_+\); take their minimum and
+maximum. For \(0\le a<W\) use the above interpolation and monotonicity
+of \(T_W\), rounding \(128a\) outwards to enclosing integers.
+On each mesh interval \([\alpha,\beta]\) use
+\(T_{\min}(\alpha)/\beta^2\) and \(T_{\max}(\beta)/\alpha^2\), applying
+the latter only for \(\alpha>0\). For \(a\ge W\) use one period of the
+error. A reproducible pair of coarse global bounds is
+\[
+ -19545600\le16\{2310T_{2310}(a,c)-480a^2\}\le19515360 .
+\]
+For a short exact check, write \(L_t,U_t\) for the doubled corner
+extrema. For \(0\le t\le4621\), enumeration gives
+\(-4886400\le4620 L_t-480t^2\) and
+\(4620 U_t-480t^2\le4878720\). Linear interpolation of \(t^2\)
+over one unit exceeds the square by at most \(1/4\). Multiplying the two
+node bounds by four and allowing \(480\) on the upper side gives the
+displayed residual bounds.
+Taking extrema over all \(a\ge1/(2x)\) gives the two signed entries for any
+known upper bound \(x\ge d/H\). For the modulus-six initialization used
+below, the simpler bounds in the same units are
+\[
+ \max(0,1/3-16x^2/3)
+ \le T_6(a,c)/a^2\le
+ \min(1/3+4x^2,\max(2x,1/2)).
+\]
+They can be checked with the same half-integer calculation at \(W=6\).
+For the last upper bound the separation of reduced residues gives
+\(T_6(a,c)\le a\) for \(a\le2\). On \(2\le a\le5/2\) interpolation
+of the corner maxima \(2\) and \(3\) gives \(T_6(a,c)\le 2a-2\le a^2/2\).
+For \(a\ge5/2\) the already computed residual bound
+\(T_6(a,c)/a^2\le1/3+1/a^2\) suffices.
+
+\subsection{Greaves bounds for a marked prime}\label{app:greaves}
+
+For each row of Section~\ref{sec:greaves}, start the signed table at
+modulus six using the bounds above, with stride four and upper score
+\(S=l+639\). Enumerate the primes \(5\le q<2^{22}\), grouping them by
+score in blocks of width four below \(Z\) and width 32 thereafter.
+For an enumerated block, sum \(\lceil2^{70}/q\rceil\) over its members.
+Subtracting the cardinality gives a lower reciprocal-mass numerator.
+Use the two mass bounds and both prime endpoints in \eqref{eq:symmetric}.
+Above \(2^{22}\) use successive analytic blocks of width 64 and the
+upper coefficient bound \(UE_{j-1}/j\) for reciprocal mass at most \(U\).
+
+Insert all blocks below \(Z\) with the signed recurrence. Its negative
+entry at score zero gives the lower bound \(B=-P_-(0)\).
+For the remaining primes divide \([Z,Y)\) into packets
+\([a,b)\) of width 32, shortening the last if necessary.
+For a marked prime with \(a\le \tau_p<b<Y\), retain any subsequent
+block of upper score \(v\le\min(a,Y-b)\). Its primes \(q\) satisfy
+\(q<p\), since no prime above 2 has integral score. Put
+\[
+       \alpha_v=1-\frac{v}{Y-b}.
+\]
+Then \(0\le\alpha_v\le1\) and each such prime dividing \(m\) contributes
+a factor at most \(v/(Y-b)=1-\alpha_v\) to the product of
+Section~\ref{sec:greaves}. Dropping the other factors gives an upper
+bound. To bound the weighted mass, independently select each prime
+in this block with probability \(\alpha_v\). For an integer with \(t\)
+prime divisors in the block, the probability of avoiding every selected
+prime is \((1-\alpha_v)^t\). Taking expectations in the signed
+Bonferroni bounds therefore gives the same recurrence with coefficients
+\(\alpha_v^j E_j\) at order \(j\). Insert all eligible blocks in this way.
+For \(b=Y\) use only the table with primes below \(Z\) removed.
+
+For each integer \(a\le k<b\), read the upper mass at score \(k+1\)
+rounded up to the stride. Use the smaller of the table with primes
+below \(Z\) removed and the table including the eligible weighted
+blocks. Taking the positive part of the entry, multiplying by
+\((Y-k)/Y\) and rounding up gives \(f(k)\).
+Indeed \(\tau_p\ge k\), and the cofactor convention at modulus \(p\)
+counts the required multiples of \(p\) with weight \(g\).
+This proves the marked-prime upper bound used in Section~\ref{sec:greaves}.
+
+\subsection{The square allowance for the joint rows}\label{sec:square-cost}
+
+The \(77\) and \(80\) rows beginning at score \(22316\) use
+\(z=2^{16}\). Apply Lemma~\ref{lem:tent-squares} with
+\(\omega(p)=c_0=\lambda\) and \(c_1=0\). Since \(H\ge n+1\) and
+\(X<(n+1)^2\), the allowance in units of \(H\lambda/Q\) is at most
+\[
+       \frac{Q}{4(z-2)}+\frac{4Q}{(n+1)^{1/3}} .
+\]
+The second term is less than one whenever \(s(n+1)\ge20000\),
+because \(4Q=2^{45}\) and \(20000/(3\cdot128)>45\).
+Rounding gives \(\lceil Q/(4(z-2))\rceil+1=33555458\).
+The supplement charges \(53687094\) for these rows and uses
+Lemma~\ref{lem:squares} for the earlier rows. Section~\ref{sec:finite-finalrows}
+compares the sharper and archived allowances for the final \(156\) rows.
+
+\subsection{Specification of the joint recurrences}\label{app:joint-recurrences}
+
+The distinguished
+prime of score \(k\) is held outside the blocks. After any prefix of blocks
+whose upper scores \(v\) satisfy \(v\le k,\ 2v\le J-Y\), the mark is
+bounded by the value \(F(a)=aI_0+I_1\), with \(a=Y-k\).
+Here \(I_0\) is the indicator of zero medium divisors and \(I_1\) is
+zero except at one medium divisor of assigned weight \(v-V\), when
+it equals this weight. The factor indicating survival of the hard sieve
+is implicit. If there are no such divisors the unattenuated charge \(Y-k\)
+bounds the mark. If there is one, the least prime's score minus \(V\)
+is at most the assigned weight. If there are two, both precede the
+distinguished prime and their score sum is strictly less than \(J-Y\).
+The later mark is then zero. A prime above the hard cutoff cannot lie at an
+integer score boundary, since \(p^{128}=2^k\) would imply \(p=2\).
+For the implicitly located blocks the corresponding upper-score equality
+is likewise impossible. This explains the admissible cutoff on the prefix.
+
+Write \(D=-V\), \(e_*\) for a reference score, \(Y_*\) for the reference
+height, and \(q\) for the score stride used when reading a marked column.
+At address \(s\) use signed upper bounds on the mass
+with residual argument
+\[
+                        a_m=Y_*+q-s-mD .
+\]
+The stage-zero entries are \(\mathcal{L}(\sigma a_m;p_0,n_0)\), where the two
+hard bounds \(p_0,n_0\) are at the same address. Keep the marked entries
+as numerators until the final division by \(Y\) for a physical row.
+
+A new medium block of upper score \(v\) has assigned weight \(b=v+D\).
+First advance the two hard bounds by the signed Bonferroni rule. Write
+\(p',n'\) for the new pair at an address \(s\), and \(p_0,n_0\) here for the
+pair before any medium block was added. The positive and negative marked
+entries admit the fallback bounds
+\[
+ \mathcal{L}(b;p_0,n_0)+\mathcal{L}(a_m-b;p',n'),
+       \qquad \mathcal{L}(-a_m;p',n').
+\]
+Indeed a single divisor pays at most \(b\), at least two pay zero, and
+an empty prefix has value \(a_m\). All medium block weights are
+nonnegative and nondecreasing. For a truncation of order \(j\), add the
+signed old marked entries at \(s+tv\), \(0\le t\le j\), with sign
+\(\epsilon_t=\sigma(-1)^t\), coefficient enclosure for \(E_t\), and residual
+\(a_m-tb\). This last residual is exactly \(a_{m+t}\) at \(s+tv\).
+If the corresponding channel is beyond the stored range, use its nearest
+stored endpoint \(m'\). The required residual minus the stored
+residual is \(\delta=(m'-m-t)D\), so
+\(\epsilon_t F(a_{m+t})=\epsilon_t F(a_{m'})+\epsilon_t\delta I_0\)
+at \(s+tv\). Add \(\mathcal{L}(\epsilon_t\delta;p,n_-)\) using the
+old hard entries at that address.
+The truncation is valid for the indicated parity when accompanied by
+the correction
+\[
+ ((j+1)b-a_m)_+\,\mathcal{M}\big(p(s+(j+1)v);L_{j+1},U_{j+1}\big),
+\]
+where each division in \(\mathcal M\) is rounded upwards. The correction is the bound for the
+binomial remainder proved in the finite proof. Discard a truncation if
+its positive correction cannot be read. A fully enumerated block can also
+be expanded to its actual cardinality with either sign and zero correction.
+Take the minimum of all available bounds. The zero-order positive bound
+with its possible order-one correction is included. For a marked index \(m\) use the domain
+\(s\ge(1+\max(0,m))v\). For a child of order \(t\), the address \(s+tv\)
+satisfies the corresponding domain bound at the previous block for the
+child index or its capped value.
+
+In the final range put \(\Delta=1056\), \(a=Y_*+1-s\) and
+\(r=a+\Delta\). Write \(B_0\) for the normalized mass after the hard
+sieve and \(C_0\) for the part surviving the current medium sieve,
+at the modulus in question. Write \(C_1\) for the mass of the integers
+with exactly one medium prime divisor, weighted by its assigned block weight and with the same normalization.
+The normalized marked sum at residual \(t\) is
+\(F(t)=tC_0+C_1\). The five entries are upper bounds on
+\[
+                  C_0,\quad -C_0,\quad F(a),\quad-F(a),\quad-F(r).
+\]
+Denote them by \(p,n_-,u,d,e\), respectively, and let \(p_0,n_0\)
+bound \(B_0,-B_0\). At stage zero use \(C_0=B_0\), \(C_1=0\).
+Thereafter, if \(b\) is the largest assigned weight so far, then
+\(0\le C_1\le b(B_0-C_0)\). An upper bound on \(F(r)\) is the least of
+\[
+ u+\Delta p,\qquad b p_0+\mathcal L(r-b;p,n_-),\qquad
+                       \lceil r u/a\rceil\quad(a>0).
+\]
+The first follows from \(F(r)=F(a)+\Delta C_0\), the second from the
+bound on \(C_1\), and the third from \(aF(r)\le rF(a)\).
+At stage zero use \(\mathcal L(r;p_0,n_0)\).
+
+For each block first update the two bounds on \(C_0\) by the signed
+Bonferroni rule. At \(s\ge v\) update the two central marked bounds,
+and at \(s\ge2v\) update the negative right bound. Start with the
+direct signed bounds above. For the central positive bound also use
+the truncation of order zero. For each of the three marked bounds also
+test the positive orders of the required parity,
+ \(1\le j\le\min(3,\#\mathrm{block},\lfloor(S-s)/v\rfloor)\)
+with the displayed correction. Discard the trial of order \(j\) whenever
+a positive correction would require an order above this limit. For an implicitly defined block omit the cardinality
+constraint. In every selected term of order \(t\ge1\), use the old
+bounds on \(\pm F(r')\) at \(s'=s+tv\), where
+\(r'=Y_*+1-s'+\Delta\). If \(x\) is the parent's residual (\(a\) or
+\(r\)), add the signed bound on \((x-tb-r')C_0\) to translate to
+\(F(x-tb)\), with \(b=v+D\) the new block weight.
+Since \(s'\ge2v\), the required right-hand entry is in the domain of
+the preceding block. For the updated upper bound on \(-F(r)\) also use
+the new bound on \(-F(a)\) plus \(\mathcal L(-\Delta;p,n_-)\).
+Taking the minimum of the available upper bounds gives each entry.
+
+For a reciprocal-mass block with nominal upper score \(v\), put
+\(b(v)=\lceil v/12000\rceil\). The assigned upper score is
+\(4(\lfloor(v+b(v))/4\rfloor+1)\) in the stride-four table and
+\(v+b(v)\) in the unit-stride table. Use the assigned score in the
+recurrence and in every test on the prefix. The shared tables end
+at \(S=e_*+639\) and have the following parameters.
+\[
+\begin{array}{c|rrrrrl}
+\text{span}&e_*&Z&D&Y_*&q&\text{marked channels }m\\ \hline
+17568\text{--}20736,\ 22316\text{--}25600
+ &25600&2048&-672&25328&4&0,1\\
+25600\text{--}29600&30000&2048&-800&29664&4&0,1\\
+29600\text{--}33536&33536&1920&-1056&33008&1&0\ (\pm),\ 1\ (-)
+\end{array}
+\]
+For the first table start nominal prime blocks at score 256 and take widths
+4 to 3328, then ordinary analytic blocks of width 64 through 7552.
+For the second take widths 4 to 3200, then reciprocal-mass blocks of width
+8 through 8960. For the third take widths 1 to 2816, widths 4 to 3200,
+then reciprocal-mass blocks of width 8 through 9040. An enumerated block
+omits the wheel primes \(2,3,5,7,11\). First process all hard blocks up to
+\(Z\); subsequent blocks are medium. In the first two tables allow up to
+order two in a marked update; in the last allow up to order three. For
+the third table the medium blocks number
+\((2816-1920)+(3200-2816)/4+(9040-3200)/8=1722\).
+
+For a physical row \([l,h]\) of these tables put \(Y=h+D/2\),
+\(J=2h\); evaluate the base lower bound at address \(e_*-l\).
+On the first two shared tables, for \(Z\le k<Y\) take candidate addresses
+\[
+ s=q\left\lceil\frac{k+1+e_*-l}{q}\right\rceil+o,\qquad s\le S .
+\]
+The offsets \(o\) are \(0,4,16,32,48,64,96,128,160,192,
+256,320,384,512,672,896,1000\).
+For every admissible prefix at address \(s\), take the upper marked entry
+of channel zero plus
+\(\mathcal{L}(Y-k-(Y_*+q-s);p,n_-)\) of that same prefix; minimize over
+the choices and truncate below at zero. Division upwards by \(Y\) gives
+\(f(k)\). For an unshifted row this procedure tests the minimum directly.
+For the five-width calculation choose the minimizing address offset and
+prefix at the final row of each width, then translate its score to the
+other rows as described in the two-moment bound. Truncate the chosen prefix
+at the last admissible block if necessary. For \(k\ge7552\) the full
+prefix is already eligible under the \(v\le k\) condition. The translated
+address and the correcting scalar then coincide. This gives the
+common numerator for the two moments.
+
+In the final range the address is \(s=k+1+33536-l\). Select the longest
+prefix whose last upper score \(v\) satisfies
+\[
+                     v\le k,\qquad k+3v\le l+2640 .
+\]
+Use stage zero when no medium block satisfies these inequalities.
+The admissible sets of \(k\) for consecutive stages are nested, so each
+\(k\) is read once. Every selected block satisfies \(2v\le J-Y\), since
+\(v\le9041\) and \(J-Y=h+528\). At this address \(a=l-528-k\), hence
+\(Y-k=a+(h-l)\). Reading the central positive column \(u\) and the
+positive no-hit bound \(p\) gives
+\[
+            f(k)=\left\lceil\frac{\max\{0,u+(h-l)p\}}{Y}\right\rceil .
+\]
+The hard base bound \(B\) is the negative of the stage-zero upper bound
+on \(-B_0\) at address \(33536-l\).
+
+
+The 22 rows starting at 17568 have widths 224 (five rows), 112 (eleven rows), and then 100, 176, 132, 100, 152 and 156.
+The 77 widths are \(42,11,10,7,7\) repetitions of \(64,32,16,8,4\),
+respectively. The 80 widths are \(52,14,14\) repetitions of \(64,32,16\).
+For the final 156 rows take \(24,43,42,41,6\) repetitions of
+\(64,32,16,8,4\), respectively.
+For the 22 rows the supplement charges the ordinary square bound
+for \(z=2^{16}\). The conservative charges it uses for the other
+rows are given in Appendix~\ref{sec:square-cost} and
+Section~\ref{sec:finite-finalrows}.
+The least margin among the 22 rows starting at 17568 is \(78\,099\,624\)
+in units of \(H/Q\) after the prime charges and the square allowance.
+
+\subsection{Wheel sieve on scores from 20736 to 22316}\label{app:wheel-rows}
+
+For a row \([l,h]\) take \(z=2^{16}\), \(J=2h\), \(Y=h-336\) and
+\(\lambda=3Y-J\). The first two families in the table start with the
+residues coprime to \(6\). The third starts with the \(480\) reduced
+residues modulo \(2310\), so the primes \(2,3,5,7,11\) are removed
+before the first block update. In each case the initial bounds on the
+triangular mass are those of Appendix~\ref{app:wheel-seed}.
+\begin{center}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Score range & Rows & Modulus & Least margin & Row attaining it\\
+\midrule
+\([20736,21056]\)& 5 & 6 & \(17\,158\,555\) & \([20992,21056]\)\\
+\([21056,21228]\)&10 & 6 & \(511\,541\)     & \([21140,21168]\)\\
+\([21228,22316]\)&24 &2310& \(1\,126\,650\) & \([22124,22180]\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first five widths are \(64\). The next ten are
+\(48,36,28,20,12,8,8,4,4,4\). The last family starts with fourteen
+widths of \(64\), followed by \(56,40,28,20,16,12,8,4,4,4\).
+
+Both wheels use the reference score \(e_*=25600\), the reference height
+\(Y_*=25328\), the stride \(q=4\) and the last score \(S=e_*+639\).
+Partition \([256,2048]\) into hard blocks of width four, omitting the
+primes dividing the wheel modulus. The \(96\) medium blocks have widths
+\(16\) up to score \(2560\), \(32\) up to \(2816\), and \(64\) up to
+\(6400\). For each enumerated block below \(2^{22}\), sum
+\(\lfloor 2^{70}/p\rfloor\) and \(\lceil 2^{70}/p\rceil\) over its primes.
+Divide these sums by \(2^{27}\), rounding outwards, to enclose the
+reciprocal mass scaled by \(Q\). For the remaining blocks use the
+reciprocal-prime estimate. Apply the signed
+recurrences above with \(D=-672\), channels \(m=0,1\), and marked
+truncations through order two.
+
+Write \(v_i\) for the last upper score in a prefix of \(i\) medium
+blocks, with \(v_0=2048\). Let \(P_{i,0}^+(s)\) be its upper marked
+entry in channel zero. For \(2048\le k<Y\) take the minimum over
+prefixes with \(v_i\le k\) and addresses \(s\in4\mathbb Z\) satisfying
+\[
+       k+1+e_*-l\ \le s\ \le k+4+e_*+64-h .
+\]
+This interval contains a multiple of four since \(h-l\le64\).
+The left inequality puts every prime of score in \([k,k+1)\) within
+the translated modulus bound. The right inequality gives
+\(Y_*+4-s\ge Y-k\), so the table bounds the required charge by
+monotonicity of \(F(a)=aI_0+I_1\) in \(a\). Every prefix also satisfies
+\(2v_i\le J-Y\), since \(v_i\le6400\) and \(J-Y=h+336\). Thus
+\[
+       f(k)=\left\lceil
+           \frac{\max\{0,\min_{i,s} P_{i,0}^+(s)\}}{Y}
+           \right\rceil
+\]
+is valid for every square interval in the row.
+
+Read the lower bound \(B\) for the rough mass at address \(e_*-l\)
+after the hard blocks. Lemma~\ref{lem:squares} and \(g\le2\) give the
+ordinary square allowance \(C=\lceil 2Q/(z-1)\rceil+1\) in units of
+\(H/Q\). Indeed the second term in the square bound of
+Section~\ref{sec:greaves} is one throughout these rows, since
+\(\lceil l/128\rceil-\lceil J/384\rceil\ge50\).
+With \(L(f)\) and \(U(f)\) as in Section~\ref{sec:finite-finalrows},
+the integer margin in the table is
+\[
+ \left\lfloor\frac{\lambda B}{Y}\right\rfloor-L(f)-U(f)
+             -\left\lceil\frac{\lambda C}{Y}\right\rceil .
+\]
+The three minima are positive, so the sum in \eqref{eq:finite-joint}
+exceeds the allowance for repeated primes on every row. The rows meet
+at their endpoints. Hence each square interval in the score range
+\([20736,22316]\) contains a prime or a semiprime.
+
+\section{Dyadic band parameters}\label{app:griddata}
+Write \(a=4H_0\) when a band starts at integral binary height,
+and denote nearest-integer rounding of a nonnegative number by
+\([t]=\lfloor t+1/2\rfloor\). The following specifications generate
+the band endpoints, sieve cutoffs and rectangular grids of
+Section~\ref{sec:large}. The numerical supplement gives the level for each marked-prime bin in increasing bin order.
+
+Starting at quarter score 2096, take the following successive
+\((\text{width},\text{number of repetitions})\) pairs in reading order.
+\[\begin{array}{rrrrrr}
+(1,36) & (2,22) & (3,15) & (4,4) & (3,1) & (4,40)\\
+(8,22) & (12,14) & (16,11) & (20,8) & (24,9) & (28,5)\\
+(24,7) & (20,4) & (16,3) & (12,5) & (8,3) & (9,1)
+\end{array}\]
+These give 210 bands. At each lower quarter score \(a\), let
+\(h_0=\lfloor a/4\rfloor\), \(Z=[0.404h_0]\), \(Y=[1.959h_0]\).
+For the cofactor table use the lower quarter score \(a\) itself.
+Set the pair refund reference equal to the right quarter-score endpoint.
+
+The band starting at 955 ends at 968. It uses \(Z=386,Y=1871\)
+and pair steps \((1,2)\).
+The next eleven lower binary heights are
+\(968,978,988,998,1008,1018,1028,1038,1048,1058,1063\),
+with last upper endpoint 1074. Here \(Z=386\) and \(Y=2H_0-32\).
+The pair steps are \((8,32)\) for the first six bands,
+\((4,16)\) for the next three, then \((16,64)\) and \((1,4)\).
+
+From 1074 through the band ending at 1825 use these lower binary heights.
+\[\begin{array}{rrrrrrrrr}
+1074 & 1085 & 1096 & 1107 & 1119 & 1131 & 1143 & 1156 & 1169\\
+1182 & 1196 & 1210 & 1224 & 1238 & 1252 & 1267 & 1282 & 1297\\
+1313 & 1329 & 1346 & 1363 & 1380 & 1398 & 1416 & 1435 & 1454\\
+1474 & 1494 & 1515 & 1536 & 1558 & 1580 & 1602 & 1625 & 1648\\
+1672 & 1696 & 1721 & 1746 & 1772 & 1799
+\end{array}\]
+Here \(Z=[0.404H_0]\), \(Y=2H_0-32\). The pair steps
+are \((32,128)\), except at 1799 where they are \((64,256)\).
+The next band starts at 1825, ends at 1837 and uses
+\(Z=737, Y=3610\) and steps \((32,128)\).
+
+The last 43 bands have the following lower binary heights and end at 3608.
+\[\begin{array}{rrrrrrrrr}
+1837 & 1860 & 1883 & 1907 & 1931 & 1956 & 1982 & 2009 & 2036\\
+2064 & 2093 & 2123 & 2153 & 2184 & 2216 & 2249 & 2283 & 2318\\
+2354 & 2391 & 2429 & 2467 & 2507 & 2548 & 2590 & 2633 & 2677\\
+2722 & 2768 & 2816 & 2865 & 2915 & 2966 & 3019 & 3073 & 3128\\
+3185 & 3243 & 3303 & 3364 & 3427 & 3491 & 3555
+\end{array}\]
+Use \(Z=[0.404H_0]\), \(Y=2H_0-48\), with upper first-prime
+score \(\min(1560,Z+192)\). The pair steps are \((8,32)\) except
+at 3555, where they are \((64,256)\). In each list the next lower
+height is the upper endpoint of the preceding band.
+
+For each band let \(a\) be its lower quarter score. In each lower marked-prime bin the chosen integer level lies between 9 and 1931 for \(a<4296\), between 9 and 3621 for \(4296\le a<7300\), and between 9 and 7237 thereafter. Apply the support and discrepancy tests of Section~\ref{sec:large} at the specified level, and add the upward-rounded model and error bounds over the bins to obtain \(M,E\). The same choices apply throughout each band.
+
+\section{Arithmetic conventions}\label{sec:replay}
+Round lower bounds down and upper bounds up, choosing the interval
+endpoint according to the sign of its multiplier. Integer products and
+division with remainder suffice for the fixed-point updates. Seven
+successive square roots of 2 with outward rounding enclose \(2^{1/128}\);
+integer-power comparisons decide membership in a prime score cell.
+
+For scalar estimates involving logarithms, reduce the argument to
+\([1,2]\) by powers of two and put \(u=(x-1)/(x+1)\).
+After summing \(2u^{2j+1}/(2j+1)\) for \(0\le j\le J\), the
+remainder has magnitude at most
+\(2|u|^{2J+3}/((2J+3)(1-u^2))\).
+Use the same formula at \(x=2\) for \(\log 2\).
+For exponentials, reduce the argument by halving until its magnitude
+is at most one. The tail starting at degree \(j\) has magnitude at
+most \((|x|^j/j!)/(1-|x|/(j+1))\). Repeated squaring recovers the
+exponential at the original argument.
+
+\subsection*{Computational material}
+The supplementary archive \emph{numerical-verification.tar.gz} contains the C++ and Python source code and the sieve-level choices used in the proof. Its entry point, \emph{sh verify.sh}, regenerates the prime tables, computes the rounded bounds and checks the acceptance inequalities. In particular, it checks the monotonicity inequality and right-endpoint margin on each of the 97 integer-height bands. The finite-range programs use conservative square allowances, as described in Appendix~\ref{sec:square-cost}.
+
+\subsection*{Acknowledgment}
+The treatment of exponential sums and sawtooth discrepancies draws on the work of J. Hickey and the contributors to \emph{salt} \cite{salt}.
+
+\subsection*{Declaration of generative AI use}
+OpenAI Codex was used in the mathematical development, in the implementation and testing of the verification programs, and in drafting and editing the manuscript.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{bjs}
+M. Bordignon, D. R. Johnston and V. Starichkova,
+An explicit version of Chen's theorem and the linear sieve,
+\emph{Int. J. Number Theory} \textbf{21} (2025), 2497--2572.
+\href{https://doi.org/10.1142/S1793042125501192}{doi:10.1142/S1793042125501192}.
+Preprint version
+\href{https://arxiv.org/abs/2207.09452v6}{arXiv:2207.09452v6}.
+
+\bibitem{mertens-sums}
+S. Broadbent, A. Fiori, H. Kadiri, A. Ng and K. Wilk,
+Bounds for Mertens sums,
+preprint (2026).
+\href{https://arxiv.org/abs/2608.01498}{arXiv:2608.01498}.
+
+\bibitem{chebyshev-sharper}
+S. Broadbent, H. Kadiri, A. Lumley, A. Ng and K. Wilk,
+Sharper bounds for the Chebyshev function \(\theta(x)\),
+\emph{Math. Comp.} \textbf{90} (2021), 2281--2315.
+\href{https://arxiv.org/abs/2002.11068}{arXiv:2002.11068}.
+
+\bibitem{buthe}
+J. B\"uthe,
+An analytic method for bounding $\psi(x)$,
+\emph{Math. Comp.} \textbf{87} (2018), 1991--2009.
+\href{https://doi.org/10.1090/mcom/3264}{doi:10.1090/mcom/3264}.
+
+\bibitem{campbell}
+P. J. Campbell,
+On the existence of integers with at most 3 prime factors between every pair of consecutive squares,
+\emph{J. Number Theory} \textbf{293} (2027), 488--508.
+\href{https://doi.org/10.1016/j.jnt.2026.07.014}{doi:10.1016/j.jnt.2026.07.014}.
+Preprint \href{https://arxiv.org/abs/2603.10356v2}{arXiv:2603.10356v2}.
+
+\bibitem{chen}
+J.-R. Chen,
+On the distribution of almost primes in an interval,
+\emph{Sci. Sinica} \textbf{18} (1975), 611--627.
+
+\bibitem{dudekjohnston}
+A. W. Dudek and D. R. Johnston,
+Almost primes between all squares,
+\emph{J. Number Theory} \textbf{278} (2026), 726--745.
+\href{https://doi.org/10.1016/j.jnt.2025.05.009}{doi:10.1016/j.jnt.2025.05.009}.
+
+\bibitem{dusart}
+P. Dusart,
+Explicit estimates of some functions over primes,
+\emph{Ramanujan J.} \textbf{45} (2018), 227--251.
+\href{https://doi.org/10.1007/s11139-016-9839-4}{doi:10.1007/s11139-016-9839-4}.
+
+\bibitem{greaves}
+G. Greaves,
+The weighted linear sieve and Selberg's \(\lambda^2\)-method,
+\emph{Acta Arith.} \textbf{47} (1986), 71--96.
+\href{https://doi.org/10.4064/aa-47-1-71-96}{doi:10.4064/aa-47-1-71-96}.
+
+\bibitem{salt}
+J. Hickey, \emph{salt}, Lean~4 software repository,
+\href{https://github.com/jyh/salt/tree/4fe793a542a0955b9bbd1794104bc39089c823a8}{revision \texttt{4fe793a542a0}}.
+The source modules on exponential sums and the sawtooth function credit
+J. Hickey and Claude and carry the Apache-2.0 license.
+
+\bibitem{lichtman-pomerance}
+J. D. Lichtman and C. Pomerance,
+Explicit estimates for the distribution of numbers free of large prime factors,
+\emph{J. Number Theory} \textbf{183} (2018), 1--23.
+\href{https://doi.org/10.1016/j.jnt.2017.08.039}{doi:10.1016/j.jnt.2017.08.039}.
+
+\bibitem{mv}
+H. L. Montgomery and R. C. Vaughan,
+The large sieve,
+\emph{Mathematika} \textbf{20} (1973), 119--134.
+\href{https://doi.org/10.1112/S0025579300004708}{doi:10.1112/S0025579300004708}.
+
+\bibitem{vaaler}
+J. D. Vaaler, Some extremal functions in Fourier analysis,
+\emph{Bull. Amer. Math. Soc. (N.S.)} \textbf{12} (1985), 183--216.
+\href{https://doi.org/10.1090/S0273-0979-1985-15349-2}{doi:10.1090/S0273-0979-1985-15349-2}.
+
+\end{thebibliography}
+
+\end{document}

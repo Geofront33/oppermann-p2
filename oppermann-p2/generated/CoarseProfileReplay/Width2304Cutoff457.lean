@@ -1,0 +1,215 @@
+import OppermannP2.Analytic.D9CoarseProfileRead
+import OppermannP2.Analytic.TailPrimeInputsRH
+import CoarseProfileReplay.Width2304Score518Channel1
+import CoarseProfileReplay.Width2304Score518Channel2
+import CoarseProfileReplay.Width2304Score518Channel3
+import CoarseProfileReplay.Width2304Score518Channel4
+import CoarseProfileReplay.Width2304Score518Channel5
+import CoarseProfileReplay.Width2304Score518Channel6
+import CoarseProfileReplay.Width2304Score518Channel7
+import CoarseProfileReplay.Width2304Score518Channel8
+import CoarseProfileReplay.Width2304Score518Channel9
+import CoarseProfileReplay.Width2304Score518Channel10
+import CoarseProfileReplay.Width2304Score518Channel11
+import CoarseProfileReplay.Width2304Score518Channel12
+import CoarseProfileReplay.Width2304Score518Channel13
+
+/-! Certified ordinary support profiles at quarter score 457. -/
+
+namespace CoarseProfileReplay.Width2304Cutoff457
+
+open LegendreP2 LegendreP2.Rosser.Groups
+open ModelBank VectorWords OppermannP2.D9CoarseProfile
+open DyadicBlockMachine.PriceWords
+open LegendreP2.DyadicPrimeMass (Theta4)
+open OppermannP2.TailPrimeInputsRH (rh)
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+set_option exponentiation.threshold 1000000
+set_option Elab.async false
+
+private def column1 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel1.at457
+quoteCoarsePrefix% checked1 CoarseProfileReplay.Width2304Score518Channel1.at457
+private def upper1 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel1.at457
+private theorem upper_eq1 : column1.upper = upper1 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel1.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel1.txt"
+
+private def column2 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel2.at457
+quoteCoarsePrefix% checked2 CoarseProfileReplay.Width2304Score518Channel2.at457
+private def upper2 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel2.at457
+private theorem upper_eq2 : column2.upper = upper2 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel2.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel2.txt"
+
+private def column3 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel3.at457
+quoteCoarsePrefix% checked3 CoarseProfileReplay.Width2304Score518Channel3.at457
+private def upper3 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel3.at457
+private theorem upper_eq3 : column3.upper = upper3 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel3.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel3.txt"
+
+private def column4 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel4.at457
+quoteCoarsePrefix% checked4 CoarseProfileReplay.Width2304Score518Channel4.at457
+private def upper4 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel4.at457
+private theorem upper_eq4 : column4.upper = upper4 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel4.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel4.txt"
+
+private def column5 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel5.at457
+quoteCoarsePrefix% checked5 CoarseProfileReplay.Width2304Score518Channel5.at457
+private def upper5 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel5.at457
+private theorem upper_eq5 : column5.upper = upper5 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel5.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel5.txt"
+
+private def column6 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel6.at457
+quoteCoarsePrefix% checked6 CoarseProfileReplay.Width2304Score518Channel6.at457
+private def upper6 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel6.at457
+private theorem upper_eq6 : column6.upper = upper6 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel6.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel6.txt"
+
+private def column7 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel7.at457
+quoteCoarsePrefix% checked7 CoarseProfileReplay.Width2304Score518Channel7.at457
+private def upper7 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel7.at457
+private theorem upper_eq7 : column7.upper = upper7 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel7.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel7.txt"
+
+private def column8 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel8.at457
+quoteCoarsePrefix% checked8 CoarseProfileReplay.Width2304Score518Channel8.at457
+private def upper8 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel8.at457
+private theorem upper_eq8 : column8.upper = upper8 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel8.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel8.txt"
+
+private def column9 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel9.at457
+quoteCoarsePrefix% checked9 CoarseProfileReplay.Width2304Score518Channel9.at457
+private def upper9 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel9.at457
+private theorem upper_eq9 : column9.upper = upper9 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel9.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel9.txt"
+
+private def column10 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel10.at457
+quoteCoarsePrefix% checked10 CoarseProfileReplay.Width2304Score518Channel10.at457
+private def upper10 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel10.at457
+private theorem upper_eq10 : column10.upper = upper10 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel10.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel10.txt"
+
+private def column11 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel11.at457
+quoteCoarsePrefix% checked11 CoarseProfileReplay.Width2304Score518Channel11.at457
+private def upper11 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel11.at457
+private theorem upper_eq11 : column11.upper = upper11 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel11.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel11.txt"
+
+private def column12 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel12.at457
+quoteCoarsePrefix% checked12 CoarseProfileReplay.Width2304Score518Channel12.at457
+private def upper12 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel12.at457
+private theorem upper_eq12 : column12.upper = upper12 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel12.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel12.txt"
+
+private def column13 : Words := coarseProfileWords% CoarseProfileReplay.Width2304Score518Channel13.at457
+quoteCoarsePrefix% checked13 CoarseProfileReplay.Width2304Score518Channel13.at457
+private def upper13 : ℕ := coarseUpperLane% CoarseProfileReplay.Width2304Score518Channel13.at457
+private theorem upper_eq13 : column13.upper = upper13 := rfl
+
+exportCoarseProfile% CoarseProfileReplay.Width2304Score518Channel13.at457 2304 "generated-outputs/oppermann-coarse-profile-cert/CoarseProfileReplay/Width2304Cutoff457Channel13.txt"
+
+def profile (s j : ℕ) : ℕ :=
+  match s with
+  | 3 => (⟨0,upper1⟩ : Words).cell 2304 true j
+  | 4 => (⟨0,upper2⟩ : Words).cell 2304 true j
+  | 5 => (⟨0,upper3⟩ : Words).cell 2304 true j
+  | 6 => (⟨0,upper4⟩ : Words).cell 2304 true j
+  | 7 => (⟨0,upper5⟩ : Words).cell 2304 true j
+  | 8 => (⟨0,upper6⟩ : Words).cell 2304 true j
+  | 9 => (⟨0,upper7⟩ : Words).cell 2304 true j
+  | 10 => (⟨0,upper8⟩ : Words).cell 2304 true j
+  | 11 => (⟨0,upper9⟩ : Words).cell 2304 true j
+  | 12 => (⟨0,upper10⟩ : Words).cell 2304 true j
+  | 13 => (⟨0,upper11⟩ : Words).cell 2304 true j
+  | 14 => (⟨0,upper12⟩ : Words).cell 2304 true j
+  | 15 => (⟨0,upper13⟩ : Words).cell 2304 true j
+  | _ => 0
+
+private theorem upper_only (column : Words) (j : ℕ) :
+    (⟨0,column.upper⟩ : Words).cell 2304 true j = column.cell 2304 true j := rfl
+
+theorem bound (theta : Theta4) {s j : ℕ} (low : 3 ≤ s) (high : s ≤ 15) (fit : j < 2304) :
+    support CompletePrimes.score (profileSeed s) (DyadicRosserSchedule.schedule ScoredSieve.noClip 457) true j ≤
+      val (profile s j) := by
+  interval_cases s
+  · change _ ≤ val ((⟨0,upper1⟩ : Words).cell 2304 true j)
+    rw [← upper_eq1,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=3) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked1 fit
+  · change _ ≤ val ((⟨0,upper2⟩ : Words).cell 2304 true j)
+    rw [← upper_eq2,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=4) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked2 fit
+  · change _ ≤ val ((⟨0,upper3⟩ : Words).cell 2304 true j)
+    rw [← upper_eq3,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=5) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked3 fit
+  · change _ ≤ val ((⟨0,upper4⟩ : Words).cell 2304 true j)
+    rw [← upper_eq4,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=6) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked4 fit
+  · change _ ≤ val ((⟨0,upper5⟩ : Words).cell 2304 true j)
+    rw [← upper_eq5,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=7) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked5 fit
+  · change _ ≤ val ((⟨0,upper6⟩ : Words).cell 2304 true j)
+    rw [← upper_eq6,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=8) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked6 fit
+  · change _ ≤ val ((⟨0,upper7⟩ : Words).cell 2304 true j)
+    rw [← upper_eq7,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=9) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked7 fit
+  · change _ ≤ val ((⟨0,upper8⟩ : Words).cell 2304 true j)
+    rw [← upper_eq8,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=10) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked8 fit
+  · change _ ≤ val ((⟨0,upper9⟩ : Words).cell 2304 true j)
+    rw [← upper_eq9,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=11) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked9 fit
+  · change _ ≤ val ((⟨0,upper10⟩ : Words).cell 2304 true j)
+    rw [← upper_eq10,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=12) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked10 fit
+  · change _ ≤ val ((⟨0,upper11⟩ : Words).cell 2304 true j)
+    rw [← upper_eq11,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=13) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked11 fit
+  · change _ ≤ val ((⟨0,upper12⟩ : Words).cell 2304 true j)
+    rw [← upper_eq12,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=14) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked12 fit
+  · change _ ≤ val ((⟨0,upper13⟩ : Words).cell 2304 true j)
+    rw [← upper_eq13,upper_only]
+    exact ordinary_support_of_run rh theta (levels:=2304) (z:=457)
+      (j:=j) (s:=15) (fun _ _ => 2^53)
+      (by decide) (by decide) (by decide) (by decide) checked13 fit
+
+#print axioms bound
+
+end CoarseProfileReplay.Width2304Cutoff457

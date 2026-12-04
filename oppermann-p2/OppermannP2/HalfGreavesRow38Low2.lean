@@ -1,0 +1,36 @@
+import OppermannP2.HalfGreavesRow38Low1
+
+namespace OppermannP2.HalfGreaves.MixedPhysical.Row38
+
+set_option Elab.async false
+set_option maxRecDepth 50000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 100000
+
+open Reduced (lowPart joinLow highAcc joinHigh)
+
+set_option maxHeartbeats 0 in
+private theorem low512 : lowPart rowCost 1536 512 64 = 11757747775 := by decide +kernel
+
+theorem throughLow576 : lowPart rowCost 1536 0 576 = 140477774974 :=
+  @joinLow rowCost 1536 0 512 64 128720027199 11757747775 throughLow512 low512
+
+set_option maxHeartbeats 0 in
+private theorem low576 : lowPart rowCost 1536 576 64 = 11036464281 := by decide +kernel
+
+theorem throughLow640 : lowPart rowCost 1536 0 640 = 151514239255 :=
+  @joinLow rowCost 1536 0 576 64 140477774974 11036464281 throughLow576 low576
+
+set_option maxHeartbeats 0 in
+private theorem low640 : lowPart rowCost 1536 640 64 = 10399956422 := by decide +kernel
+
+theorem throughLow704 : lowPart rowCost 1536 0 704 = 161914195677 :=
+  @joinLow rowCost 1536 0 640 64 151514239255 10399956422 throughLow640 low640
+
+set_option maxHeartbeats 0 in
+private theorem low704 : lowPart rowCost 1536 704 64 = 9835513675 := by decide +kernel
+
+theorem throughLow768 : lowPart rowCost 1536 0 768 = 171749709352 :=
+  @joinLow rowCost 1536 0 704 64 161914195677 9835513675 throughLow704 low704
+
+end OppermannP2.HalfGreaves.MixedPhysical.Row38

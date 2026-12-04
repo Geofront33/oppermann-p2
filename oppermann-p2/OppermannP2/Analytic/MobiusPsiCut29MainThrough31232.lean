@@ -1,0 +1,24 @@
+import OppermannP2.Analytic.MobiusPsiCut29Bank
+import OppermannP2.Analytic.MobiusPsiCut29MainThrough30720
+
+namespace OppermannP2.MobiusChebyshev.Anchor29.Cut
+
+set_option Elab.async false
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+set_option exponentiation.threshold 5000000
+
+
+def main31232 : PsiCarry := cutState% mainStep, 512, main30720
+
+private theorem checked : walk mainStep 512 main30720 = main31232 := by
+  decide +kernel
+
+theorem mainCorrect31232 : MainCorrect point cap main31232 := by
+  have exactState := walk_correct (step:=mainStep) (P:=MainCorrect point cap)
+    (fun {s} h => @mainStable s h) 512 mainCorrect30720
+  rwa [checked] at exactState
+
+#print axioms mainCorrect31232
+
+end OppermannP2.MobiusChebyshev.Anchor29.Cut

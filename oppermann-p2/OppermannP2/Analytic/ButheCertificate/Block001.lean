@@ -1,0 +1,15 @@
+import OppermannP2.Analytic.ExplicitChebyshevButheChunkPilot
+import OppermannP2.Analytic.ExplicitChebyshevButheMasks
+
+namespace OppermannP2.ExplicitChebyshevButhe
+
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+set_option exponentiation.threshold 200000
+
+checkedButheChunk through_001 after through_000 131101 196643 5454 8033184330149566560 8033624532924394816
+checkedButheChunk through_002 after through_001 196643 262187 5298 10710805455242633376 10711282382886595776
+checkedButheChunk through_003 after through_002 262187 327737 5223 13404754188959523720 13405267321624012544
+
+end OppermannP2.ExplicitChebyshevButhe

@@ -1,0 +1,12 @@
+OppermannP2.oppermann_p2 depends on axioms [propext, Classical.choice, Quot.sound]
+OppermannP2.stock64_bridge_wheel_count depends on axioms [propext, Classical.choice, Quot.sound]
+OppermannPaperV1.each_half depends on axioms [propext, Classical.choice, Quot.sound]
+OppermannPaperV1.finite_bridge_count depends on axioms [propext, Classical.choice, Quot.sound]
+OppermannPaperV1.each_half (n : ℕ) :
+  2 ≤ n →
+    (∃ m, n ^ 2 < m ∧ m < n * (n + 1) ∧ OppermannPaperV1.IsP2 m) ∧
+      ∃ m, n * (n + 1) < m ∧ m < (n + 1) ^ 2 ∧ OppermannPaperV1.IsP2 m
+OppermannPaperV1.finite_bridge_count (n : ℕ) (_hn : 2 ≤ n)
+  (band : 29504 ≤ 128 * Real.logb 2 (↑n + 1) ∧ 128 * Real.logb 2 (↑n + 1) ≤ 31296) :
+  OppermannPaperV1.countFloor n ≤ OppermannPaperV1.count (n ^ 2) (n * (n + 1)) ∧
+    OppermannPaperV1.countFloor n ≤ OppermannPaperV1.count (n * (n + 1)) ((n + 1) ^ 2)

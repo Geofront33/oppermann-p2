@@ -1,0 +1,15 @@
+import OppermannP2.HalfTerminalQuadraticRebate800OrdinaryScanBatch2056To2088
+import OppermannP2.HalfTerminalQuadraticRebate800OrdinaryScanBatch2088To2120
+import OppermannP2.HalfTerminalQuadraticRebate800OrdinaryScanBatch2120To2136
+
+namespace OppermannP2.HalfTerminalQuadratic.Rebate800StageReads
+
+theorem bridge_2056_2136 : CertifiedBlock 25000 2056 2136
+    Rebate800OrdinaryBoundary2056.packed Rebate800OrdinaryBoundary2136.packed :=
+  (Rebate800OrdinaryScanBatch2056To2088.certified.append
+    Rebate800OrdinaryScanBatch2088To2120.certified).append
+    Rebate800OrdinaryScanBatch2120To2136.certified
+
+#print axioms bridge_2056_2136
+
+end OppermannP2.HalfTerminalQuadratic.Rebate800StageReads

@@ -1,0 +1,69 @@
+import OppermannP2.HalfTableHighD3QuarterStride
+import OppermannP2.HalfTableHighD3Stages.HighQuarterStride1432From664
+import OppermannP2.HalfTableHighD3Stages.TerminalStride1504
+import OppermannP2.HalfTableHighD3Stages.TerminalStride1560
+
+/-! Reuse the checked cofactor rows at the aligned right sides of the rectangles. -/
+
+namespace OppermannP2.HalfTable.Packed.TerminalAlignedH3491
+
+set_option Elab.async false
+set_option maxRecDepth 60000
+set_option maxHeartbeats 3000000
+
+noncomputable def rows : Fin 20 → Rows := ![
+  HighQuarterStride1432From664.row40,
+  HighQuarterStride1432From664.row48,
+  HighQuarterStride1432From664.row56,
+  HighQuarterStride1432From664.output,
+  HighD3RefundPilot.output,
+  TerminalStride1504.row8,
+  TerminalStride1504.row16,
+  TerminalStride1504.row24,
+  TerminalStride1504.row32,
+  TerminalStride1504.row40,
+  TerminalStride1504.row48,
+  TerminalStride1504.row56,
+  TerminalStride1504.output,
+  TerminalStride1560.row8,
+  TerminalStride1560.row16,
+  TerminalStride1560.row24,
+  TerminalStride1560.row32,
+  TerminalStride1560.row40,
+  TerminalStride1560.row48,
+  TerminalStride1560.output]
+
+theorem replay_checked (i : Fin 20) :
+    runQuarter4 7229 664 (744+8*i.val) HighQuarterSeed664.output=some (rows i) := by
+  fin_cases i
+  · exact runQuarter4_join 7229 664 704 40 _ _ _ HighQuarterStride1368From664.joined HighQuarterStride1432From664.checked40
+  · exact runQuarter4_join 7229 664 704 48 _ _ _ HighQuarterStride1368From664.joined HighQuarterStride1432From664.checked48
+  · exact runQuarter4_join 7229 664 704 56 _ _ _ HighQuarterStride1368From664.joined HighQuarterStride1432From664.checked56
+  · exact HighQuarterStride1432From664.joined
+  · exact TerminalStride1504.initial
+  · exact runQuarter4_join 7229 664 776 8 _ _ _ TerminalStride1504.initial TerminalStride1504.checked8
+  · exact runQuarter4_join 7229 664 776 16 _ _ _ TerminalStride1504.initial TerminalStride1504.checked16
+  · exact runQuarter4_join 7229 664 776 24 _ _ _ TerminalStride1504.initial TerminalStride1504.checked24
+  · exact runQuarter4_join 7229 664 776 32 _ _ _ TerminalStride1504.initial TerminalStride1504.checked32
+  · exact runQuarter4_join 7229 664 776 40 _ _ _ TerminalStride1504.initial TerminalStride1504.checked40
+  · exact runQuarter4_join 7229 664 776 48 _ _ _ TerminalStride1504.initial TerminalStride1504.checked48
+  · exact runQuarter4_join 7229 664 776 56 _ _ _ TerminalStride1504.initial TerminalStride1504.checked56
+  · exact TerminalStride1504.replay_checked
+  · exact runQuarter4_join 7229 664 840 8 _ _ _ TerminalStride1504.replay_checked TerminalStride1560.checked8
+  · exact runQuarter4_join 7229 664 840 16 _ _ _ TerminalStride1504.replay_checked TerminalStride1560.checked16
+  · exact runQuarter4_join 7229 664 840 24 _ _ _ TerminalStride1504.replay_checked TerminalStride1560.checked24
+  · exact runQuarter4_join 7229 664 840 32 _ _ _ TerminalStride1504.replay_checked TerminalStride1560.checked32
+  · exact runQuarter4_join 7229 664 840 40 _ _ _ TerminalStride1504.replay_checked TerminalStride1560.checked40
+  · exact runQuarter4_join 7229 664 840 48 _ _ _ TerminalStride1504.replay_checked TerminalStride1560.checked48
+  · exact TerminalStride1560.replay_checked
+
+theorem table_sound (i : Fin 20) {n A a : ℕ}
+    (large : 2^48 ≤ n) (master : a ≤ 14432) (height : 2^a ≤ ((n+1)^2-1)^4) :
+    Bounds (2*(14432-a)+16) n A 28913 (quarterPrefix (1408+8*i.val)) (expandQuarter (rows i)) := by
+  have valid := HighD3QuarterStride.table_sound_checked (n:=n) (A:=A) (a:=a)
+    (len:=744+8*i.val) large master height (replay_checked i)
+  rwa [show 664+(744+8*i.val)=1408+8*i.val by omega] at valid
+
+#print axioms table_sound
+
+end OppermannP2.HalfTable.Packed.TerminalAlignedH3491

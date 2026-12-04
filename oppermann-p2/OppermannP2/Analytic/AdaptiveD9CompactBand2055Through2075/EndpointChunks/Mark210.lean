@@ -1,0 +1,21 @@
+import OppermannP2.Analytic.AdaptiveD9CompactBand2055Through2075.EndpointComputations
+
+namespace OppermannP2.AdaptiveD9CompactBand2055Through2075
+
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 60000
+
+theorem endpointMark0At210 : markedEndpointPart 0 210 4=70720017367 := by
+  decide +kernel
+
+theorem endpointMark18At210 : markedEndpointPart 18 210 4=69822766207 := by
+  decide +kernel
+
+theorem endpointMark1At210 : markedEndpointPart 1 210 4=70289859412 := by
+  decide +kernel
+
+theorem endpointMark19At210 : markedEndpointPart 19 210 4=69728056936 := by
+  decide +kernel
+
+end OppermannP2.AdaptiveD9CompactBand2055Through2075

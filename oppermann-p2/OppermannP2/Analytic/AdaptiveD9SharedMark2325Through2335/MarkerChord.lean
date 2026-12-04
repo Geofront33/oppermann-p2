@@ -1,0 +1,60 @@
+import OppermannP2.Analytic.AdaptiveD9SharedMark2325Through2335.MarkedTotals
+import OppermannP2.Analytic.AdaptiveD9SharedMark2325Through2335.MarkedRounding
+
+namespace OppermannP2.AdaptiveD9SharedMark2325Through2335
+
+open AdaptiveD9BandAxes
+
+set_option Elab.async false
+set_option maxRecDepth 60000
+set_option maxHeartbeats 0
+
+noncomputable section
+
+attribute [local irreducible] analyticMarkedFor markedModel markedSlack
+
+def firstMarked (p : Fin 2) : ℕ := if p.val=0 then 8275016871032 else 8266872919869
+def lastMarked (p : Fin 2) : ℕ := if p.val=0 then 8263113132341 else 8258707176905
+
+def markLeft (p : Fin 2) : ℝ := (1134:ℝ)*firstMarked p
+def markRight (p : Fin 2) : ℝ := (trim (liftParity p (terminalOrdinal p)):ℝ)*lastMarked p
+
+def localMarkChord (k : Fin 10) : ℝ := bandChord (by decide) markLeft markRight k
+
+theorem localMarkChord_sound (k : Fin 10) :
+    (trim k:ℝ)*analyticMarkedFor packedPower k ≤ localMarkChord k+(trim k:ℝ)*50663836 := by
+  have first_bound (p : Fin 2) : markedModel p 0 ≤ markLeft p := by
+    have bound := (markedModel_between p (firstOrdinal p)).1
+    rw [show (firstOrdinal p).val=0 from rfl,Nat.cast_zero,mul_zero] at bound
+    fin_cases p
+    · change _ ≤ (trim ⟨0,by decide⟩:ℝ)*(analyticMarkedFor packedPower ⟨0,by decide⟩:ℝ) at bound
+      rw [endpoint0] at bound
+      simpa [markLeft,firstMarked,trim] using bound
+    · change _ ≤ (trim ⟨1,by decide⟩:ℝ)*(analyticMarkedFor packedPower ⟨1,by decide⟩:ℝ) at bound
+      rw [endpoint1] at bound
+      simpa [markLeft,firstMarked,trim] using bound
+  have last_bound (p : Fin 2) : markedModel p (2*(terminalOrdinal p).val) ≤ markRight p := by
+    have bound := (markedModel_between p (terminalOrdinal p)).1
+    fin_cases p
+    · change _ ≤ (trim ⟨8,by decide⟩:ℝ)*(analyticMarkedFor packedPower ⟨8,by decide⟩:ℝ) at bound
+      rw [endpoint8] at bound
+      simpa [markRight,lastMarked,liftParity,terminalOrdinal,AdaptiveD9BandAxes.lift,AdaptiveD9BandAxes.last,
+        AdaptiveD9BandAxes.axisLength] using bound
+    · change _ ≤ (trim ⟨9,by decide⟩:ℝ)*(analyticMarkedFor packedPower ⟨9,by decide⟩:ℝ) at bound
+      rw [endpoint9] at bound
+      simpa [markRight,lastMarked,liftParity,terminalOrdinal,AdaptiveD9BandAxes.lift,AdaptiveD9BandAxes.last,
+        AdaptiveD9BandAxes.axisLength] using bound
+  have chord := convex_le_chord (by decide : 4 ≤ 10) markedModel markLeft markRight
+    markedModel_convex first_bound last_bound (phase k) (ordinal k)
+  have mark := (markedModel_between (phase k) (ordinal k)).2
+  have fit : (1048:ℝ)≤trim k := by
+    exact_mod_cast (show 1048 ≤ trim k from (by decide : 1048≤1134).trans (Nat.le_add_right ..))
+  have slack := markedSlack_bound fit
+  unfold localMarkChord bandChord
+  simp only [liftParity,lift_ordinal] at mark
+  linarith only [chord,mark,slack]
+
+#print axioms localMarkChord_sound
+
+end
+end OppermannP2.AdaptiveD9SharedMark2325Through2335

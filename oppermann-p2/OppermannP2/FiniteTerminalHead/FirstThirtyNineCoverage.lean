@@ -1,0 +1,11 @@
+import OppermannP2.FiniteTerminalHead.FirstTwentyThreeCoverage
+import OppermannP2.HalfTerminalQuadraticRebate800OrdinaryScanBatch22To38
+
+namespace OppermannP2.HalfTerminalQuadratic.Rebate800StageReads
+
+theorem first_thirty_nine : CoveredStages 25000 0 39 :=
+  first_twenty_three.append Rebate800OrdinaryScanBatch22To38.covered
+
+#print axioms first_thirty_nine
+
+end OppermannP2.HalfTerminalQuadratic.Rebate800StageReads

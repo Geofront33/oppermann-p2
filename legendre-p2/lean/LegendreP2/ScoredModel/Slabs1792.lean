@@ -1,0 +1,35 @@
+module
+
+public import LegendreP2.ScoredModel.Block1792
+public import LegendreP2.ScoredSieveSlabReplay
+
+@[expose] public section
+
+namespace LegendreP2.ScoredSieve.Model.Certificates
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+verifyScoredSlab 0,1788,1797,1792,1848375408667
+verifyScoredSlab 1,1798,1807,1792,1853663922091
+verifyScoredSlab 2,1808,1817,1792,1859042278653
+verifyScoredSlab 3,1818,1827,1792,1866903140082
+verifyScoredSlab 4,1828,1837,1792,1871984004917
+verifyScoredSlab 5,1838,1847,1792,1877090174954
+verifyScoredSlab 6,1848,1857,1792,1884511730217
+verifyScoredSlab 7,1858,1867,1792,1889636409636
+verifyScoredSlab 8,1868,1877,1792,1897015736763
+verifyScoredSlab 9,1878,1887,1792,1901604736049
+verifyScoredSlab 10,1888,1898,1792,1775168195980
+verifyScoredSlab 11,1899,1909,1792,1782558434121
+verifyScoredSlab 12,1910,1920,1792,1789930003054
+verifyScoredSlab 13,1921,1931,1792,1797395642670
+verifyScoredSlab 14,1932,1942,1792,1802191766999
+verifyScoredSlab 15,1943,1953,1792,1809315593891
+verifyScoredSlab 16,1954,1964,1792,1816160502793
+verifyScoredSlab 17,1965,1975,1792,1823578602687
+verifyScoredSlab 18,1976,1986,1792,1830147780385
+verifyScoredSlab 19,1987,1997,1792,1834752525053
+verifyScoredSlab 20,1998,2008,1792,1841254489270
+verifyScoredSlab 21,2009,2019,1792,1848146993690
+verifyScoredSlab 22,2020,2030,1792,1854857257634
+verifyScoredSlab 23,2031,2041,1792,1861447590524
+end LegendreP2.ScoredSieve.Model.Certificates

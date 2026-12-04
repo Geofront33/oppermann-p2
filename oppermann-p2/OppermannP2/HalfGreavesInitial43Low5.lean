@@ -1,0 +1,34 @@
+import OppermannP2.HalfGreavesInitial43Low4
+
+namespace OppermannP2.HalfGreaves.Reduced.Initial43
+
+set_option Elab.async false
+set_option maxRecDepth 20000
+set_option exponentiation.threshold 100000
+
+
+set_option maxHeartbeats 0 in
+private theorem low1280 : lowPart rowCost 1152 1280 64 = 12355233226 := by decide +kernel
+
+theorem throughLow1344 : lowPart rowCost 1152 0 1344 = 404612335796 :=
+  @joinLow rowCost 1152 0 1280 64 392257102570 12355233226 throughLow1280 low1280
+
+set_option maxHeartbeats 0 in
+private theorem low1344 : lowPart rowCost 1152 1344 64 = 11975779790 := by decide +kernel
+
+theorem throughLow1408 : lowPart rowCost 1152 0 1408 = 416588115586 :=
+  @joinLow rowCost 1152 0 1344 64 404612335796 11975779790 throughLow1344 low1344
+
+set_option maxHeartbeats 0 in
+private theorem low1408 : lowPart rowCost 1152 1408 64 = 11607047801 := by decide +kernel
+
+theorem throughLow1472 : lowPart rowCost 1152 0 1472 = 428195163387 :=
+  @joinLow rowCost 1152 0 1408 64 416588115586 11607047801 throughLow1408 low1408
+
+set_option maxHeartbeats 0 in
+private theorem low1472 : lowPart rowCost 1152 1472 64 = 11247756482 := by decide +kernel
+
+theorem throughLow1536 : lowPart rowCost 1152 0 1536 = 439442919869 :=
+  @joinLow rowCost 1152 0 1472 64 428195163387 11247756482 throughLow1472 low1472
+
+end OppermannP2.HalfGreaves.Reduced.Initial43

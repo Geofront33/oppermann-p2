@@ -1,0 +1,3 @@
+import OppermannP2.Analytic.AdaptiveD9CompactBand1956Through1960.PairReadout640
+import OppermannP2.Analytic.AdaptiveD9CompactBand1956Through1960.PairReadout648
+import OppermannP2.Analytic.AdaptiveD9CompactBand1956Through1960.PairReadout656

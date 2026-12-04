@@ -1,0 +1,7 @@
+# v1 manuscript and Lean verification
+
+The paper PDF, LaTeX source, and Lean proof entry point were extracted from the release archive and checked byte for byte against the audited versions. All 30,252 SHA-256 entries in the archive passed. Lean's import parser checked the 17,570 modules in the source build plan and its 40,350 internal import edges.
+
+The archive audit used the pinned Lean 4.35.0 toolchain and an isolated cache of precompiled dependencies. It rebuilt two generated certificate samples and the final modules for the continuation, existence theorem, and finite-bridge count directly from the archived sources. The separate [manuscript statement audit](audit/Manuscript.lean) checked the two strict open intervals, the distinct-factor condition, and the finite logarithmic height range and integer count ceiling. The audited statements use the axioms `propext`, `Classical.choice`, and `Quot.sound`. The analytic dependencies, including ordinary RH and Schoenfeld's estimates, have pinned formal proof sources listed in [UPSTREAM.md](UPSTREAM.md).
+
+A full build starting from empty proof caches remains unverified. The audited precompiled artifacts occupied about 45 GiB. A separate attempt to rebuild the legacy certificate `FiveSharedRows146To441Data` encountered an `unknown declaration` error in Lean's interpreter. The same error occurred with the original project and its existing cache. This module remains to be checked during a full source rebuild.

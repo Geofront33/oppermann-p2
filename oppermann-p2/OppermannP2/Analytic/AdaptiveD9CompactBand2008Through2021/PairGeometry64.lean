@@ -1,0 +1,13 @@
+import OppermannP2.Analytic.AdaptiveD9CompactBand2008Through2021.PairGeometryBase
+
+namespace OppermannP2.AdaptiveD9CompactBand2008Through2021
+
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 60000
+
+theorem pairGeometry64 : PairGeometryBlock 64 64 := by decide +kernel
+
+#print axioms pairGeometry64
+
+end OppermannP2.AdaptiveD9CompactBand2008Through2021

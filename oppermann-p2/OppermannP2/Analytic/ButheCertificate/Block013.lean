@@ -1,0 +1,14 @@
+import OppermannP2.Analytic.ButheCertificate.Block012
+
+namespace OppermannP2.ExplicitChebyshevButhe
+
+set_option Elab.async false
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+set_option exponentiation.threshold 200000
+
+checkedButheChunk through_037 after through_036 2490769 2556331 4442 104619172233650991906 104620785234881606784
+checkedButheChunk through_038 after through_037 2556331 2621881 4441 107305276565276652726 107306920351111181632
+checkedButheChunk through_039 after through_038 2621881 2687423 4444 109997747412164538228 109999422003401989056
+
+end OppermannP2.ExplicitChebyshevButhe

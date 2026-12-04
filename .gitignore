@@ -1,0 +1,10 @@
+.DS_Store
+.lake/
+__pycache__/
+*.olean
+*.olean.private
+*.olean.server
+*.ir
+*.ir.sig
+/oppermann-p2-v1/
+/oppermann-p2-v1.tar.zst

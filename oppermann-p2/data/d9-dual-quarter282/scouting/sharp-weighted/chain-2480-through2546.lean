@@ -1,0 +1,30 @@
+import OppermannP2.Analytic.D9WeightedBand620
+import OppermannP2.Analytic.D9WeightedBand620Wide
+import OppermannP2.Analytic.D9WeightedBand622Sharp
+import OppermannP2.Analytic.D9WeightedBand625Sharp
+import OppermannP2.Analytic.D9WeightedBand628Sharp
+import OppermannP2.Analytic.D9WeightedBand632Sharp
+import OppermannP2.Analytic.D9WeightedBand635Wide
+
+namespace OppermannP2.D9Terminal
+
+private theorem joinQuarterBands {a b c : ℕ}
+    (left : ∀ {n : ℕ}, 2^a≤((n+1)^2-1)^4 → ((n+1)^2-1)^4<2^b → HoldsAt n)
+    (right : ∀ {n : ℕ}, 2^b≤((n+1)^2-1)^4 → ((n+1)^2-1)^4<2^c → HoldsAt n)
+    {n : ℕ} (lo : 2^a≤((n+1)^2-1)^4) (hi : ((n+1)^2-1)^4<2^c) : HoldsAt n := by
+  by_cases before : ((n+1)^2-1)^4<2^b
+  · exact left lo before
+  · exact right (le_of_not_gt before) hi
+
+theorem weighted_2480_through2546 {n : ℕ}
+    (lo : 2^2480≤((n+1)^2-1)^4) (hi : ((n+1)^2-1)^4<2^2546) : HoldsAt n :=
+  (joinQuarterBands H620.weighted_verified_band
+    (joinQuarterBands H620Wide.weighted_verified_band
+      (joinQuarterBands H622Sharp.weighted_verified_band
+        (joinQuarterBands H625Sharp.weighted_verified_band
+          (joinQuarterBands H628Sharp.weighted_verified_band
+            (joinQuarterBands H632Sharp.weighted_verified_band H635Wide.weighted_verified_band)))))) lo hi
+
+#print axioms weighted_2480_through2546
+
+end OppermannP2.D9Terminal
