@@ -25,7 +25,7 @@ shasum -a 256 -c SHA256SUMS
 
 The original bundle omits six Legendre sieve tables. After extracting and verifying the bundle, copy the `legendre-p2/*.rows` files from this checkout into the extracted `legendre-p2/` directory. The [support checksums](REPLAY-SUPPORT-SHA256SUMS) identify the six files and can be checked from the extracted release directory.
 
-For a replay, install Lean through Elan and Python 3.10 or later. From the extracted release directory, prepare the pinned Mathlib cache and launch the source build.
+For a replay, install Lean through Elan, Python 3.10 or later, and `zstd`. From the extracted release directory, prepare the pinned Mathlib cache and launch the source build.
 
 ```sh
 (cd oppermann-p2 && lake exe cache get)
