@@ -12,9 +12,9 @@ For every integer \(n\ge 2\), each open interval \((n^2,n(n+1))\) and \((n(n+1),
 
 ## Replay from the archival source and data
 
-The Git checkout contains the Lean sources and replay driver. The full bundle `oppermann-p2-v1.tar.zst` contains the numerical certificate inputs and the exact source tree used in the release audit. See the [GitHub release](https://github.com/Geofront33/oppermann-p2/releases/tag/v1) for the availability of the bundle. Its [SHA-256](oppermann-p2-v1.tar.zst.sha256) identifies the complete archive. Use a separate extraction directory for the full proof replay.
+The Git checkout contains the Lean sources and replay driver. The 3.22 GiB bundle `oppermann-p2-v1.tar.zst` with the numerical inputs used in the release audit is currently held locally. The [archive SHA-256](oppermann-p2-v1.tar.zst.sha256) identifies that file. A complete source replay from the public checkout is pending the release of the numerical inputs.
 
-With the archive and the checksum file in the same directory, verify and extract them, then follow the archived README. The complete `SHA256SUMS` file applies to the unpacked archive.
+If you have the archived bundle, verify and extract it in a separate directory. The complete `SHA256SUMS` file applies to the unpacked archive.
 
 ```sh
 shasum -a 256 -c oppermann-p2-v1.tar.zst.sha256
@@ -22,6 +22,8 @@ zstd -dc oppermann-p2-v1.tar.zst | tar -xf -
 cd oppermann-p2-v1
 shasum -a 256 -c SHA256SUMS
 ```
+
+The original bundle omits six Legendre sieve tables. After extracting and verifying the bundle, copy the `legendre-p2/*.rows` files from this checkout into the extracted `legendre-p2/` directory. The [support checksums](REPLAY-SUPPORT-SHA256SUMS) identify the six files and can be checked from the extracted release directory.
 
 For a replay, install Lean through Elan and Python 3.10 or later. From the extracted release directory, prepare the pinned Mathlib cache and launch the source build.
 
