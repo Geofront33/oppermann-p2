@@ -153,10 +153,12 @@ def headCharge (fee : ℕ → ℕ) : ℕ :=
   lowWord fee+middleWord fee+
     ∑ j ∈ range (tailStart-3200), centeredFeeSharperLower (3200+j) (fee (3200+j)) (fee (3200+j+1))
 
-theorem markingWord_of_head_bound (i : Fin 99) {fee : ℕ → ℕ} {headCap : ℕ}
+theorem markingWord_of_head_and_tail_bound (i : Fin 99) {fee : ℕ → ℕ} {headCap tailLimit : ℕ}
     (head : headCharge fee ≤ headCap)
-    (same : ∀ k, tailStart ≤ k → k<(rowAt i).hi-400 → fee k=tailFee i k) :
-    sharpenedMarkingWord ((rowAt i).hi-400) fee ≤ headCap+tailCap i := by
+    (same : ∀ k, tailStart ≤ k → k<(rowAt i).hi-400 → fee k=tailFee i k)
+    (tailBound : (∑ j∈range ((rowAt i).hi-400-tailStart),
+      centeredFeeSharperLower (tailStart+j) (tailFee i (tailStart+j)) (tailFee i (tailStart+j+1))) ≤ tailLimit) :
+    sharpenedMarkingWord ((rowAt i).hi-400) fee ≤ headCap+tailLimit := by
   let Y := height i
   let boundary := tailStart-3200
   let clipped := fun j : ℕ => if j<Y-3200 then fee (3200+j) else 0
@@ -192,7 +194,13 @@ theorem markingWord_of_head_bound (i : Fin 99) {fee : ℕ → ℕ} {headCap : �
   change lowWord fee+middleWord fee+
     (∑ j ∈ range (Y-3200), centeredFeeSharperLower (3200+j) (clipped j) (clipped (j+1))) ≤ _
   rw [lengths, sum_range_add, headSum, tailSum, ←Nat.add_assoc]
-  exact Nat.add_le_add head (tail_budget i)
+  exact Nat.add_le_add head tailBound
+
+theorem markingWord_of_head_bound (i : Fin 99) {fee : ℕ → ℕ} {headCap : ℕ}
+    (head : headCharge fee ≤ headCap)
+    (same : ∀ k, tailStart ≤ k → k<(rowAt i).hi-400 → fee k=tailFee i k) :
+    sharpenedMarkingWord ((rowAt i).hi-400) fee ≤ headCap+tailCap i :=
+  markingWord_of_head_and_tail_bound i head same (tail_budget i)
 
 theorem markingWord_of_head (i : Fin 99) {fee : ℕ → ℕ}
     (head : headCharge fee ≤ headAllowance i)

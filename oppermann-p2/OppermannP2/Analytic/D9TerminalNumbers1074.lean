@@ -159,12 +159,6 @@ theorem harmonic_exact : (∑ i∈Ico 108 508,harmonic i)=8305102903029 :=
 
 def spatialLimit (h : ℕ) : ℕ := 90778486343
 
-theorem positive_height {h : ℕ} (first : 1074≤ h) (last : h<1083) :
-    (0:ℤ) < ((rough h*initialWord (4*(h+1)) 2116/scale:ℕ):ℤ) -
-      ((8305102903029+spatialLimit h+top h:ℕ):ℤ) - dyadicSquareDebit (4*h) 434 scale+129807945364 := by
-  interval_cases h <;> decide +kernel
-
 #print axioms harmonic_exact
-#print axioms positive_height
 
 end OppermannP2.D9Terminal.H1074

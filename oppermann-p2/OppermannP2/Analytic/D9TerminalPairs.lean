@@ -84,18 +84,51 @@ def grid (z step height J Y rows cols : ℕ) : Finset QuarterRectangle :=
 def credit (t : ℕ → Table) (z step height J Y rows cols : ℕ) : ℕ :=
   ∑ b∈grid z step height J Y rows cols,b.credit (t b.leftEnd) (offset height) z J Y
 
+def creditAt (cut : ℕ → ℕ) (t : ℕ → Table) (z step height J Y rows cols : ℕ) : ℕ :=
+  ∑ b∈grid z step height J Y rows cols,
+    b.creditAt (t (cut b.leftEnd)) (cut b.leftEnd) (offset height) z J Y
+
+private theorem grid_sum_by_rows (price : QuarterRectangle → ℕ) (z height J Y rows cols : ℕ)
+    {step : ℕ} (positive : 0<step) :
+    (∑ b∈grid z step height J Y rows cols, price b) = ∑ i∈range rows,
+      ((List.range cols).map (fun j =>
+        if knownBox z step height J Y (i,j) then price (gridBox z step i j) else 0)).sum := by
+  unfold grid
+  rw [Finset.sum_image (fun _ _ _ _ h => indexedBox_injective z positive h),sum_filter,sum_product]
+  apply sum_congr rfl
+  intro i _
+  rw [←List.sum_toFinset _ List.nodup_range,List.toFinset_range]
+
 theorem credit_by_rows (t : ℕ → Table) (z height J Y rows cols : ℕ) {step : ℕ} (positive : 0<step) :
     credit t z step height J Y rows cols = ∑ i∈range rows,
       ((List.range cols).map (fun j =>
         if knownBox z step height J Y (i,j) then
           let b := gridBox z step i j
           b.credit (t b.leftEnd) (offset height) z J Y
-        else 0)).sum := by
-  unfold credit grid
-  rw [Finset.sum_image (fun _ _ _ _ h => indexedBox_injective z positive h),sum_filter,sum_product]
-  apply sum_congr rfl
-  intro i _
-  rw [←List.sum_toFinset _ List.nodup_range,List.toFinset_range]
+        else 0)).sum :=
+  grid_sum_by_rows _ z height J Y rows cols positive
+
+theorem creditAt_by_rows (cut : ℕ → ℕ) (t : ℕ → Table) (z height J Y rows cols : ℕ)
+    {step : ℕ} (positive : 0<step) :
+    creditAt cut t z step height J Y rows cols = ∑ i∈range rows,
+      ((List.range cols).map (fun j =>
+        if knownBox z step height J Y (i,j) then
+          let b := gridBox z step i j
+          b.creditAt (t (cut b.leftEnd)) (cut b.leftEnd) (offset height) z J Y
+        else 0)).sum :=
+  grid_sum_by_rows _ z height J Y rows cols positive
+
+private theorem credit_address_eq {z step i j height : ℕ} (positive : 0<step) :
+    let b := gridBox z step i j
+    rectanglePairAddress (4*(b.leftEnd-b.leftStart)) (4*(b.rightEnd-b.rightStart))
+      (offset height) (4*b.leftStart) (4*b.rightStart) = b.address (offset height) := by
+  let b := gridBox z step i j
+  have hLeft : b.leftStart<b.leftEnd := (gridBox_valid z i j positive).2.1
+  have hRight : b.rightStart<b.rightEnd := (gridBox_valid z i j positive).2.2.1
+  change rectanglePairAddress (4*(b.leftEnd-b.leftStart)) (4*(b.rightEnd-b.rightStart))
+    (offset height) (4*b.leftStart) (4*b.rightStart) = b.address (offset height)
+  unfold rectanglePairAddress QuarterRectangle.address
+  omega
 
 theorem credit_congr (t u : ℕ → Table) {z height J Y rows cols step : ℕ} (positive : 0<step)
     (eq : ∀ i<rows, ∀ j<cols, knownBox z step height J Y (i,j) →
@@ -108,15 +141,24 @@ theorem credit_congr (t u : ℕ → Table) {z height J Y rows cols step : ℕ} (
   obtain ⟨⟨i,j⟩,ij,rfl⟩ := mem_image.mp hb
   obtain ⟨bounds,known⟩ := mem_filter.mp ij
   obtain ⟨ir,jr⟩ := mem_product.mp bounds
-  let b := gridBox z step i j
-  have hLeft : b.leftStart<b.leftEnd := (gridBox_valid z i j positive).2.1
-  have hRight : b.rightStart<b.rightEnd := (gridBox_valid z i j positive).2.2.1
-  have sameAddress : rectanglePairAddress (4*(b.leftEnd-b.leftStart)) (4*(b.rightEnd-b.rightStart))
-      (offset height) (4*b.leftStart) (4*b.rightStart) = b.address (offset height) := by
-    unfold rectanglePairAddress QuarterRectangle.address
-    omega
   unfold QuarterRectangle.credit rectanglePairCreditWord
-  rw [sameAddress,eq i (mem_range.mp ir) j (mem_range.mp jr) known]
+  rw [credit_address_eq positive,eq i (mem_range.mp ir) j (mem_range.mp jr) known]
+
+theorem creditAt_congr (cut : ℕ → ℕ) (t u : ℕ → Table) {z height J Y rows cols step : ℕ}
+    (positive : 0<step)
+    (eq : ∀ i<rows, ∀ j<cols, knownBox z step height J Y (i,j) →
+      let b := gridBox z step i j
+      t (cut b.leftEnd) false (b.address (offset height)) =
+        u (cut b.leftEnd) false (b.address (offset height))) :
+    creditAt cut t z step height J Y rows cols = creditAt cut u z step height J Y rows cols := by
+  unfold creditAt
+  apply sum_congr rfl
+  intro b hb
+  obtain ⟨⟨i,j⟩,ij,rfl⟩ := mem_image.mp hb
+  obtain ⟨bounds,known⟩ := mem_filter.mp ij
+  obtain ⟨ir,jr⟩ := mem_product.mp bounds
+  unfold QuarterRectangle.creditAt rectanglePairCreditAt
+  rw [credit_address_eq positive,eq i (mem_range.mp ir) j (mem_range.mp jr) known]
 
 private theorem refund_mono {j J : ℝ} (cap : j ≤ J) (Y : ℝ) (m : ℕ) :
     refund j Y m ≤ refund J Y m := by
@@ -130,6 +172,12 @@ private theorem refund_mono {j J : ℝ} (cap : j ≤ J) (Y : ℝ) (m : ℕ) :
       simp only [List.map_cons,List.sum_cons]
       exact add_le_add (max_le_max_left _ (by linarith only [cap])) ih
 
+private theorem read_grid {b : QuarterRectangle} {z step height J Y rows cols : ℕ}
+    (hb : b∈grid z step height J Y rows cols) :
+    ∃ i<rows, ∃ j, knownBox z step height J Y (i,j) ∧ b=gridBox z step i j := by
+  obtain ⟨⟨i,j⟩,hi,rfl⟩ := mem_image.mp hb
+  exact ⟨i, mem_range.mp (mem_product.mp (mem_filter.mp hi).1).1,j,(mem_filter.mp hi).2,rfl⟩
+
 theorem credit_sound (theta : Theta4) (ratio : QuarterVolumeRatio)
     {n A z step height J₀ J Y rows cols : ℕ}
     (hn : 2 ≤ n) (hA : 1 ≤ A) (hz : 160 ≤ z) (positive : 0<step)
@@ -139,20 +187,40 @@ theorem credit_sound (theta : Theta4) (ratio : QuarterVolumeRatio)
     (credit t z step height J₀ Y rows cols:ℝ)*Y*halfTableVolume n z ≤ (scale:ℝ)*
       ∑ m∈halfSupport n A (boundary z),halfTent n A m*refund (J:ℝ) Y m := by
   let tiles := grid z step height J₀ Y rows cols
-  have read {b : QuarterRectangle} (hb : b∈tiles) :
-      ∃ i<rows, ∃ j, knownBox z step height J₀ Y (i,j) ∧ b=gridBox z step i j := by
-    obtain ⟨⟨i,j⟩,hi,rfl⟩ := mem_image.mp hb
-    exact ⟨i, mem_range.mp (mem_product.mp (mem_filter.mp hi).1).1,j,(mem_filter.mp hi).2,rfl⟩
   have sound := QuarterRectangle.credit_sum_sound theta ratio hn hA hz yp jy tiles t
     (fun b hb => by
-      obtain ⟨i,_,j,room,rfl⟩ := read hb
+      obtain ⟨i,_,j,room,rfl⟩ := read_grid hb
       exact ⟨gridBox_valid z i j positive,room.1⟩)
     (fun b hb c hc different => by
-      obtain ⟨i,_,j,_,rfl⟩ := read hb
-      obtain ⟨k,_,l,_,rfl⟩ := read hc
+      obtain ⟨i,_,j,_,rfl⟩ := read_grid hb
+      obtain ⟨k,_,l,_,rfl⟩ := read_grid hc
       exact gridBox_apart z step different)
     (fun b hb => by
-      obtain ⟨i,hi,j,_,rfl⟩ := read hb
+      obtain ⟨i,hi,j,_,rfl⟩ := read_grid hb
+      exact table i hi)
+  refine sound.trans (mul_le_mul_of_nonneg_left (sum_le_sum (fun m _ => ?_)) (by positivity))
+  exact mul_le_mul_of_nonneg_left (refund_mono (Nat.cast_le.mpr higher) Y m) (le_max_left _ _)
+
+theorem creditAt_sound (theta : Theta4) (ratio : QuarterVolumeRatio)
+    {n A z step height J₀ J Y rows cols : ℕ}
+    (hn : 2 ≤ n) (hA : 1 ≤ A) (hz : 160 ≤ z) (positive : 0<step)
+    (yp : 0<Y) (jy : Y≤J₀) (higher : J₀≤J) (cut : ℕ → ℕ) (t : ℕ → Table)
+    (enough : ∀ i<rows, endScore z i ≤ cut (endScore z i))
+    (table : ∀ i<rows, Bounds (offset height) n A 28913
+      (quarterPrefix (cut (endScore z i))) (t (cut (endScore z i)))) :
+    (creditAt cut t z step height J₀ Y rows cols:ℝ)*Y*halfTableVolume n z ≤ (scale:ℝ)*
+      ∑ m∈halfSupport n A (boundary z),halfTent n A m*refund (J:ℝ) Y m := by
+  let tiles := grid z step height J₀ Y rows cols
+  have sound := QuarterRectangle.creditAt_sum_sound theta ratio hn hA hz yp jy tiles t cut
+    (fun b hb => by
+      obtain ⟨i,hi,j,room,rfl⟩ := read_grid hb
+      exact ⟨gridBox_valid z i j positive,room.1,enough i hi⟩)
+    (fun b hb c hc different => by
+      obtain ⟨i,_,j,_,rfl⟩ := read_grid hb
+      obtain ⟨k,_,l,_,rfl⟩ := read_grid hc
+      exact gridBox_apart z step different)
+    (fun b hb => by
+      obtain ⟨i,hi,j,_,rfl⟩ := read_grid hb
       exact table i hi)
   refine sound.trans (mul_le_mul_of_nonneg_left (sum_le_sum (fun m _ => ?_)) (by positivity))
   exact mul_le_mul_of_nonneg_left (refund_mono (Nat.cast_le.mpr higher) Y m) (le_max_left _ _)
@@ -160,5 +228,8 @@ theorem credit_sound (theta : Theta4) (ratio : QuarterVolumeRatio)
 #print axioms credit_by_rows
 #print axioms credit_congr
 #print axioms credit_sound
+#print axioms creditAt_by_rows
+#print axioms creditAt_congr
+#print axioms creditAt_sound
 
 end OppermannP2.D9Terminal

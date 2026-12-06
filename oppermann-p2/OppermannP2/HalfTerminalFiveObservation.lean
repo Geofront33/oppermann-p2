@@ -83,26 +83,24 @@ theorem observed_fee_bounded {state : PackedState} {lo hi k fee : ℕ} {limit : 
     state.read.fee lo hi k ≤ fee := by
   exact State.fee_bounded rowLive (Int.natCast_nonneg _) ((limit.sound fit size checked).trans claim)
 
-theorem actual_quote_of_observed {n A lo hi i p fee : ℕ} {pack : PackedState} {limit : Limits}
-    (start : 25984 ≤ lo) (order : lo ≤ hi) (last : hi ≤ 29504)
-    (span : hi-lo=4 ∨ hi-lo=16) (prime : p.Prime) (cut : 8192 ≤ p)
+theorem actual_quote_of_offer {n A lo hi i p fee : ℕ} {pack : PackedState}
+    (order : lo ≤ hi) (height : 416 < hi) (last : hi ≤ 33536)
+    (prime : p.Prime) (cut : 8192 ≤ p)
     (atMost : (p:ℝ)<Cutpoints.edge (hi-416:ℕ))
     (eligible : stageLevel i ≤ smallScore p)
     (room : 2*stageLevel i+(hi-416) ≤ 2*hi)
-    (valid : (physicalPrefix i pack).Sound n A lo) (observed : limit.check pack=true)
-    (claim : limit.read (hi-lo) (referenceAddress lo (smallScore p)) ≤ ((fee*(hi-416):ℕ):ℤ)) :
+    (inRange : referenceAddress lo (smallScore p) ≤ terminalHigh)
+    (valid : (physicalPrefix i pack).Sound n A lo)
+    (claim : pack.read.center true (referenceAddress lo (smallScore p)) +
+      ((hi-lo:ℕ):ℤ)*pack.read.hard.pos (referenceAddress lo (smallScore p)) ≤ ((fee*(hi-416):ℕ):ℤ)) :
     (p:ℝ)*((Grid.Q:ℝ)/HalfJoint.«width» n)*HalfJoint.localFee n A p 8192 (2*hi:ℕ)
       (hi-416:ℕ)/(hi-416:ℕ) ≤ fee := by
   let k := smallScore p
-  have before : k<hi-416 := (BuchstabTwoCut.score_lt_edge prime).mpr atMost
   have base : Cutpoints.edge k ≤ (p:ℝ) :=
     le_of_not_gt (mt (BuchstabTwoCut.score_lt_edge prime).mpr (lt_irrefl k))
   have scoreLower := (LegendreP2.Joint.Packed.in_bucket_score
     (LegendreP2.Joint.Packed.bucket_mem.mpr
       ⟨prime,base,(BuchstabTwoCut.score_lt_edge prime).mp (Nat.lt_succ_self k)⟩)).1
-  have inRange : referenceAddress lo k ≤ terminalHigh := by
-    unfold referenceAddress HalfTerminalQuadratic.terminalHigh
-    rcases span with w|w <;> omega
   have large : stageLevel i ≤ referenceAddress lo k := by unfold referenceAddress; omega
   have earlier (q : ℕ) (hq : q ∈ selected i) :
       q.Prime ∧ q<p ∧ Greaves.score q < stageLevel i ∧ Greaves.score q-832 ≤ prices i q := by
@@ -113,11 +111,30 @@ theorem actual_quote_of_observed {n A lo hi i p fee : ℕ} {pack : PackedState} 
       by_contra! wrong
       exact qscore.not_ge (Greaves.score_mono (Nat.cast_pos.mpr prime.pos) (by exact_mod_cast wrong))
     exact ⟨qp,qp',past,weight⟩
-  have actual := State.fee_sound valid.physical start order last prime cut atMost inRange large room earlier
-  exact actual.trans (by exact_mod_cast observed_fee_bounded (by omega) inRange span observed claim)
+  have actual := State.fee_sound_at_anchor valid.physical order height last prime cut atMost
+    inRange large room earlier
+  exact actual.trans (by exact_mod_cast State.fee_bounded height (Int.natCast_nonneg _) claim)
+
+theorem actual_quote_of_observed {n A lo hi i p fee : ℕ} {pack : PackedState} {limit : Limits}
+    (start : 25984 ≤ lo) (order : lo ≤ hi) (last : hi ≤ 29504)
+    (span : hi-lo=4 ∨ hi-lo=16) (prime : p.Prime) (cut : 8192 ≤ p)
+    (atMost : (p:ℝ)<Cutpoints.edge (hi-416:ℕ))
+    (eligible : stageLevel i ≤ smallScore p)
+    (room : 2*stageLevel i+(hi-416) ≤ 2*hi)
+    (valid : (physicalPrefix i pack).Sound n A lo) (observed : limit.check pack=true)
+    (claim : limit.read (hi-lo) (referenceAddress lo (smallScore p)) ≤ ((fee*(hi-416):ℕ):ℤ)) :
+    (p:ℝ)*((Grid.Q:ℝ)/HalfJoint.«width» n)*HalfJoint.localFee n A p 8192 (2*hi:ℕ)
+      (hi-416:ℕ)/(hi-416:ℕ) ≤ fee := by
+  have before : smallScore p<hi-416 := (BuchstabTwoCut.score_lt_edge prime).mpr atMost
+  have inRange : referenceAddress lo (smallScore p) ≤ terminalHigh := by
+    unfold referenceAddress HalfTerminalQuadratic.terminalHigh
+    rcases span with w|w <;> omega
+  exact actual_quote_of_offer order (by omega) (last.trans (by decide)) prime cut atMost
+    eligible room inRange valid ((limit.sound inRange span observed).trans claim)
 
 #print axioms checkLimit_sound
 #print axioms observed_fee_bounded
 #print axioms actual_quote_of_observed
+#print axioms actual_quote_of_offer
 
 end OppermannP2.HalfTerminalFive

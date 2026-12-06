@@ -244,23 +244,26 @@ theorem combined_error_bound {n A B : ℕ} (hn : 2≤n) (hl : 8900≤L n)
   exact (add_le_add (mul_le_mul hk base (abs_nonneg _) zero_le_one) marks).trans
     (by dsimp [T,F,price]; nlinarith only [mul_nonneg (Nat.cast_nonneg (smallSupport n false).card) hB])
 
-/-- The rectangular A15 error with its natural square-root length scale.
-Both endpoints may vary in the same `X/2` to `2*X` range. -/
-theorem error_per_root {n A B : ℕ} (hn : 2≤n) (hl : 8900≤L n)
+def rectanglePenalty (L : ℝ) : ℝ :=
+  (0.38*L)*(0.70*L)*(0.27*L)^5*(100*(1+L))
+
+/-- The absolute floor discrepancy before normalization by window length. -/
+theorem error_absolute {n A B : ℕ} (hn : 2≤n) (hl : 8900≤L n)
     (hu : X n/2 ≤ (A:ℝ) ∧ (A:ℝ) ≤ 2*X n)
     (hv : X n/2 ≤ (B:ℝ) ∧ (B:ℝ) ≤ 2*X n) :
-    |combine n (errorAt n A B)| < 0.000115*(Real.sqrt (X n)*(4/L n)) := by
+    |combine n (errorAt n A B)| ≤
+      Real.exp 65.2*X n^beta*(12+72*rectanglePenalty (L n))/10 := by
   have hX := ref_one hn
   have hx := zero_lt_one.trans hX
   have lp : 0<L n := by linarith
-  let E := (0.38*L n)*(0.70*L n)*(0.27*L n)^5*(100*(1+L n))
+  let E := rectanglePenalty (L n)
   let R := X n^beta
-  have ep : 0 ≤ E := by dsimp [E]; positivity
+  have ep : 0 ≤ E := by dsimp [E, rectanglePenalty]; positivity
   have bp : 0 ≤ R := Real.rpow_nonneg hx.le _
   let ratio : ℝ := (0.19/0.27)^5
   have hratio : 0 ≤ ratio := by norm_num [ratio]
   have bval : oneWeightBudget (X n)=E*(13*R)*ratio := by
-    unfold E R oneWeightBudget ceilingError; change _=(0.38*Real.log (X n))*(0.70*Real.log (X n))*
+    unfold E R rectanglePenalty oneWeightBudget ceilingError; change _=(0.38*Real.log (X n))*(0.70*Real.log (X n))*
       (0.27*Real.log (X n))^5*(100*(1+Real.log (X n)))*(13*X n^beta)*ratio; unfold ratio; ring
   have supportBudget : (10:ℝ)*(((smallSupport n true).card:ℝ)+(smallSupport n false).card)*3*13*ratio
       ≤ Real.exp 65.2*72 := by
@@ -275,24 +278,138 @@ theorem error_per_root {n A B : ℕ} (hn : 2≤n) (hl : 8900≤L n)
     dsimp only [ratio] at raw
     apply raw.trans
     nlinarith only [cmp,mul_nonneg (Real.exp_pos 65.2).le bp]
+  change |combine n (errorAt n A B)| ≤ Real.exp 65.2*R*(12+72*E)/10
+  linarith only [bound]
+
+private theorem rectangle_power_decay {height : ℝ} (hl : 8900 ≤ height) :
+    (height/8900)^9 * Real.exp (65.2-height/58) ≤
+      Real.exp (65.2-8900/58) * Real.exp (-(height-8900)/64) := by
+  have hratio : 0 ≤ height/8900 := by linarith only [hl]
+  have hrExp : height/8900 ≤ Real.exp ((height-8900)/8900) := by
+    linarith only [Real.add_one_le_exp ((height-8900)/8900)]
+  calc
+    _ ≤ Real.exp ((height-8900)/8900)^9 * Real.exp (65.2-height/58) :=
+      mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hratio hrExp 9) (Real.exp_pos _).le
+    _ ≤ _ := by
+      rw [← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add]
+      exact Real.exp_le_exp.mpr (by norm_num; linarith only [hl])
+
+private theorem rectangle_error_decay {height : ℝ} (hl : 8900 ≤ height) :
+    height/4 * Real.exp (65.2-height/58) * (12+72*rectanglePenalty height) <
+      0.00115 * Real.exp (-(height-8900)/64) := by
+  let ratio := height / 8900
+  let endpoint := 8900/4 * (12+72*rectanglePenalty 8900)
+  have hp : 0 ≤ height := by linarith only [hl]
+  have hr : 1 ≤ ratio := by dsimp [ratio]; linarith only [hl]
+  have hlinear : 1 + height ≤ ratio * (1 + 8900) := by
+    dsimp [ratio]
+    linarith only [hl]
+  have hpenalty : rectanglePenalty height ≤ ratio^8 * rectanglePenalty 8900 := calc
+    _ = 0.03816809262 * height^7 * (1+height) := by unfold rectanglePenalty; ring
+    _ ≤ 0.03816809262 * height^7 * (ratio*(1+8900)) :=
+      mul_le_mul_of_nonneg_left hlinear (by positivity)
+    _ = _ := by unfold rectanglePenalty; dsimp [ratio]; ring
+  have hgross : 12 + 72*rectanglePenalty height ≤ ratio^8*(12 + 72*rectanglePenalty 8900) := by
+    nlinarith only [hpenalty, (one_le_pow₀ hr : 1 ≤ ratio^8)]
+  have hpoly : height/4 * (12 + 72*rectanglePenalty height) ≤ endpoint * ratio^9 := calc
+    _ ≤ height/4 * (ratio^8*(12 + 72*rectanglePenalty 8900)) :=
+      mul_le_mul_of_nonneg_left hgross (by positivity)
+    _ = _ := by dsimp [endpoint,ratio]; ring
+  have hExp : ratio^9 * Real.exp (65.2-height/58) ≤
+      Real.exp (65.2-8900/58) * Real.exp (-(height-8900)/64) := rectangle_power_decay hl
+  have hendpoint : endpoint * Real.exp (65.2-8900/58) < 0.00115 := by
+    convert Tail.rectangle_error 8900 (by norm_num) using 1
+    unfold endpoint rectanglePenalty
+    ring
+  calc
+    _ = (height/4 * (12+72*rectanglePenalty height)) * Real.exp (65.2-height/58) := by ring
+    _ ≤ endpoint * (ratio^9 * Real.exp (65.2-height/58)) := by
+      rw [←mul_assoc]
+      exact mul_le_mul_of_nonneg_right hpoly (Real.exp_pos _).le
+    _ ≤ endpoint * (Real.exp (65.2-8900/58) * Real.exp (-(height-8900)/64)) :=
+      mul_le_mul_of_nonneg_left hExp (by unfold endpoint rectanglePenalty; positivity)
+    _ < _ := by
+      rw [←mul_assoc]
+      exact mul_lt_mul_of_pos_right hendpoint (Real.exp_pos _)
+
+private theorem power_div_sqrt {n : ℕ} (hn : 2 ≤ n) :
+    X n^beta / Real.sqrt (X n) = Real.exp (-L n/58) := by
+  have hx := zero_lt_one.trans (ref_one hn)
+  rw [Real.sqrt_eq_rpow,Real.rpow_def_of_pos hx,Real.rpow_def_of_pos hx,←Real.exp_sub]
+  congr 1
+  change Real.log (X n)*beta-Real.log (X n)*(1/2)= -Real.log (X n)/58
+  unfold beta
+  ring
+
+/-- The normalized discrepancy decays exponentially beyond log height 8900. -/
+theorem error_per_root_decay {n A B : ℕ} (hn : 2≤n) (hl : 8900≤L n)
+    (hu : X n/2 ≤ (A:ℝ) ∧ (A:ℝ) ≤ 2*X n)
+    (hv : X n/2 ≤ (B:ℝ) ∧ (B:ℝ) ≤ 2*X n) :
+    |combine n (errorAt n A B)| <
+      0.000115 * Real.exp (-(L n-8900)/64) * (Real.sqrt (X n)*(4/L n)) := by
+  have hx := zero_lt_one.trans (ref_one hn)
+  have lp : 0<L n := by linarith
+  let E := rectanglePenalty (L n)
+  let R := X n^beta
+  have bound : (10:ℝ)*|combine n (errorAt n A B)| ≤ Real.exp 65.2*R*(12+72*E) := by
+    linarith only [error_absolute hn hl hu hv]
   let H := Real.sqrt (X n)*(4/L n)
   have hpos : 0<H := by dsimp [H]; positivity
-  have ident : R/Real.sqrt (X n) = Real.exp (-L n/58) := by
-    dsimp only [R]
-    rw [Real.sqrt_eq_rpow,Real.rpow_def_of_pos hx,Real.rpow_def_of_pos hx,←Real.exp_sub]
-    congr 1
-    change Real.log (X n)*beta-Real.log (X n)*(1/2)= -Real.log (X n)/58
-    unfold beta; ring
-  have scaled : (10:ℝ)*|combine n (errorAt n A B)|/H < 0.00115 := by
+  have ident : R/Real.sqrt (X n) = Real.exp (-L n/58) := power_div_sqrt hn
+  have scaled : (10:ℝ)*|combine n (errorAt n A B)|/H <
+      0.00115 * Real.exp (-(L n-8900)/64) := by
     apply lt_of_le_of_lt (div_le_div_of_nonneg_right bound hpos.le)
     calc
       _ = L n/4*(Real.exp 65.2*(R/Real.sqrt (X n)))*(12+72*E) := by
         dsimp only [H]; field_simp [lp.ne',(Real.sqrt_pos.mpr hx).ne']
-      _ = L n/4*Real.exp (65.2-L n/58)*
-          (12+72*100*(1+L n)*(0.38*L n)*(0.70*L n)*(0.27*L n)^5) := by
-        rw [ident,←Real.exp_add]; dsimp [E]; ring_nf
-      _ < _ := Tail.rectangle_error _ hl
-  linarith only [(div_lt_iff₀ hpos).mp scaled]
+      _ = L n/4*Real.exp (65.2-L n/58)*(12+72*rectanglePenalty (L n)) := by
+        rw [ident,←Real.exp_add]
+        dsimp only [E]
+        ring_nf
+      _ < _ := rectangle_error_decay hl
+  nlinarith only [(div_lt_iff₀ hpos).mp scaled]
+
+/-- The rectangular A15 error in square-root length units. -/
+theorem error_per_root {n A B : ℕ} (hn : 2≤n) (hl : 8900≤L n)
+    (hu : X n/2 ≤ (A:ℝ) ∧ (A:ℝ) ≤ 2*X n)
+    (hv : X n/2 ≤ (B:ℝ) ∧ (B:ℝ) ≤ 2*X n) :
+    |combine n (errorAt n A B)| < 0.000115*(Real.sqrt (X n)*(4/L n)) := by
+  have xp := zero_lt_one.trans (ref_one hn)
+  have lp : 0 < L n := by linarith only [hl]
+  have decay : Real.exp (-(L n-8900)/64) ≤ 1 :=
+    Real.exp_le_one_iff.mpr (by linarith only [hl])
+  refine (error_per_root_decay hn hl hu hv).trans_le ?_
+  calc
+    _ ≤ 0.000115*1*(Real.sqrt (X n)*(4/L n)) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left decay (by norm_num)) (by positivity)
+    _ = _ := by rw [mul_one]
+
+/-- A simple window scale whose coefficient decreases from the initial log height. -/
+theorem power_width_le_anchored_width {n : ℕ} (hn : 2 ≤ n) (hl : 8900 ≤ L n) :
+    31.34 * Real.exp 65.2 * X n^beta * (L n)^9 ≤
+      0.0524 * Real.sqrt (X n) * Real.exp (-(L n-8900)/64) := by
+  have root := Real.sqrt_pos.mpr (zero_lt_one.trans (ref_one hn))
+  have ident := (div_eq_iff root.ne').mp (power_div_sqrt hn)
+  have anchor : (31.34:ℝ)*8900^9 * Real.exp (65.2-8900/58) ≤ 0.0524 := calc
+    _ ≤ (31.34:ℝ)*8901^9 * Real.exp (65.2-8900/58) :=
+      mul_le_mul_of_nonneg_right (by norm_num) (Real.exp_pos _).le
+    _ = (31.34/0.688) * (0.688*(1+8900)^9 * Real.exp (65.2-8900/58)) := by ring
+    _ ≤ (31.34/0.688) * 0.00115 :=
+      mul_le_mul_of_nonneg_left (Tail.error_envelope 8900 le_rfl).le (by norm_num)
+    _ ≤ _ := by norm_num
+  calc
+    _ = 31.34*(8900:ℝ)^9*Real.sqrt (X n) *
+        ((L n/8900)^9 * (Real.exp 65.2 * Real.exp (-L n/58))) := by rw [ident]; ring
+    _ = 31.34*(8900:ℝ)^9*Real.sqrt (X n) *
+        ((L n/8900)^9 * Real.exp (65.2-L n/58)) := by rw [←Real.exp_add]; ring_nf
+    _ ≤ 31.34*(8900:ℝ)^9*Real.sqrt (X n) *
+        (Real.exp (65.2-8900/58) * Real.exp (-(L n-8900)/64)) :=
+      mul_le_mul_of_nonneg_left (rectangle_power_decay hl) (by positivity)
+    _ = (31.34*8900^9*Real.exp (65.2-8900/58)) *
+        (Real.sqrt (X n) * Real.exp (-(L n-8900)/64)) := by ring
+    _ ≤ 0.0524 * (Real.sqrt (X n) * Real.exp (-(L n-8900)/64)) :=
+      mul_le_mul_of_nonneg_right anchor (by positivity)
+    _ = _ := by ring
 
 end
 end OppermannP2.TailNestedError

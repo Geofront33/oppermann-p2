@@ -11,6 +11,7 @@ open Finset LegendreP2 LegendreP2.FiniteSieve
 open FiniteSieve.Packed (Pair)
 open Greaves.First (prior cell prior_union bucket_disjoint cell_certificate)
 open Greaves.Wheel.Full (primes)
+open HalfJoint (hardMass)
 
 set_option maxRecDepth 30000
 set_option maxHeartbeats 1400000
@@ -74,16 +75,30 @@ theorem wheel_prior : prior 448 = primes := by
   rw [stop]
   decide +kernel
 
-theorem seed_sound {n A lower upper : ℕ} {words : Pair}
-    (large : 2^60≤n) (fit : lower≤33536) (row : InFiniteScore lower upper n)
+private theorem seed_sound_of_wheel {n A lower : ℕ} {words : Pair}
+    (wheel : ∀ {d s}, TerminalCell lower primes d s →
+      hardMass Grid.Q n A d primes ≤ terminalWheel.pos s ∧
+        -hardMass Grid.Q n A d primes ≤ terminalWheel.neg s)
     (loaded : Simd.Agrees Simd.words terminalHigh terminalWheel words) :
     Sound n A lower (prior 448) words := by
   rw [wheel_prior]
   intro d s c
   obtain ⟨p,m⟩ := loaded s c.live
-  have h := terminalWheel_sound (A:=A) large fit row c
+  have h := wheel c
   rw [p,m] at h
   simpa only [Simd.wordTable,Simd.words,Int.cast_neg] using h
+
+theorem seed_sound {n A lower upper : ℕ} {words : Pair}
+    (large : 2^60≤n) (fit : lower≤33536) (row : InFiniteScore lower upper n)
+    (loaded : Simd.Agrees Simd.words terminalHigh terminalWheel words) :
+    Sound n A lower (prior 448) words :=
+  seed_sound_of_wheel (terminalWheel_sound large fit row) loaded
+
+theorem seed_sound_of_width_score {n A lower : ℕ} {words : Pair}
+    (fit : lower ≤ 33536) (room : 2^lower ≤ (2 * halfRadius n)^128)
+    (loaded : Simd.Agrees Simd.words terminalHigh terminalWheel words) :
+    Sound n A lower (prior 448) words :=
+  seed_sound_of_wheel (terminalWheel_sound_of_width_score fit room) loaded
 
 theorem step_sound {score n A lower : ℕ} {before after : Pair}
     (fits : score+1≤2816) (prev : Sound n A lower (prior score) before)

@@ -81,9 +81,9 @@ private theorem terminal_grid_bound {n lower upper d s : ℕ} {P : Finset ℕ}
     _ = (Grid.Q:ℝ)*x+(Grid.Q:ℝ)*x*(2/((n:ℝ)-1)) := by ring
     _ ≤ _ := add_le_add grid small
 
-/-- The unprocessed wheel bounds apply to both true half-window tents. -/
-theorem terminalWheel_sound {n A lower upper d s : ℕ} (large : 2^60 ≤ n)
-    (fit : lower ≤ 33536) (row : InFiniteScore lower upper n) (cell : TerminalCell lower primes d s) :
+private theorem terminalWheel_of_ratio {n A lower d s : ℕ}
+    (positive : 0 < (halfRadius n : ℝ)) (cell : TerminalCell lower primes d s)
+    (gridRadius : (Grid.Q:ℝ)*((d:ℝ)/width n) ≤ (Grid.upper ((s:ℤ)-33536):ℝ)+1) :
     hardMass Grid.Q n A d primes ≤ terminalWheel.pos s ∧ -hardMass Grid.Q n A d primes ≤ terminalWheel.neg s := by
   have divisors (p : ℕ) (hp : p∈primes) : p ∣ 2310 := by
     simp only [Greaves.Wheel.Full.primes,mem_insert,mem_singleton] at hp
@@ -91,15 +91,11 @@ theorem terminalWheel_sound {n A lower upper d s : ℕ} (large : 2^60 ≤ n)
   have prime (p : ℕ) (hp : p∈primes) : p.Prime := by
     simp only [Greaves.Wheel.Full.primes,mem_insert,mem_singleton] at hp
     rcases hp with rfl|rfl|rfl|rfl|rfl <;> decide
-  have positive : (0:ℝ) < halfRadius n := by
-    exact_mod_cast (by unfold halfRadius; omega : 0<halfRadius n)
   have dp : (0:ℝ)<d := Nat.cast_pos.mpr cell.modulus_pos
   have lengthPos : 0<width n := by dsimp [width]; push_cast; positivity
   let v := Grid.upper ((s:ℤ)-33536)+1
   have radius : (Grid.Q:ℝ)*((d:ℝ)/width n) ≤ (v:ℝ) := by
-    dsimp only [v]
-    rw [Nat.cast_add,Nat.cast_one]
-    exact terminal_grid_bound large fit row cell
+    simpa only [v,Nat.cast_add,Nat.cast_one] using gridRadius
   rw [←mul_div_assoc,div_le_iff₀ lengthPos] at radius
   have scaled : (Grid.Q:ℝ) ≤ 2*((halfRadius n:ℝ)/d)*v := by
     rw [show 2*((halfRadius n:ℝ)/d)*v=2*(halfRadius n:ℝ)*v/d by ring,le_div_iff₀ dp]
@@ -118,6 +114,55 @@ theorem terminalWheel_sound {n A lower upper d s : ℕ} (large : 2^60 ≤ n)
   · simpa [terminalWheel,Greaves.Wheel.Full.seed,v,mul_div_assoc] using bounds.1
   · simpa [terminalWheel,Greaves.Wheel.Full.seed,v,mul_div_assoc] using bounds.2
 
+/-- Anchor the same wheel table at a lower score for the physical width.
+The table can then be used below the original lower bound on `n`. -/
+theorem terminalWheel_sound_of_width_score {n A lower d s : ℕ}
+    (fit : lower ≤ 33536) (room : 2^lower ≤ (2 * halfRadius n)^128)
+    (cell : TerminalCell lower primes d s) :
+    hardMass Grid.Q n A d primes ≤ terminalWheel.pos s ∧ -hardMass Grid.Q n A d primes ≤ terminalWheel.neg s := by
+  let u := s-(33536-lower)
+  have edgePos : 0 < Cutpoints.edge lower := by unfold Cutpoints.edge; positivity
+  have edgeLe : Cutpoints.edge lower ≤ (width n:ℝ) := by
+    apply (pow_le_pow_iff_left₀ edgePos.le (Nat.cast_nonneg _) (by decide : 128 ≠ 0)).mp
+    rw [edge_pow]
+    exact_mod_cast room
+  have radiusPos : 0 < (halfRadius n : ℝ) := by
+    have widthPos := edgePos.trans_le edgeLe
+    change 0 < ((2 * halfRadius n : ℕ) : ℝ) at widthPos
+    push_cast at widthPos
+    linarith only [widthPos]
+  have ratio : (d:ℝ)/width n ≤ Cutpoints.edge ((s:ℝ)-33536) := by
+    have first := div_le_div_of_nonneg_left (Nat.cast_nonneg d) edgePos edgeLe
+    have next := div_le_div_of_nonneg_right ((scored_iff d u).mp cell.score) edgePos.le
+    refine (first.trans next).trans_eq ?_
+    simp only [Cutpoints.edge,←Real.rpow_sub (by norm_num : (0:ℝ)<2)]
+    congr 1
+    unfold u
+    push_cast [Nat.cast_sub cell.starts,Nat.cast_sub fit]
+    ring
+  apply terminalWheel_of_ratio radiusPos cell
+  have grid := Grid.upper_bound ((s:ℤ)-33536)
+  push_cast at grid
+  calc
+    _ ≤ (Grid.Q:ℝ)*Cutpoints.edge ((s:ℝ)-33536) :=
+      mul_le_mul_of_nonneg_left ratio (Nat.cast_nonneg _)
+    _ ≤ _ := by linarith only [grid]
+
+theorem terminalWheel_sound_shifted {n A lo hi d s : ℕ} (large : 511 ≤ n)
+    (positive : 1 ≤ lo) (fit : lo-1 ≤ 33536) (row : InFiniteScore lo hi n)
+    (cell : TerminalCell (lo-1) primes d s) :
+    hardMass Grid.Q n A d primes ≤ terminalWheel.pos s ∧ -hardMass Grid.Q n A d primes ≤ terminalWheel.neg s :=
+  terminalWheel_sound_of_width_score fit
+    (by simpa only [halfRadius] using half_length_score large positive row.1) cell
+
+/-- The unprocessed wheel bounds apply to both true half-window tents. -/
+theorem terminalWheel_sound {n A lower upper d s : ℕ} (large : 2^60 ≤ n)
+    (fit : lower ≤ 33536) (row : InFiniteScore lower upper n) (cell : TerminalCell lower primes d s) :
+    hardMass Grid.Q n A d primes ≤ terminalWheel.pos s ∧ -hardMass Grid.Q n A d primes ≤ terminalWheel.neg s := by
+  apply terminalWheel_of_ratio _ cell (terminal_grid_bound large fit row cell)
+  exact_mod_cast (by unfold halfRadius; omega : 0<halfRadius n)
+
 #print axioms terminalWheel_sound
+#print axioms terminalWheel_sound_shifted
 
 end OppermannP2.HalfTerminalQuadratic

@@ -24,7 +24,15 @@ theorem half_window_hard {n A lower upper : ℕ}
   exact scan_sound (by decide : 448+1216 ≤ 2816)
     (seed_sound large fit limits packedSeed_agrees) Through1664.complete
 
+theorem half_window_hard_of_width_score {n A lower : ℕ}
+    (fit : lower ≤ 33536) (room : 2^lower ≤ (2 * halfRadius n)^128) :
+    Sound n A lower ((8192:ℕ).primesBelow) Through1664.output := by
+  rw [← exact_cutoff]
+  exact scan_sound (by decide : 448+1216 ≤ 2816)
+    (seed_sound_of_width_score fit room packedSeed_agrees) Through1664.complete
+
 #print axioms exact_cutoff
 #print axioms half_window_hard
+#print axioms half_window_hard_of_width_score
 
 end OppermannP2.HalfTerminalFive

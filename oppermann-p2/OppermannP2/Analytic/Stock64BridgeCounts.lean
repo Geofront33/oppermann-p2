@@ -1,4 +1,4 @@
-import OppermannP2.Analytic.VerifiedTarget
+import OppermannP2.Analytic.VerifiedStock64Target
 import OppermannP2.HalfTerminalQuadraticWheelConclusion
 
 /-! Extract uniform counts of primes or products of distinct primes from the 99-row finite bridge. -/

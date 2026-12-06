@@ -53,6 +53,51 @@ structure Band where
   stop : ℕ
   verified : Covered start stop
 
+/-- Convert a band on the binary-height axis to its fourth-power score. -/
+def heightBand (start stop : ℕ)
+    (verified : ∀ {n : ℕ}, 2^start ≤ (n+1)^2-1 → (n+1)^2-1 < 2^stop → HoldsAt n) :
+    Band :=
+  ⟨4*start, 4*stop, ofSquare (by
+    intro n lower upper
+    rw [Nat.mul_comm 4 start, pow_mul] at lower
+    rw [Nat.mul_comm 4 stop, pow_mul] at upper
+    have lo : 2^start ≤ (n+1)^2-1 := by
+      by_contra! h
+      exact (not_le_of_gt (Nat.pow_lt_pow_left h (by decide))) lower
+    have hi : (n+1)^2-1 < 2^stop := by
+      by_contra! h
+      exact (not_lt_of_ge (Nat.pow_le_pow_left h 4)) upper
+    exact verified lo hi)⟩
+
+/-- Use the integer square-root endpoints of a binary-height band. -/
+def rootBand (start stop : ℕ)
+    (verified : ∀ {n : ℕ}, Nat.sqrt (2^start) ≤ n → n < Nat.sqrt (2^stop) → HoldsAt n) :
+    Band :=
+  ⟨4*start, 4*stop, by
+    intro n lower upper
+    have lo : Nat.sqrt (2^start) ≤ n := by
+      by_contra! h
+      have square : (n+1)^2=n^2+2*n+1 := by ring
+      have below : (n+1)^2 ≤ (2:ℕ)^start :=
+        (Nat.pow_le_pow_left (Nat.succ_le_of_lt h) 2).trans (Nat.sqrt_le' _)
+      rw [square] at below
+      rw [Nat.mul_comm 4 start, pow_mul] at lower
+      exact (not_le_of_gt (Nat.pow_lt_pow_left (by omega) (by decide))) lower
+    have hi : n < Nat.sqrt (2^stop) := by
+      by_contra! h
+      exact (not_lt_of_ge (score_lower_of_root h)) upper
+    exact verified lo hi⟩
+
+theorem atHeight {start stop n : ℕ} (covered : Covered (4*start) (4*stop))
+    (lo : 2^start ≤ (n+1)^2-1) (hi : (n+1)^2-1 < 2^stop) : HoldsAt n := by
+  have square : (n+1)^2-1=n^2+2*n := by
+    rw [show (n+1)^2=n^2+2*n+1 by ring, Nat.add_sub_cancel]
+  refine covered ?_ ?_
+  · rw [← square, Nat.mul_comm 4 start, pow_mul]
+    exact Nat.pow_le_pow_left lo 4
+  · rw [← square, Nat.mul_comm 4 stop, pow_mul]
+    exact Nat.pow_lt_pow_left hi (by decide)
+
 /-- An integer lies below or above every band in the certificate list. -/
 def Outside (n : ℕ) (bands : List Band) : Prop :=
   ∀ band ∈ bands, (n^2+2*n)^4 < 2^band.start ∨ 2^band.stop ≤ (n^2+2*n)^4

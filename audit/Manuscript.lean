@@ -17,7 +17,7 @@ theorem each_half :
     ∀ n : ℕ, 2 ≤ n →
       (∃ m : ℕ, n ^ 2 < m ∧ m < n * (n + 1) ∧ IsP2 m) ∧
       (∃ m : ℕ, n * (n + 1) < m ∧ m < (n + 1) ^ 2 ∧ IsP2 m) :=
-  OppermannP2.oppermann_p2
+  OppermannP2.oppermann_p2_stock64
 
 private theorem score_equivalence (lower upper n : ℕ) :
     ((lower : ℝ) ≤ 128 * Real.logb 2 ((n : ℝ) + 1) ∧
@@ -81,7 +81,7 @@ open Lean Elab Command
 
 run_cmd do
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
-  for name in #[`OppermannP2.oppermann_p2, `OppermannP2.stock64_bridge_wheel_count,
+  for name in #[`OppermannP2.oppermann_p2_stock64, `OppermannP2.stock64_bridge_wheel_count,
       `OppermannPaperV1.each_half, `OppermannPaperV1.finite_bridge_count] do
     let axioms ← collectAxioms name
     for dep in axioms do

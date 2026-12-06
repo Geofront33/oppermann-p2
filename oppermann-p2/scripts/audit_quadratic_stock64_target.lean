@@ -5,10 +5,10 @@ open Lean Elab Command OppermannP2
 open HalfTerminalQuadratic.ExtendedCover
 open HalfTerminalQuadratic.ExtendedCover.Stock64
 
-#check (oppermann_p2 : Target)
+#check (oppermann_p2_stock64 : Target)
 #check (row_count : rows.length = 99)
 #check rowAt_cover
-#print axioms OppermannP2.oppermann_p2
+#print axioms OppermannP2.oppermann_p2_stock64
 #print axioms OppermannP2.stock64_bridge_p2_count
 #print axioms OppermannP2.stock64_bridge_wheel_count
 
@@ -18,7 +18,7 @@ example : (List.zipWith (fun a b => decide (a.hi = b.lo)) rows (rows.drop 1)).al
   decide +kernel
 
 run_cmd do
-  let links := [(``oppermann_p2, ``stock64_target),
+  let links := [(``oppermann_p2_stock64, ``stock64_target),
     (``stock64_target, ``target_of_archived_prefix_charge),
     (``target_of_archived_prefix_charge, ``target_of_stock_bands),
     (``target_of_stock_bands, ``target_of_quotes_with_budget),

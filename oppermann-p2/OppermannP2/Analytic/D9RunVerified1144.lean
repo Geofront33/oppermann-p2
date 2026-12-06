@@ -1,4 +1,4 @@
-import OppermannP2.Analytic.D9RunTable1144
+import OppermannP2.Analytic.D9H1144MixedTable
 import OppermannP2.Analytic.D9RunMargin1144
 import OppermannP2.Analytic.D9TerminalPairs1144
 
@@ -26,12 +26,11 @@ theorem verified_height {n h : ℕ} (first : 1144≤h) (last : h<1154)
     exact Nat.pow_le_pow_right (by decide) (by omega)
   have hn : 1999≤ n := (by decide : 1999≤ 2^48).trans large
   have raw : 2^(4*h)≤((n+1)^2-1)^4 := (quarter_score_le_iff _ h).mpr lo
-  have anchored : 2^4572≤((n+1)^2-1)^4 :=
-    (Nat.pow_le_pow_right (by decide) (show 4572≤4*h by omega)).trans raw
   have refundLower : 2^4576≤((n+1)^2-1)^4 :=
     (Nat.pow_le_pow_right (by decide) (show 4576≤4*h by omega)).trans raw
   have lower : 2^(4*h)≤(n^2+2*n)^4 := by rwa [←window_x]
-  have markLower : 2^4572≤(n^2+2*n)^4 := by rwa [←window_x]
+  have markLower : 2^4576≤(n^2+2*n)^4 :=
+    (Nat.pow_le_pow_right (by decide) (show 4576≤4*h by omega)).trans lower
   have upper : (n^2+2*n)^4≤ 2^(4*(h+1)) := by
     rw [←window_x,Nat.mul_comm 4 (h+1),pow_mul]
     exact Nat.pow_le_pow_left hi.le 4
@@ -40,16 +39,16 @@ theorem verified_height {n h : ℕ} (first : 1144≤h) (last : h<1154)
     (J:=4*(h+1)) (z:=462) (Y:=2254) («width»:=28913) (offset:=offset h) (split:=543)
     (F:=131102771406) (B:=rough h) (H:=8316534437847) (S:=87064641671) (T:=top h)
     theta hn (by decide) (by decide) lower upper (by omega) (by omega) (by omega)
-    (by unfold offset; omega) (by decide) (by decide) harmonic runSpatial
+    (by unfold offset; omega) (by decide) (by decide) harmonic mixedSpatial
     (fun A _ => table_sound (a:=4*h) large (by omega) raw) ?_ ?_
-    (rough_checked last).ge harmonic_exact.le runSpatial_total.le (top_checked last) (positive_run_margin first last)
+    (rough_checked last).ge harmonic_exact.le mixedSpatial_total (top_checked last) (positive_run_margin first last)
   · intro A hA i inside
     have side : A=n^2 ∨ A=n*(n+1) := by simpa only [mem_insert,mem_singleton] using hA
     have inAll : i∈Icc (462/4) ((2254-1)/4) := by
       obtain ⟨l,r⟩ := mem_Ico.mp inside
       exact mem_Icc.mpr ⟨l,by omega⟩
     exact D9Terminal.one_mark theta (by decide) (by decide) (by decide) inAll (level_fit i)
-      snapshot_checked (runSpatial_sound theta hn side markLower inside)
+      snapshot_checked (mixedSpatial_sound theta hn side markLower inside)
   · intro A hA
     have side : A=n^2 ∨ A=n*(n+1) := by simpa only [mem_insert,mem_singleton] using hA
     have npos : 0<n := by omega

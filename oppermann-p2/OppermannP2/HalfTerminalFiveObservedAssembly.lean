@@ -9,7 +9,7 @@ open LegendreP2.FiniteSieve.Packed (Pair)
 set_option exponentiation.threshold 100000
 
 def ObservedSegment (limits : ℕ → Limits) (first past : ℕ) (start finish : PackedState) : Prop :=
-  ∀ {n A lo hi : ℕ}, 2^60 ≤ n → lo ≤ 33536 → InFiniteScore lo hi n →
+  ∀ {n A lo : ℕ}, InitialHardSound n A lo →
     (physicalPrefix first start).Sound n A lo →
       (physicalPrefix past finish).Sound n A lo ∧ ObservedBlock n A lo limits first past
 
@@ -19,17 +19,17 @@ theorem ObservedSegment.of_replay {first length : ℕ} {start finish : PackedSta
     (replay : runPackedFrom origin observe first length start = some finish)
     (cap_eq : ∀ i, first ≤ i → i < first+length → observe i = (limits i).check) :
     ObservedSegment limits first (first+length) start finish := by
-  intro n A lo hi large fit band valid
-  exact checkedBlock_sound large fit band origin_eq valid replay cap_eq
+  intro n A lo hard valid
+  exact checkedBlock_sound_of_hard hard origin_eq valid replay cap_eq
 
 theorem ObservedSegment.append {limits : ℕ → Limits} {first mid past : ℕ}
     {start middle finish : PackedState}
     (early : ObservedSegment limits first mid start middle)
     (late : ObservedSegment limits mid past middle finish) :
     ObservedSegment limits first past start finish := by
-  intro n A lo hi large fit band valid
-  obtain ⟨boundary, earlier⟩ := early large fit band valid
-  obtain ⟨last, later⟩ := late large fit band boundary
+  intro n A lo hard valid
+  obtain ⟨boundary, earlier⟩ := early hard valid
+  obtain ⟨last, later⟩ := late hard boundary
   exact ⟨last, earlier.append later⟩
 
 def splitLimits (mid : ℕ) (early late : ℕ → Limits) (i : ℕ) : Limits :=
@@ -39,8 +39,8 @@ theorem ObservedSegment.change_limits {old limits : ℕ → Limits} {first past 
     {start finish : PackedState} (segment : ObservedSegment old first past start finish)
     (same : ∀ i, first ≤ i → i < past → old i = limits i) :
     ObservedSegment limits first past start finish := by
-  intro n A lo hi large fit band valid
-  obtain ⟨last, interior⟩ := segment large fit band valid
+  intro n A lo hard valid
+  obtain ⟨last, interior⟩ := segment hard valid
   refine ⟨last, ?_⟩
   intro i lower upper
   rw [← same i lower upper]
@@ -60,7 +60,16 @@ theorem ObservedSegment.from_seed {limits : ℕ → Limits} {past n A lo hi : �
     (seed : startPacked = some start) (large : 2^60 ≤ n) (fit : lo ≤ 33536)
     (band : InFiniteScore lo hi n) :
     (physicalPrefix past finish).Sound n A lo ∧ ObservedBlock n A lo limits 0 past :=
-  segment large fit band (startPacked_sound large fit band seed)
+  segment (half_window_hard large fit band) (startPacked_sound large fit band seed)
+
+theorem ObservedSegment.from_shifted_seed {limits : ℕ → Limits} {past n A lo hi : ℕ}
+    {start finish : PackedState} (segment : ObservedSegment limits 0 past start finish)
+    (seed : startPacked = some start) (large : 511 ≤ n) (positive : 1 ≤ lo)
+    (fit : lo-1 ≤ 33536) (band : InFiniteScore lo hi n) :
+    (physicalPrefix past finish).Sound n A (lo-1) ∧ ObservedBlock n A (lo-1) limits 0 past := by
+  have hard : InitialHardSound n A (lo-1) :=
+    initialHard_sound_shifted large positive fit band
+  exact segment hard (startPacked_sound_of_hard hard seed)
 
 theorem ObservedSegment.through_last {limits : ℕ → Limits} {past n A lo hi : ℕ}
     {start finish : PackedState} (segment : ObservedSegment limits 0 past start finish)

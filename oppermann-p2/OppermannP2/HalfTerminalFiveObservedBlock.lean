@@ -20,6 +20,21 @@ theorem ObservedBlock.append {n A lo first mid past : ℕ} {limits : ℕ → Lim
   · exact early i firstBound earlier
   · exact late i (le_of_not_gt earlier) lastBound
 
+theorem checkedBlock_sound_of_hard {n A lo first length : ℕ} {start finish : PackedState}
+    {origin : Pair} {observe : Observe} {limits : ℕ → Limits}
+    (hard : InitialHardSound n A lo)
+    (origin_eq : origin=initialHard) (startValid : (physicalPrefix first start).Sound n A lo)
+    (replay : runPackedFrom origin observe first length start=some finish)
+    (cap_eq : ∀ i, first ≤ i → i < first+length → observe i=(limits i).check) :
+    (physicalPrefix (first+length) finish).Sound n A lo ∧
+      ObservedBlock n A lo limits first (first+length) := by
+  rw [origin_eq] at replay
+  obtain ⟨last,interior⟩ := runPacked_sound_of_hard hard startValid replay
+  refine ⟨last,?_⟩
+  intro i lower upper
+  obtain ⟨pack,checked,valid⟩ := interior i lower upper
+  exact ⟨pack,valid,cap_eq i lower upper ▸ checked⟩
+
 theorem checkedBlock_sound {n A lo hi first length : ℕ} {start finish : PackedState}
     {origin : Pair} {observe : Observe} {limits : ℕ → Limits}
     (large : 2^60 ≤ n) (fit : lo ≤ 33536) (band : InFiniteScore lo hi n)
@@ -27,13 +42,8 @@ theorem checkedBlock_sound {n A lo hi first length : ℕ} {start finish : Packed
     (replay : runPackedFrom origin observe first length start=some finish)
     (cap_eq : ∀ i, first ≤ i → i < first+length → observe i=(limits i).check) :
     (physicalPrefix (first+length) finish).Sound n A lo ∧
-      ObservedBlock n A lo limits first (first+length) := by
-  rw [origin_eq] at replay
-  obtain ⟨last,interior⟩ := runPacked_sound large fit band startValid replay
-  refine ⟨last,?_⟩
-  intro i lower upper
-  obtain ⟨pack,checked,valid⟩ := interior i lower upper
-  exact ⟨pack,valid,cap_eq i lower upper ▸ checked⟩
+      ObservedBlock n A lo limits first (first+length) :=
+  checkedBlock_sound_of_hard (half_window_hard large fit band) origin_eq startValid replay cap_eq
 
 theorem ObservedBlock.includeLast {n A lo first last : ℕ} {pack : PackedState} {limits : ℕ → Limits}
     (earlier : ObservedBlock n A lo limits first last)
