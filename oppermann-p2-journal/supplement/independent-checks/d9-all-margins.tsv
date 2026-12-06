@@ -1,0 +1,182 @@
+band	score_start	score_stop	comparison	minimum_margin_floor
+1	1956	1960	packed receipts	109607659
+2	1960	1968	packed receipts	967976801
+3	1968	1972	grouped pair refunds	592322720
+4	1972	1976	packed receipts	92467681
+5	1976	1980	signed chords	827410984
+6	1980	1984	signed chords	1663076797
+7	1984	1985	isolated direct margins	1993816233
+8	1985	1986	isolated direct margins	285877769
+9	1986	1987	isolated direct margins	2734854689
+10	1987	1995	signed chords	1632974896
+11	1995	2000	signed chords	4473492170
+12	2000	2008	signed chord, active band 12	22364381
+13	2008	2021	signed chords	157156282
+14	2021	2037	signed chords	144768507
+15	2037	2055	signed chords	615149996
+16	2055	2075	signed chords	192579273
+17	2075	2096	signed chords	745880527
+18	2096	2110	signed chords	1531565886
+19	2110	2124	signed chords	3240994287
+20	2124	2138	signed chords	4493492027
+21	2138	2153	signed chords	2214182228
+22	2153	2168	signed chords	2898031966
+23	2168	2183	signed chords	3591692198
+24	2183	2195	signed chords	2975646879
+25	2195	2209	signed chords	4530672825
+26	2209	2224	signed chords	6469734171
+27	2224	2233	signed chords	1963121767
+28	2233	2251	signed chords	1684985349
+29	2251	2260	signed chords	17441633667
+30	2260	2293	shared signed chords	1207921187
+31	2293	2354	shared signed chords	435177898
+32	2354	2360	signed chords	4495926489
+33	2360	2371	literal endpoint envelopes	146691804
+34	2371	2418	literal endpoint envelopes	778162872
+35	2418	2422	literal endpoint envelopes	1048117632
+36	2422	2428	literal endpoint envelopes	64394862
+37	2428	2432	literal endpoint envelopes	858883620
+38	2432	2440	literal endpoint envelopes	544475856
+39	2440	2448	literal endpoint envelopes	539256237
+40	2448	2458	literal endpoint envelopes	150191209
+41	2458	2468	literal endpoint envelopes	241034036
+42	2468	2480	literal endpoint envelopes	186783843
+43	2480	2483	literal endpoint envelopes	275877566
+44	2483	2491	literal endpoint envelopes	2336441143
+45	2491	2501	literal endpoint envelopes	2384414165
+46	2501	2515	literal endpoint envelopes	1545344995
+47	2515	2531	literal endpoint envelopes	1351558372
+48	2531	2540	literal endpoint envelopes	601798410
+49	2540	2546	literal endpoint envelopes	74878164
+50	2546	2555	literal endpoint envelopes	1130727942
+51	2555	2565	literal endpoint envelopes	740436241
+52	2565	2577	literal endpoint envelopes	74953366
+53	2577	2584	literal endpoint envelopes	2365615043
+54	2584	2589	quarter-score panels	237237451
+55	2588	2595	quarter-score panels	60304215
+56	2592	2599	quarter-score panels	1153358112
+57	2596	2607	quarter-score panels	19485417
+58	2604	2615	quarter-score panels	230576683
+59	2615	2626	quarter-score panels	1449729853
+60	2626	2639	quarter-score panels	939155142
+61	2634	2648	quarter-score panels	947838328
+62	2648	2665	quarter-score panels	495799043
+63	2664	2682	quarter-score panels	1300739470
+64	2680	2699	quarter-score panels	1644436341
+65	2692	2711	quarter-score panels	1119420988
+66	2704	2724	quarter-score panels	1459398088
+67	2720	2742	quarter-score panels	819495063
+68	2742	2764	quarter-score panels	1961937622
+69	2756	2781	quarter-score panels	1275738243
+70	2772	2797	quarter-score panels	366949716
+71	2788	2814	quarter-score panels	215158499
+72	2804	2830	quarter-score panels	751452056
+73	2816	2842	quarter-score panels	311818987
+74	2842	2867	quarter-score panels	234742215
+75	2856	2882	quarter-score panels	2065226519
+76	2872	2898	quarter-score panels	2043660559
+77	2888	2914	quarter-score panels	1728105000
+78	2904	2930	quarter-score panels	1330649645
+79	2920	2946	quarter-score panels	621859177
+80	2936	2962	quarter-score panels	773516048
+81	2952	2976	literal endpoint envelopes	1069105045
+82	2976	3008	literal endpoint envelopes	602079702
+83	3008	3044	literal endpoint envelopes	258947530
+84	3044	3080	literal endpoint envelopes	535581137
+85	3080	3116	literal endpoint envelopes	4862134331
+86	3116	3156	literal endpoint envelopes	1993543278
+87	3156	3196	coarse integer endpoint margins	1600196145
+88	3196	3236	coarse integer endpoint margins	4663453310
+89	3236	3240	coarse integer endpoint margins	483713596
+90	3240	3268	coarse integer endpoint margins	2674688004
+91	3268	3296	coarse integer endpoint margins	4248353662
+92	3296	3320	coarse integer endpoint margins	1130911994
+93	3316	3344	coarse integer endpoint margins	2920230413
+94	3344	3372	coarse integer endpoint margins	3840196572
+95	3372	3404	coarse integer endpoint margins	962754430
+96	3404	3444	coarse integer endpoint margins	2717059895
+97	3444	3484	coarse integer endpoint margins	381786525
+98	3484	3528	coarse integer endpoint margins	2220032315
+99	3528	3568	coarse integer endpoint margins	1822587767
+100	3568	3608	coarse integer endpoint margins	197364761
+101	3604	3624	coarse integer endpoint margins	220650053
+102	3624	3644	coarse integer endpoint margins	10577023274
+103	3644	3664	coarse integer endpoint margins	11722087234
+104	3664	3684	coarse integer endpoint margins	15418378927
+105	3684	3704	coarse integer endpoint margins	17651579482
+106	3704	3764	scaled or fixed binary-height budgets	1615633862
+107	3764	3824	scaled or fixed binary-height budgets	2980058871
+108	3824	3884	scaled or fixed binary-height budgets	808184149
+109	3884	3888	scaled or fixed binary-height budgets	799406822
+110	3888	3948	scaled or fixed binary-height budgets	782158039
+111	3948	4004	scaled or fixed binary-height budgets	957945752
+112	4004	4056	scaled or fixed binary-height budgets	5436734589
+113	4056	4300	scaled or fixed binary-height budgets	239409605
+114	4296	4332	scaled or fixed binary-height budgets	1057718960
+115	4332	4340	scaled or fixed binary-height budgets	5787484923
+116	4340	4376	scaled or fixed binary-height budgets	14997761978
+117	4376	4384	scaled or fixed binary-height budgets	9281964472
+118	4384	4424	scaled or fixed binary-height budgets	6347723831
+119	4424	4432	binary-height envelope with A8 readout	2438779617
+120	4432	4468	binary-height envelope with A8 readout	11019046129
+121	4468	4476	binary-height envelope with A8 readout	5459785691
+122	4476	4516	binary-height envelope with A8 readout	1
+123	4516	4524	binary-height envelope with A8 readout	8345988050
+124	4524	4568	binary-height envelope with A8 readout	2649428862
+125	4568	4576	binary-height envelope with A8 readout	615409642
+126	4576	4616	terminal A8 and cofactor readout	10914626607
+127	4616	4624	terminal A8 and cofactor readout	5791647178
+128	4624	4672	terminal A8 and cofactor readout	1380053433
+129	4672	4680	terminal A8 and cofactor readout	4079023491
+130	4680	4688	terminal A8 and cofactor readout	3873198855
+131	4688	4696	terminal A8 and cofactor readout	5264011005
+132	4696	4704	terminal A8 and cofactor readout	6275551546
+133	4704	4716	terminal A8 and cofactor readout	1279752471
+134	4716	4728	terminal A8 and cofactor readout	2653233786
+135	4728	4740	terminal A8 and cofactor readout	2408021732
+136	4740	4752	terminal A8 and cofactor readout	3833148969
+137	4752	4764	terminal A8 and cofactor readout	5723236103
+138	4764	4776	terminal A8 and cofactor readout	5728158131
+139	4776	4792	terminal A8 and cofactor readout	1049464234
+140	4792	4800	terminal A8 and cofactor readout	15892522451
+141	4800	4804	terminal A8 and cofactor readout	19392709339
+142	4804	4820	terminal A8 and cofactor readout	1178053982
+143	4820	4836	terminal A8 and cofactor readout	3274785365
+144	4836	4852	terminal A8 and cofactor readout	6690048605
+145	4852	4868	terminal A8 and cofactor readout	7551665956
+146	4868	4888	terminal A8 and cofactor readout	1648786164
+147	4888	4908	terminal A8 and cofactor readout	1548425081
+148	4908	4928	terminal A8 and cofactor readout	3690149295
+149	4928	4948	terminal A8 and cofactor readout	5847410452
+150	4948	4968	terminal A8 and cofactor readout	9423137585
+151	4968	4988	terminal A8 and cofactor readout	9907944277
+152	4988	5012	terminal A8 and cofactor readout	2578547127
+153	5012	5036	terminal A8 and cofactor readout	4961868648
+154	5036	5060	terminal A8 and cofactor readout	6824246579
+155	5060	5084	terminal A8 and cofactor readout	8344546994
+156	5084	5112	terminal A8 and cofactor readout	1075647273
+157	5112	5140	terminal A8 and cofactor readout	3406749899
+158	5140	5160	terminal A8 and cofactor readout	4107001428
+159	5160	5184	terminal A8 and cofactor readout	2257672098
+160	5184	5188	terminal A8 and cofactor readout	26728314599
+161	5188	5204	terminal A8 and cofactor readout	5260873460
+162	5204	5228	terminal A8 and cofactor readout	2884840096
+163	5228	5252	terminal A8 and cofactor readout	6395828212
+164	5252	5272	terminal A8 and cofactor readout	5610336554
+165	5272	5296	terminal A8 and cofactor readout	8055088012
+166	5296	5316	terminal A8 and cofactor readout	18472221857
+167	5316	5340	terminal A8 and cofactor readout	6046807677
+168	5340	5368	terminal A8 and cofactor readout	6084075510
+169	5368	5384	terminal A8 and cofactor readout	29408198312
+170	5384	5412	terminal A8 and cofactor readout	5481100366
+171	5412	5444	terminal A8 and cofactor readout	4997283228
+172	5444	5452	terminal A8 and cofactor readout	43626893964
+173	5452	5484	terminal A8 and cofactor readout	3911484469
+174	5484	5520	terminal A8 and cofactor readout	2930401127
+175	5520	5556	terminal A8 and cofactor readout	2407106516
+176	5556	5592	terminal A8 and cofactor readout	9937095233
+177	5592	5628	terminal A8 and cofactor readout	9364879872
+178	5628	5664	terminal A8 and cofactor readout	17494174811
+179	5664	5704	terminal A8 and cofactor readout	8555585502
+180	5704	5740	terminal A8 and cofactor readout	26735846172
+181	5740	5788	terminal A8 and cofactor readout	5109990253

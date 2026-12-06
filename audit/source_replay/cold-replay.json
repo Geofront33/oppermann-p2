@@ -1,0 +1,44 @@
+{
+  "target": "OppermannP2.Analytic.FourRegimeTarget",
+  "lean": "Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "started_utc": "2026-12-06T04:05:14.170479+00:00",
+  "completed_utc": "2026-12-06T17:30:25.512712+00:00",
+  "initial_olean_count": 0,
+  "completed_modules": {
+    "proof": 15609,
+    "package": 9031
+  },
+  "verified_artifacts": {
+    "oppermann-p2/OppermannP2/Analytic/FourRegimeTarget.lean": "66539c9a0524d6762de3cb62b573e1f8a8af964028be44288eb4770106346ab7",
+    "oppermann-p2/OppermannP2/Analytic/AdaptiveD9SharpFinePair.lean": "195b59772a6522c5ca4aa117493552887a5d6899e5649bc5a6c23bc5961584b6",
+    "OppermannP2/Analytic/FourRegimeTarget.olean": "d6bf27356fbc97376789430010fce7d986c94d8bc1f7b2ddeaeab574d49435e5"
+  },
+  "release_audit_sources": {
+    "audit/FourRegimes.lean": "39f04a04dd9f051df162d8e65696fd62f9b48ec242d563646fb385d9d001493a",
+    "audit/source_replay/AuditCounts.lean": "6f32c1387495435d0fa933d1e307327848f18077b276d9561394889548feb823"
+  },
+  "existence_declaration": "OppermannP2.oppermann_p2_four_regimes",
+  "existence_and_both_quantitative_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "release_plan_compared_by": [
+    "module",
+    "relative source path",
+    "source SHA-256",
+    "imports"
+  ],
+  "clean_checkout_prepare_only": {
+    "modules": 24640,
+    "source_paths_imports_and_hashes_match_successful_cold_replay": true,
+    "pinned_packages": 9,
+    "proof_artifacts_used": 0
+  },
+  "isolated_modules": {
+    "OppermannP2.HalfTableFirstD9": 24576,
+    "OppermannP2.HalfTableHighD3Stages.HighQuarterSeed": 15500,
+    "OppermannP2.Analytic.D8Pilot1968Numbers": 24576
+  },
+  "extra_archive_members": 55
+}

@@ -200,7 +200,8 @@ theorem credit_word_sound (theta : Theta4) (root : ThetaRoot) (strong : StrongTh
   by_cases fits : err ≤ scale
   · have good : 0 ≤ (1 - (err : ℝ) / scale) :=
       sub_nonneg.mpr ((div_le_one Qpos).mpr (Nat.cast_le.mpr fits))
-    have lower := refund_tile (d:=1) hn (by omega : 640 ≤ a) ab jy live table
+    have lower := refund_tile (d := 1) (e := 1) (v := pairCutoff a) hn
+      (by omega : 640 ≤ a) ab jy (Nat.le_refl _) live table
     change halfTableVolume n v * (1 - (err : ℝ) / scale) *
         (c * ∑ r ∈ rangePairs 1 a b, (r.1 : ℝ)⁻¹ * (r.2 : ℝ)⁻¹) ≤ _ at lower
     have combined : R * (halfTableVolume n v * (1 - (err : ℝ) / scale) * c) ≤

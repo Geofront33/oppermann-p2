@@ -19,22 +19,23 @@
 \title[Almost primes in Oppermann half-intervals]%
 {A prime or semiprime in each Oppermann half-interval}
 \author{Ruixin Wang}
-\date{December 4, 2026}
+\date{December 7, 2026.}
 \subjclass[2020]{Primary 11N25, 11N36, 11Y11}
 \keywords{Almost primes, Oppermann intervals, weighted sieve, short intervals, Lean}
 \begin{document}
 \begin{abstract}
-For every integer \(n\geq 2\), each of
-\((n^2,n(n+1))\) and \((n(n+1),(n+1)^2)\) contains a prime
-or a product of two distinct primes. The computer-assisted proof combines
-an initial range, a finite weighted-sieve bridge with 99 height intervals,
-and estimates for reciprocal exponential sums followed by an explicit
-linear sieve at large heights. Both half-intervals use the same sieve
-bounds with a triangular weight of radius \(\lfloor n/2\rfloor\).
-The proof uses Schoenfeld's estimates with the ordinary Riemann hypothesis
-supplied by Alp\"oge's Lean theorem. We also give an explicit lower bound
-for the number of such integers in each half-interval throughout the
-finite bridge.
+For every integer \(n\geq2\), each of \((n^2,n(n+1))\) and
+\((n(n+1),(n+1)^2)\) contains a prime or a product of two distinct
+primes. We give a computer-assisted proof. Put \(X=n^2+2n\) and
+\(W_n=2\lfloor n/2\rfloor\). For
+\(2^{78}\leq X<2^{489}\), a single shared triangular sieve gives at
+least \(\lceil W_n/3421467\rceil\) such integers in each half-interval.
+For \(\log X\geq1000\), every open window \((A,B)\) with integer
+endpoints \(n^2\leq A<B\leq X\) and length \(H\geq0.99\sqrt X\)
+contains more than \(H/(425\log X)\) such integers with every prime
+factor at least \(X^{31/250}\). Direct prime-window certificates
+cover the initial range, and estimates with pair refunds connect the
+two sieve bounds. The proof is formalized in Lean.
 \end{abstract}
 \maketitle
 
@@ -48,8 +49,19 @@ the existence of an integer with at most three prime factors in the
 whole interval between consecutive squares \cite{Campbell}. For the
 two half-intervals, Weeks studied finite ranges for \(P_2\) and an
 all-\(n\) version with at most three prime factors \cite{Weeks,WeeksJacobsthal}.
-Here we allow two distinct prime factors and require a witness on
-each side for every \(n\geq2\).
+
+Chen proved the existence of an almost prime with at most two prime
+factors in intervals of square-root length for all sufficiently large
+endpoints \cite{ChenShortIntervals}. Iwaniec and Laborde obtained the
+short-interval exponent \(0.45\) \cite{IwaniecLaborde}, and Wu proved
+that \((x-x^{101/232},x]\) contains such an integer for all sufficiently
+large \(x\) \cite{WuShortIntervals}. Take the right endpoints
+\(x=n(n+1)-1\) and \(x=(n+1)^2-1\). Since \(101/232<1/2\),
+the two Wu intervals lie inside the respective open half-intervals
+for all sufficiently large \(n\). There is no square of a prime
+between the consecutive squares. Theorem~\ref{thm:main}
+covers every \(n\geq2\). The large-height window bounds in
+Proposition~\ref{prop:uniform-high} give explicit starting heights and lengths.
 
 \begin{theorem}\label{thm:main}
 For every integer \(n\geq 2\), each of
@@ -63,726 +75,319 @@ contains a prime or a product of two distinct primes.
 Call an integer of either kind a \(\Ptwo\), and let \(N_\pm(n)\)
 count these integers in \(I_\pm(n)\). Both intervals lie between
 consecutive squares, so a semiprime in either interval automatically
-has distinct factors. We retain the distinctness condition in the
-sieve criterion. It identifies the contribution that must be removed
-when repeated prime factors occur.
+has distinct factors. The sieve arguments below account explicitly for
+integers with repeated prime factors. In sieve sums and products,
+the indices \(p,q\) denote primes.
 
-We use the ordinary Riemann hypothesis as a theorem in the analytic
-part of the proof. The formal proof imports its compact Lean
-formalization \cite{Alpoge,CompactRH}, which supplies the hypothesis
-in Schoenfeld's estimates \cite{Schoenfeld}. The estimates from the
-companion work on full square intervals are cited with their
-equation numbers \cite{Legendre}. Appendix~\ref{sec:replay}
-identifies the sources, finite certificates and verification entry.
+The estimates for reciprocal-prime masses and the higher sieve
+ranges use Schoenfeld's estimates \cite{Schoenfeld},
+with ordinary RH supplied by its compact Lean formalization
+\cite{Alpoge,CompactRH}. We use the equation numbers of the companion
+paper \cite{Legendre} for the rectangle estimates on which the
+finite refund argument draws. Appendix~\ref{sec:replay} gives the
+formal declarations and the statement and count checks.
 
-\subsection{Weights and height conventions}\label{sec:weights}
+\subsection{The four ranges}\label{sec:weights}
 
 Put
 \[
- r=\lfloor n/2\rfloor,\qquad W_n=2r,\qquad
- X_\ast=(n+1)^2-1=n^2+2n,\qquad s=128\log_2(n+1).
+ X=(n+1)^2-1,\qquad h=\log_2X,\qquad
+ r=\lfloor n/2\rfloor,\qquad W_n=2r.
 \]
-The two left endpoints are \(A=n^2\) and \(A=n(n+1)\).
-On either side we may take the weight
+The two left endpoints are \(A=n^2\) and \(A=n(n+1)\). Use the
+triangular weight
 \[
- w_A(m)=2\left(1-\frac{|m-A-r|}{r}\right)_+,\qquad
- (u)_+=\max(u,0).
+ t_A(m)=\left(1-\frac{|m-A-r|}{r}\right)_+,\qquad
+ w_A=2t_A,\qquad (u)_+=\max(u,0).
 \]
-It is positive only at \(A<m<A+W_n\). Since \(W_n\leq n\),
-this support lies in the corresponding open half-interval.
-The unweighted versions use the actual integer intervals
-\((A,n(n+1)-1]\) and \((A,X_\ast]\), whose lengths are \(n-1\)
-and \(n\), respectively. The sum of \(w_A\) over the integers is \(W_n\).
+Their positive support \(A<m<A+W_n\) lies in the corresponding
+open half-interval, since \(W_n\leq n\). Summing over integer
+arguments gives masses \(r\) and \(W_n\), respectively.
 
-The initial and finite bridge certificates compare \((n+1)^{128}\)
-to integer powers of \(2\), so their closed score endpoints
-have no logarithmic rounding error. The high range uses
-\(X_\ast^4\). The two conventions enter the proof through the
-following elementary argument.
-
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-If \((n+1)^{128}\leq 2^{29504}\), apply
-Proposition~\ref{prop:initial}. Otherwise, suppose first that
-\(n<\lfloor\sqrt{2^{489}}\rfloor\). Then
-\[
- (n+1)^2\leq \lfloor\sqrt{2^{489}}\rfloor^2\leq 2^{489},
- \qquad (n+1)^{128}\leq 2^{31296}.
-\]
-Thus the finite bridge in Proposition~\ref{prop:bridge} applies.
-In the remaining case \(n\geq\lfloor\sqrt{2^{489}}\rfloor\).
-Since \(n+1>\sqrt{2^{489}}\), integrality gives
-\(X_\ast\geq 2^{489}\). Apply Proposition~\ref{prop:tail}.
-\end{proof}
-
-\section{The initial range}\label{sec:initial}
-
-\begin{proposition}\label{prop:initial}
-For every integer \(n\ge 2\) with \((n+1)^{128}\le 2^{29504}\), each
-of the two open half-intervals contains a \(\Ptwo\).
-\end{proposition}
-
-A closed score row \([l,h]\) applies to
-every \(n\) with \(2^l\le (n+1)^{128}\le 2^h\).  The following
-table gives the successive upper endpoints in the verified initial
-proof.  Each row family overlaps the preceding range at its lower
-end.
+The four ranges give the following bounds for the half-intervals.
 \begin{center}
-\begin{tabular}{@{}ll@{}}
+\small
+\begin{tabular}{@{}lll@{}}
 \toprule
-Upper endpoint & Certificate family \\
+Range & Method & Conclusion \\
 \midrule
-\(n=549\,756\,376\,928\) & Direct witnesses and prime windows \\
-\(n=2^{55}-1\) & Initial Greaves bridge \\
-\(n=2^{102}-1\) & Greaves rows with exact and estimated prime masses \\
-\(s=22636\) & Refined joint sieve \\
-\(s=26416\) & Implicit joint sieve \\
-\(s=26600\) & Joint sieve with centered Abel summation \\
-\(s=29504\) & Five-column sieve \\
+\(h<78\) & Prime-window construction (\S\ref{sec:initial}) & \(N_\pm(n)>0\) \\
+\(78\leq h<489\) & Shared triangular sieve (\S\ref{sec:bridge}) & \(N_\pm(n)\geq\lceil W_n/3421467\rceil\) \\
+\(489\leq h<1443\) & Triangular sieve with pair refunds (\S\ref{sec:tail}) & \(N_\pm(n)>0\) \\
+\(h\geq1443\) & Uniform window count (\S\ref{sec:uniform-high}) & \(N_\pm(n)>0\) \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\paragraph{Prime windows.}
-A certificate for \([a,b)\) with gap bound \(d\) supplies a prime
-\(q\) with \(t<q\le t+d\) for every integer \(t\) in that interval.
-An increasing list of proved primes supplies this certificate by
-checking the two ends and each successive gap.  Given either
-half-interval's left endpoint \(A\), if \(p\) is a prime with
-\(a\le \lfloor A/p\rfloor<b\) and \(pd<n\), apply the window to
-\(t=\lfloor A/p\rfloor\).  Then
-\[
- A<pq\le p\lfloor A/p\rfloor+pd\le A+pd<A+n.
-\]
-Both possible values of \(A\) give an integer in the corresponding
-open half-interval.  The factor \(p\) is chosen from a second
-certified prime window.  Integer inequalities at the two
-endpoints of each range of \(n\) ensure that the rescaled
-\(\lfloor A/p\rfloor\) lies in the window and that \(pd<n\)
-throughout the range.  The certificate
-\texttt{through549756376928} joins these ranges to the direct
-witnesses at the smallest \(n\).
-
-\paragraph{Greaves and joint sieve rows.}
-For the sieve rows use the weight \(w_A\) and width \(W_n\) from
-Section~\ref{sec:weights}, and write \(H=W_n\). For \(n+1\ge512\),
-Bernoulli's inequality gives
-\[
- \left(\frac{n-1}{n+1}\right)^{128}
- \ge 1-\frac{256}{n+1}\ge \frac12.
-\]
-Consequently, on a row \([l,h]\) we have \(H^{128}\ge 2^{l-1}\).
-If \(d^{128}\le 2^j\) for a divisor modulus \(d\), the wheel
-estimates are therefore used at \(d/H\le 2^{(j-l+1)/128}\).
-They bound translated divisibility sums for either choice of \(A\).
-
-Use \(J=2h\), a row-dependent marking cutoff \(Y\), and
-\(\lambda=3Y-J>0\).  The upper endpoint ensures \(128\log_2 m\le J\)
-on the support.  In the Greaves part \cite{Greaves}, take \(Y=h-128\).  If a
-marked prime has score in \([u,v)\), a preceding prime block
-with upper score \(w\le\min(u,Y-v+J-2Y)\) contributes product
-factors at most \((w-(J-2Y))/(Y-v)\) when \(v<Y\).
-The block recurrence obtains the corresponding weighted
-inclusion--exclusion bound by multiplying order-\(j\) coefficients
-by the \(j\)th power of one minus this factor.  The final bin uses
-the direct coarse-sieve bound.  The joint sieve instead prices
-the attenuated single-prime charges, leaving the least-prime
-dependence and the suppression by an earlier pair in their
-pointwise form.
-
-Here is the row certificate criterion.  Let \(Q=2^{43}\), and
-let \(B\) be an integer lower bound for \(Q/H\) times the rough
-mass.  For each prime-score bin \([k,k+1)\), let \(f_k\) be an
-integer upper bound for \(pQ/(HY)\) times the weighted local
-mark sum at every prime \(p\) in the bin.  A certified upper
-bound \(M\) for the sum of \(f_k/p\) over the marking primes
-bounds the normalized total marking charge.  Let \(C\) be an
-integer upper bound for the normalized repeated-factor charge.
-The check is
-\[
-         \bigl\lfloor B\lambda/Y\bigr\rfloor-M-C>0.
-\]
-The pointwise weight criterion then produces a squarefree
-integer with at most two prime divisors in the support.  This
-check is required for the actual sieve, using the wheel bound
-for the rough mass and proved bounds on the local marks.  For
-the repeated-factor term, enumerate the possible square
-divisors through \(X^{1/3}\) using \(H/p^2+1\) multiples per
-prime \(p\).  For \(p>X^{1/3}\), write \(m=dp^2\).  Then
-\(d<X^{1/3}\) and any eligible \(p\) lies in the interval
-\((n/\sqrt d,(n+1)/\sqrt d)\) of length at most one.
-
-The low prime-score bins use reciprocal masses computed from
-integer prime tables.  For the high bins, at \(x_k=2^{k/128}\)
-write the cumulative reciprocal-prime sum as
-\(\log\log x_k+c+e_k\).  Abel summation converts the cumulative
-error into terms \((f_{k-1}-f_k)e_k\).  Upper and lower bounds for
-\(e_k-e_{k_0}\), with \(k_0\) the first score in the sum, are
-applied according to the sign of each difference.  The model
-increment is bounded above by
-\(1/k-1/(2k^2)+1/(3k^3)\).  The verified initial proof also
-uses checked Chebyshev estimates at \(2^{29}\) and \(2^{30}\)
-to control common reciprocal-mass errors for the refined
-joint rows.
-
-\paragraph{The five-column range.}
-The five-column table covers \(25984\le s\le29504\).
-Its first rows overlap the joint sieve, so the initial
-assembly uses it from the score \(26600\) onward.  Set
-\(z=2^{13}\) and \(Y=h-416\).  With reference score \(E=33536\),
-a mark in bin \(k\) is read at \(t=k+1+E-l\).  The reference
-residual \(E-415-t\) increases by \(h-l\) to the actual
-residual \(Y-k\).  A verified prefix with a positive mark
-column \(u(t)\) and positive hard column \(P(t)\) therefore
-offers the fee
-\[
-          \left\lceil
-          \frac{\max\{0,u(t)+(h-l)P(t)\}}{Y}
-          \right\rceil .
-\]
-Only prefixes satisfying the score and modulus comparisons
-for the bin may supply a fee.  The replay checks the initial
-wheel state, the directed updates, the bounds used at each read,
-and the linkage of those reads to the row's Abel sum and
-strict margin.  The actual five-column replay through stage
-2428 supplies the physical bounds to the row families.  The
-last part uses the 296 rows of width four from score 28320 to
-29504.  The rows have closed endpoints, and the replay and
-budget check apply equally to the two translates of the
-weight.  This proves Proposition~\ref{prop:initial}.  The
-corresponding Lean theorem is \texttt{HalfJoint.initial\_through29504}.
-
-\section{The finite bridge}\label{sec:bridge}
-
-We use 99 closed intervals
-\([\ell,h]\) covering \([29504,31296]\), with consecutive intervals
-sharing an endpoint. Their endpoints are integers and \(h-\ell\leq 51\).
-For an integer \(n\) in such an interval, the exact conditions on the
-row are
-\begin{equation}\label{eq:bridge-score}
- 2^\ell\leq(n+1)^{128}\leq 2^h.
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For an integer \(k\geq0\), integrality gives
+\begin{equation}\label{eq:integer-height-switch}
+ n\geq\lfloor\sqrt{2^k}\rfloor
+ \quad\Longleftrightarrow\quad (n+1)^2>2^k
+ \quad\Longleftrightarrow\quad X\geq2^k .
 \end{equation}
-The calculations for a row are uniform in \(n\) subject to
-\eqref{eq:bridge-score} and apply to either choice of \(A\).
+For \(X<2^{78}\) and \(2^{78}\leq X<2^{489}\), apply
+Propositions~\ref{prop:initial} and \ref{prop:bridge}, respectively.
+The third range is the part of \(X^4\geq2^{1956}\) below the
+integer seam \(n=\lfloor\sqrt{2^{1443}}\rfloor\). It is covered
+by Proposition~\ref{prop:tail}. At or above the seam,
+\(\log X\geq1443\log 2>1000\) and \(n\geq199\). The open
+windows \((n^2,n(n+1)-1)\) and \((n(n+1),X)\) lie in the two
+half-intervals. Both have length at least
+\(n-1\geq0.99(n+1)>0.99\sqrt X\). Proposition~\ref{prop:uniform-high}
+therefore gives both witnesses.
+\end{proof}
 
-\subsection{The signed weight and the square allowance}
+\subsection{A criterion from the first two prime factors}\label{sec:first-two}
 
-Let \(Q=2^{43}\), \(z=5793\), \(\tau(t)=128\log_2 t\), and
-\(e(k)=2^{k/128}\). In the row \([\ell,h]\) set
-\[
- J=2h,\qquad Y=h-400,\qquad V=J-2Y=800,\qquad
- \lambda=3Y-J=h-1200 .
-\]
-In particular, \(0<\lambda\leq Y\), \(\tau(z)>V\), and
-\(\tau(X_*)\leq J\). Write \(\mathcal S_A\) for the set of
-\(m\) in the positive support of \(w_A\) with every prime factor
-at least \(z\). For such an \(m\), let \(P(m)\) denote its set of
-distinct prime factors. Define a mark \(d_p(m)\) for \(p\in P(m)\)
-by
-\begin{equation}\label{eq:bridge-mark}
- d_p(m)=
- (Y-\tau(p))\prod_{\substack{q\in P(m)\\q<p}}
-       \min\left\{1,\frac{\tau(q)-V}{Y-\tau(p)}\right\}
- \quad\text{if }\tau(p)<Y
-\end{equation}
-unless there are \(q<u<p\) in \(P(m)\) with
-\(\tau(q)+\tau(u)<J-Y\). In the excepted case and when
-\(\tau(p)\geq Y\), set \(d_p(m)=0\). Put
-\(D(m)=\sum_{p\in P(m)}d_p(m)\). Every mark is nonnegative.
-
-If \(m\) is squarefree with at least three prime factors, its
-first two primes \(q_1<q_2\) determine how the marks pay for \(m\).
-When \(\tau(q_1)+\tau(q_2)<J-Y\), both scores lie below \(Y\),
-and the first two marks sum to
-\[
- (Y-\tau(q_1))+(\tau(q_1)-V)=\lambda.
-\]
-Otherwise each damping factor in \eqref{eq:bridge-mark} is one.
-The total is then at least
-\(\lvert P(m)\rvert Y-\sum_{p\in P(m)}\tau(p)\geq 3Y-J\).
-Here squarefreeness identifies the sum of distinct scores with
-\(\tau(m)\). Thus \(w_A(m)(\lambda-D(m))\leq 0\) in either case.
-
-For a repeated prime \(p\) put
-\[
- a(p)=\max\{0,\min(\lambda,\tau(p)-V)\}.
-\]
-The smallest prime factor \(q\) of \(m\) pays
-\((Y-\tau(q))_+\). Since \(q\leq p\), it follows that
-\(\lambda-D(m)\leq a(p)\) whenever \(p^2\mid m\).
-This gives a square allowance with separate weights for the
-smaller repeated primes. Set \(T=2^{\lceil h/192\rceil}\), so
-\(X_*<(T+1)^3\). For each \(m\in\mathcal S_A\) write
-\[
- C(m)=
-  \sum_{\substack{z\leq p\leq T\\ p\ \mathrm{prime},\ p^2\mid m}}
-       2a(p)
-  +2\lambda\,\mathbf 1_{\{\exists p>T,\ p\ \mathrm{prime},\ p^2\mid m\}} .
-\]
-A repeated prime \(p\leq T\) pays the positive excess through
-\(w_A\leq 2\). The second term covers the full excess when there
-is a repeated prime \(p>T\). For \(m\) of type \(P_2\), the
-excess is at most \(\lambda w_A(m)\). These cases prove the
-pointwise inequality
-\begin{equation}\label{eq:bridge-pointwise}
- w_A(m)(\lambda-D(m))
- \leq C(m)+\lambda w_A(m)\,\mathbf 1_{\{m\text{ of type }P_2\}}
- \qquad(m\in\mathcal S_A).
-\end{equation}
-
-For a fixed \(p\leq T\) the positive support of \(w_A\) contains at
-most \(W_n/p^2+1\) multiples of \(p^2\). For \(p>T\), write
-\(m=d p^2\). Then \(d\leq T\), and
-\(n/\sqrt d<p<(n+1)/\sqrt d\) leaves at most one integer \(p\)
-for each \(d\). The unnormalized total allowance is therefore
-at most
-\begin{equation}\label{eq:bridge-square-unweighted}
- 2 W_n\sum_{\substack{z\leq p\leq T\\p\ {\rm prime}}}\frac{a(p)}{p^2}
-     +4\lambda T.
-\end{equation}
-For the original row certificate the prime sum is bounded by
-\(192/10000\). To see the finite calculation behind this constant,
-let \(k_i=1600+16i\) for \(0\leq i\leq 76\), and let \(N_i\)
-be the exact number of primes in \([e(k_i),e(k_{i+1}))\). Use
-\(L_i=\lfloor e(k_i)\rfloor\). The checked bin bounds give
-\[
- \sum_{i=0}^{75}
-  \left\lceil\frac{2^{40}N_i(k_{i+1}-800)}{L_i^2}\right\rceil
- \leq 20985000000 .
-\]
-The prime-sum bound for \(p\geq 2^b\) used in the certificate is
-\((128b-800+256)/(5\cdot 2^b)\) at \(b=22\). It follows by
-expanding the logarithmic weight in dyadic increments and using
-the reciprocal-square prime tail bound
-\(\sum_{p\geq 2^b}p^{-2}\leq 1/(5\cdot 2^b)\) for \(b\geq 13\).
-The two bounds sum to less than \(192/10000\).
-Section~\ref{sec:wheel} also gives an elementary alternative to
-this square-allowance calculation.
-
-By \eqref{eq:bridge-score}, \(n+1>2^{\lfloor(\ell-1)/128\rfloor}\)
-and hence \(W_n\geq 2^{\lfloor(\ell-1)/128\rfloor}\). The latter
-power of two is even. In the bridge,
-\(\lfloor(\ell-1)/128\rfloor\geq230\) and
-\(\lceil h/192\rceil\leq163\), so \(T/W_n\leq 2^{-50}\).
-After multiplication by
-\[
- \mathcal N=\frac{Q}{W_nY},
-\]
-the endpoint term of \eqref{eq:bridge-square-unweighted}
-is at most \(4Q\,2^{-50}<1\).
-We may therefore use the integer square allowance
-\begin{equation}\label{eq:bridge-square-word}
- S(h)=\left\lceil\frac{2^{44}(192/10000)}{h-400}\right\rceil+1 .
-\end{equation}
-
-\subsection{Bounds for the actual marks}
-
-We bound the marked sum by changing the order of summation.
-For \(p\) prime with \(z\leq p<e(Y)\), write
-\[
- L_A(p)=\sum_{\substack{m\in\mathcal S_A\\p\mid m}}
-                 w_A(m)d_p(m),\qquad k=\lfloor\tau(p)\rfloor.
-\]
-The finite calculation supplies integers \(f_{\ell,h}(k)\)
-satisfying
-\begin{equation}\label{eq:bridge-fee}
- \mathcal N p L_A(p)\leq f_{\ell,h}(k).
-\end{equation}
-Consequently
-\(\mathcal N\sum_{m\in\mathcal S_A}w_A(m)D(m)\leq
-\sum_{z\leq p<e(Y)}f_{\ell,h}(\lfloor\tau(p)\rfloor)/p\),
-with the sum over primes.
-
-For the bound \eqref{eq:bridge-fee}, consider an eligible prefix
-\(B\) of marked primes. Every \(q\in B\) is below \(p\) and has
-score less than a level \(v\leq k\) with \(2v\leq J-Y\).
-A mark on \(p\) can be bounded by a residual supported on zero
-or one hit in \(B\). With no hit, the bound is \(Y-k\).
-With exactly one hit \(q\), the damping factor from \(q\) gives
-the upper bound \(\tau(q)-V\). With two or more hits, the strict
-inequality for the scores of two of the hits forces the mark
-on \(p\) to vanish. Thus a nonnegative constant \(b_q\) with
-\(b_q\geq\tau(q)-V\) may be assigned to each prefix prime,
-and the residual at a real input \(a\) is
-\[
- F_B(a;m)=
- \begin{cases}
-  a,& \lvert\{q\in B:q\mid m\}\rvert=0,\\
-  b_q,& \{q\in B:q\mid m\}=\{q\},\\
-  0,& \lvert\{q\in B:q\mid m\}\rvert\geq 2 .
- \end{cases}
-\]
-For \(a=Y-k\) this bounds \(d_p(m)\).
-
-The stored columns bound the two signs of the normalized
-multiples sums. The functions being summed, for either choice of
-\(A\), are \(w_A\) restricted to the hard survivors of successive
-prime blocks, and \(w_A F_B(a;\cdot)\) restricted to the
-\(z\)-rough integers. Each sum over multiples of \(d\) has
-normalization \(Qd/W_n\). Its address \(t\) must satisfy
-\[
- 33536-\ell\leq t\leq 34047,\qquad
- d^{128}\leq 2^{t-(33536-\ell)} .
-\]
-The modulus \(d\) is positive and coprime to the already processed
-primes. The seed uses the residues coprime to \(2310\).
-The normalized mass on each admissible arithmetic progression is
-bounded by counting lattice points on the two linear pieces of the
-triangle, with the row lower bound controlling the ratio \(d/W_n\).
-The initial hard blocks extend this seed to the cutoff \(z\).
-The normalized hard mass at \(d=1\) then has a checked
-lower bound \(b(\ell)\) after removing all primes below \(z\):
-\begin{equation}\label{eq:bridge-base}
- b(\ell)\leq\frac{Q}{W_n}\sum_{m\in\mathcal S_A}w_A(m).
-\end{equation}
-
-For clarity, a quadratic block step follows from a pointwise
-polynomial inequality. If \(u\) is the number of hits in a new
-block, then for \(R\geq 1\)
-\[
- \mathbf 1_{\{u=0\}}\leq 1-\alpha_R u+\beta_R\binom{u}{2},
- \qquad
- \alpha_R=\frac{2}{R+1},\qquad \beta_R=\frac{2}{R(R+1)}.
-\]
-The polynomial equals \((u-R)(u-R-1)/(R(R+1))\) and is
-nonnegative for all integers \(u\geq 1\). A marked update
-with a constant new-block mark \(b\) and \(a\geq b\) has the
-upper bound
-\begin{equation}\label{eq:bridge-block}
- F_{\rm new}(a;m)\leq
- F_B(a;m)-\alpha_R uF_B(a_1;m)
-           +\beta_R\binom{u}{2}F_B(a_2;m)
-\end{equation}
-whenever \(\alpha_R a_1\leq a-b\) and
-\(\beta_R\binom{j}{2}a_2\geq\alpha_R j a_1-a\) for every allowed
-\(j\geq 2\). For an empty old prefix on \(m\), these inequalities
-give exactly the required bounds at one and at several new hits.
-If the old prefix has one hit, the right side is its
-nonnegative mark times the hard polynomial. If it has at least
-two hits, both sides vanish. One can take
-\(a_1=\min(a,\lfloor(a-b)/\alpha_R\rfloor)\) and round up the
-maximum of the resulting bounds on \(a_2\). In the recurrence
-the factor \(u\) expands over single primes, and
-\(\binom{u}{2}\) over unordered pairs of distinct primes.
-A term for a subset \(U\) changes the modulus from \(d\) to
-\(d\prod_{q\in U}q\). Its change in normalization is handled by
-the reciprocal of this prime product. The negative coefficient
-uses the negative column. The certificate checks the prime
-groups, the outward bounds for these reciprocal coefficients,
-the address changes, and the resulting integer updates. It
-also uses ordinary alternating truncations and affine
-translations of the residual. Each accepted update bounds the
-same signed physical sum.
-
-At a query \(k\), choose a read address
-\(t=33537-\ell+k+\delta\) with \(\delta\geq0\).
-For the positive marked column \(M_j(t)\) at stage \(j\), the
-stored residual is \(33537-400-t\). Translating it to \(Y-k\)
-adds \(h-\ell+\delta\) times the hard column \(H_j(t)\).
-Thus the physical bound is obtained by dividing
-\begin{equation}\label{eq:bridge-affine-offer}
- M_j(t)+(h-\ell+\delta)H_j(t)
-\end{equation}
-by \(Y\) and rounding upwards, with a floor at zero for a
-negative numerator. The hard bound \eqref{eq:bridge-base} and
-the comparisons \eqref{eq:bridge-fee} in the certificate use
-this signed-sum interpretation. These checks bound the marks on
-actual sieve states before the final row margins are computed.
-
-The readouts use the following three ranges of \(k\).
-\begin{itemize}
-\item For \(1600\leq k<5633\), a recorded right endpoint gives
-  the read address and the affine numerator in
-  \eqref{eq:bridge-affine-offer}. One endpoint can serve
-  several rows. For a fixed endpoint its numerator has
-  the form \(YH+C\), with \(H,C\) independent of the row
-  height over those uses.
-\item For \(5633\leq k<8705\), the reference stage is
-  \(1312+\lfloor(k-3201)/4\rfloor\) if \(k<6401\), and
-  \(2112+\lfloor(k-6401)/8\rfloor\) otherwise. Here
-  \(\delta=0\). The positive hard and marked columns are
-  bounded by 4,800 pairs of affine lines, each valid on
-  a block of at most 192 addresses. Their intercepts
-  and signed slopes are rounded upwards to give integer
-  affine fee bounds on each block. The shared archived
-  state at stage 2336 is continued by 64 stages through
-  stage 2400, so the terminal level of this continuation
-  is 8705.
-\item For \(8705\leq k<Y\), choose the recorded admissible
-  earlier stage and displacement for the unshifted address
-  \(t_0=33537-\ell+k\). The 22,238 address records on
-  \(10950\leq t_0<33188\) have the form of a common
-  intercept and nonnegative slope for the width \(h-\ell\).
-  For many tail reads, the hard column at an intermediate
-  stage is certified by equality of the selected address
-  values in two enclosing checkpoints. The actual hard
-  mass decreases with the stage, and the checked hard table
-  entries used for this comparison are also monotone in the
-  stage.
-\end{itemize}
-
-\subsection{The reciprocal-prime calculation}
-
-For a row write \(f(k)=f_{\ell,h}(k)\), and set \(f(Y)=0\).
-The primes with scores below 2816 are charged in unit-score
-bins using directed reciprocal-prime masses at scale \(2^{70}\).
-The 96 four-score groups between 2816 and 3200 use the same
-scale, with the largest fee in the group. Precisely, for a bin
-or group \(I\), if \(B_I\) is its recorded mass,
-the inequality \(2^{70}\sum_{\tau(p)\in I}1/p\leq B_I\) is
-checked before charging
-\(\lceil B_I\max_{k\in I\cap\mathbb Z}f(k)/2^{70}\rceil\).
-
-On the remaining scores use
-\[
- E(k)=\sum_{p\leq e(k)}\frac1p-\log\log e(k)
-       -\left(\sum_{p\leq 2^{25}}\frac1p-\log\log 2^{25}\right).
-\]
-There are no prime endpoints at the scores in use here,
-since \(p^{128}=2^k\) forces \(p=2\).
-Abel summation, with \(E(3200)=0\) and \(f(Y)=0\), gives the
-remaining charge before rounding as
-\begin{equation}\label{eq:bridge-abel}
- \sum_{k=3200}^{Y-1}
- \bigl(f(k)\log(1+1/k)+(f(k)-f(k+1))E(k+1)\bigr).
-\end{equation}
-The reciprocal-prime bounds used here have
-\(-1/d(k)\leq E(k)\leq u(k)/10^{12}\), where
-\[
- d(k)=\begin{cases}12001&k<5120,\\44000&k\geq5120,\end{cases}
-\]
-and
-\[
- u(k)=
- \begin{cases}
- 50000000,&k<3584,\\[2pt]
- \displaystyle
- \min\!\left(66000000,\,21100000+
-       \left\lceil\frac{4\cdot69315\, k\,10^{12}}
-        {100\cdot100000\cdot128\cdot 2^{\lfloor k/256\rfloor}}
-       \right\rceil\right),&k\geq3584 .
- \end{cases}
-\]
-These estimates use checked reciprocal-prime sums up through
-\(2^{28}\) and partial summation with Schoenfeld's
-\(\vartheta\) estimate thereafter. The summand in
-\eqref{eq:bridge-abel} is bounded by the sum of the three integers
-\begin{equation}\label{eq:bridge-three-ceilings}
- \left\lceil \frac{(6k^2-3k+2)f(k)}{6k^3}\right\rceil,\quad
- \left\lceil \frac{(f(k)-f(k+1))_+\,u(k+1)}{10^{12}}\right\rceil,\quad
- \left\lceil \frac{(f(k+1)-f(k))_+}{d(k+1)}\right\rceil.
-\end{equation}
-The logarithm in the first term is bounded by the cubic
-alternating Taylor polynomial. Keeping the two signs in the
-variation gives the stated directions of the last two bounds.
-
-The two banks below \(3200\) and the terms through \(k=8704\) constitute
-the head charge. The contribution at \(k=5632\) includes the
-change from the last prefix fee to the first affine fee. The
-contribution at \(k=8704\) includes the change to the first tail
-fee. The prefix calculation uses the affine numerator \(YH+C\)
-for its principal part and uses the decrease of its fees
-between 3200 and 5632 for the variation. On the middle address
-blocks a linear majorant of the reciprocal factor times the
-affine fee is quadratic in the relative address, so its sum
-uses the three sums of \(1,j,j^2\). In the tail, each of the
-intercept and slope sequences is summed with four inverse-power
-moments and a bound on its positive variation. To see how the
-same moments price different rows, for a shift \(b\geq0\) and
-\(a\leq x\leq c\) use
-\[
- \frac1{x+b}=\frac1x-\frac b{x^2}+
-              \frac{b^2}{x^3(1+b/x)},\qquad
- \frac1{1+b/x}\leq
- \frac{ac+b(a+c)-bac/x}{(a+b)(c+b)} .
-\]
-The second inequality is the secant upper bound for the convex
-function \(u\mapsto 1/(1+bu)\) on \([1/c,1/a]\).
-The constant in the second term of the corrected logarithmic
-increment can be taken as \(4999/10000\), since
-\(\log(1+1/k)\leq k^{-1}-(4999/10000)k^{-2}\) for \(k\geq 3334\).
-The second and fourth inverse-power moment terms are
-subtractions, so their moments are rounded down. The first and
-third moments are rounded up. The shared origins in the
-height variable are 29504 and 30398. For the tail calculation
-the upper tick bound is \(21100500\) and the lower divisor can
-safely be weakened to 12001. The last tail fee is followed by
-zero as in \eqref{eq:bridge-abel}.
-
-\subsection{Certificate and bridge conclusion}
-
-For each row of \eqref{eq:bridge-score}, let \(F_{\ell,h}\)
-and \(T_{\ell,h}\) be the respective recorded head and tail
-caps. Write
-\[
- G_{\ell,h}=\left\lfloor \frac{b(\ell)(3Y-J)}{Y}\right\rfloor .
-\]
-The complete arithmetic check establishes the bounds
-\begin{equation}\label{eq:bridge-certificate}
+Let \(\eta\) be a positive multiple of \(\log\), and take
+\(2Y\leq J<3Y\). Put \(V=J-2Y\) and \(\lambda=Y-V\).
+For an integer \(m>1\) with \(\eta(m)\leq J\), write
+\(x_1<\cdots<x_k\) for the scores of its distinct prime divisors,
+with \(x_1\geq V\), and let \(b_i=(Y-x_i)_+\).
+A pair of scores \(x_1,x_2\) is short when \(x_1+x_2<J-Y\).
+For \(k\geq2\) define three total charges
+\begin{equation}\label{eq:charges-by-first-pair}
  \begin{aligned}
- \text{head charge}&\leq F_{\ell,h}+14{,}000,\\
- \text{tail charge}&\leq T_{\ell,h},\\
- F_{\ell,h}+T_{\ell,h}+S(h)+1{,}141{,}307&\leq G_{\ell,h}.
+ D_{\rm bridge}
+   &= b_1+\min(b_2,x_1-V)
+          +\mathbf 1_{\{x_1+x_2\geq J-Y\}}\sum_{i=3}^k b_i,\\
+ D_{\rm refund}
+   &= b_1+\sum_{i=2}^k\min(b_i,x_1-V),\\
+ D_{\rm ordinary}
+   &= \sum_{i=1}^k b_i .
  \end{aligned}
 \end{equation}
-The head comparison includes the allowance for grouped
-rounding. The last inequality is checked using the hard
-lower bound, the square charge in
-\eqref{eq:bridge-square-word}, and the two cap tables.
-The three comparisons are finite integer checks with the
-hypotheses and decoding specified above. For example, at
-\([\ell,h]=[29792,29836]\) the values in the final comparison
-are
-\[
- \begin{array}{r@{\qquad}r@{\qquad}r@{\qquad}r}
- G_{\ell,h}&S(h)&F_{\ell,h}&T_{\ell,h}\\
- 553758776470&11474725&433598610919&120147549519 .
- \end{array}
-\]
-Here the recorded reserve before the allowance of 14000 is
-exactly \(1{,}141{,}307\).
-The row endpoints are in \texttt{cover99-square192.tsv}.
-The runtime inputs for the cap checks include
-\texttt{stock64/head-affine192/head-budgets.tsv} and
-\texttt{stock64/tail-budgets.tsv}. The former gives
-\(F_{\ell,h}\) in column seven and the latter gives
-\(T_{\ell,h}\) in column three. The measured quantities in
-the tables are connected to the multiples sums by the
-checked state transitions and readouts
-\eqref{eq:bridge-base}--\eqref{eq:bridge-affine-offer}.
+For \(k=1\) all three are \(b_1\).
 
-\begin{proposition}\label{prop:bridge}
-If \(n\geq 2\) and \(29504\leq s\leq31296\), then each
-Oppermann half-interval contains an integer of type \(P_2\).
-\end{proposition}
-
-\begin{proof}
-Choose a row covering \(s\). Apply
-\eqref{eq:bridge-pointwise} with either left endpoint \(A\), sum,
-and multiply by \(\mathcal N\). The hard term is at least
-\(G_{\ell,h}\), while the two deductions are at most
-\(F_{\ell,h}+14{,}000+T_{\ell,h}\) and \(S(h)\). If \(N_A\) is the
-number of integers of type \(P_2\) in the open half-interval,
-then the right side left after these deductions is at most
-\(2Q\lambda N_A/(W_n Y)\). By \eqref{eq:bridge-certificate}
-it is at least \(1{,}141{,}307-14{,}000=1{,}127{,}307>0\).
-This proves the asserted existence for each half.
-\end{proof}
-
-\section{A quantitative bound from the square allowance}\label{sec:wheel}
-
-The coarse sieve gives two residue restrictions for a small
-square divisor. For \(m=p^2d\in\mathcal S_A\) put \(W=210\)
-and \(\rho=\varphi(W)/W=48/210\). Then \((p,W)=(d,W)=1\).
-In an interval of length \(W_n/p^2\), restricting \(d\) to
-the \(\varphi(W)\) invertible residue classes gives at most
-\[
- \rho W_n/p^2+48
-\]
-cofactors. On the prime summation side, for any positive
-integer \(x>W\) we have
-\begin{equation}\label{eq:bridge-residue-reciprocal}
- \sum_{\substack{k\geq x\\(k,W)=1}}\frac1{k^2}
-       \leq\frac{\rho}{x-W}.
+\begin{lemma}\label{lem:first-two-scores}
+The charges satisfy \(0\leq D_{\rm bridge}\leq D_{\rm refund}
+\leq D_{\rm ordinary}\). For any of them, \(\lambda-D\leq0\)
+if \(m\) has three or more distinct prime factors. If \(p\mid m\),
+then
+\begin{equation}\label{eq:least-factor-allowance}
+ \lambda-D\leq \min\{\lambda,(\eta(p)-V)_+\}.
 \end{equation}
-Indeed, in any one residue class modulo \(W\), the intervals
-\([k-W,k]\) for consecutive \(k\) in that class have disjoint
-interiors. Since \(t^{-2}\) decreases, each contributes at
-least \(W/k^2\) to the integral. Bounding the integral by its
-value on \([x-W,\infty)\) and summing over the invertible
-classes proves \eqref{eq:bridge-residue-reciprocal}.
-
-For \(p\geq5793\),
-\[
- a(p)\leq \tau(p)-800
-       \leq 864+128\sum_{j\geq 13}\mathbf 1_{\{p\geq 2^j\}}.
-\]
-In \eqref{eq:bridge-residue-reciprocal} take first \(x=5793\)
-and then \(x=2^j\). Since
-\[
- \sum_{j\geq 13}\frac1{2^j-W}
- \leq \frac{8192}{8192-W}\sum_{j\geq13}2^{-j}
- =\frac2{8192-W},
-\]
-multiplying the resulting prime-sum bound by the cofactor
-density \(\rho\) gives the coefficient
-\[
- C_W=\rho^2\left(\frac{864}{5793-W}+
-                       \frac{256}{8192-W}\right)
-     =\frac{88807424}{9098382475}.
-\]
-In the small-prime part of \(C(m)\), the 48 endpoint terms
-per prime cost at most \(96\lambda T\), as there are at most
-\(T\) contributing primes and \(a(p)\leq\lambda\).
-The large-prime part still costs at most \(2\lambda T\).
-Thus the normalized total allowance is at most
-\[
- \mathcal N(2W_n C_W+98\lambda T)
- \leq \frac{2^{44}C_W}{Y}+\frac{49}{64}
- \leq S_W(h),\qquad
- S_W(h)=\left\lceil\frac{2^{44}C_W}{Y}\right\rceil+1 .
-\]
-Here \(Q=2^{43}\), \(T/W_n\leq 2^{-50}\), and
-\(\lambda\leq Y\). The two factors of \(\rho\) in \(C_W\)
-come from separate deterministic restrictions on the cofactor
-count and on the summation over repeated primes.
-
-The numerical comparison with \eqref{eq:bridge-square-word}
-is uniform in the height. Since \(Y\leq 30896\),
-\[
- \frac{2^{44}(192/10000-C_W)}{Y}\geq 5{,}374{,}685.
-\]
-Monotonicity of the ceiling and its invariance under integer
-translations give \(S_W(h)+5{,}374{,}685\leq S(h)\).
-Thus \(S_W(h)\) may be used in the bridge with the same
-hard and marked columns and a reserve of
-\(1{,}127{,}307+5{,}374{,}685=6{,}501{,}992\).
-
-\begin{corollary}\label{cor:count}
-For every \(n\geq2\) with \(29504\leq128\log_2(n+1)\leq31296\),
-each of the two open half-intervals contains at least
-\[
- \left\lceil
-  \frac{6{,}501{,}992\cdot 2\lfloor n/2\rfloor}{2^{44}}
- \right\rceil
-\]
-integers of type \(P_2\).
-\end{corollary}
+\end{lemma}
 
 \begin{proof}
-Sum \eqref{eq:bridge-pointwise} with the sharpened allowance
-and apply the same comparison as in Proposition~\ref{prop:bridge}.
-The residue after the hard, marked, and square terms is at
-least \(6{,}501{,}992\). Inequality \eqref{eq:bridge-pointwise} gives the upper bound
-\(2Q\lambda N_A/(W_nY)\leq 2Q N_A/W_n\).
-The result follows since \(N_A\) is an integer.
+For a short pair, \(x_1\leq x_2<Y\) and \(b_2>x_1-V\).
+The first two bridge charges sum to \(Y-x_1+x_1-V=\lambda\).
+The refund charge adds nonnegative terms for later primes. The
+ordinary charge uses \(b_i\) in place of each capped mark.
+If the pair is outside the short region, \(b_i\leq x_1-V\)
+for every \(i\geq2\), so all three charges are ordinary. If
+\(k\geq3\), the first three ordinary marks sum to at least
+\(3Y-(x_1+x_2+x_3)\geq3Y-J=\lambda\), since the three
+distinct primes have product dividing \(m\). Finally each total
+charge is at least \(b_1\). Now \(\lambda-b_1=\min(\lambda,x_1-V)\),
+and \(x_1\leq\eta(p)\) for any prime divisor \(p\).
 \end{proof}
 
-\section{The dyadic range and the analytic tail}\label{sec:tail}
+For a product of two distinct primes the bridge and refund
+weights give the same signed contribution. If both prime scores
+are below \(Y\), it is \((x_1+x_2-(J-Y))_+\).
+Thus within this score region the weight selects semiprimes by their
+product, and increases linearly with its logarithm above the cutoff.
+The bridge gives at least as large a signed weight as the refund
+scheme at the same parameters. The difference comes entirely from
+the later primes after a short pair. The refund scheme expresses
+its gain over the ordinary weight as a sum over pairs involving
+the least prime. This representation permits separate estimates
+on modulus rectangles in Section~\ref{sec:tail}.
 
-\begin{proposition}\label{prop:tail}
-If $X_*=(n+1)^2-1\ge 2^{489}$, each of the two open
+\subsection{From a signed mass to a count}\label{sec:signed-mass}
+
+Let \(\mathcal S\) be a finite set in the open gap between two
+consecutive squares \(n^2,(n+1)^2\), with \(n\geq2\).
+Assume that \(\eta(m)\leq J\) and that every prime divisor of
+\(m\) has score at least \(V\) for each \(m\in\mathcal S\).
+Use any charge \(D\) in Lemma~\ref{lem:first-two-scores}.
+Let \(0\leq w(m)\leq c\), and let \(R\geq0\) bound
+the sum of \(w(m)(\lambda-D(m))_+\) over the nonsquarefree
+members of \(\mathcal S\). If \(N\) counts the \(P_2\) in the
+window containing \(\mathcal S\), then
+\begin{equation}\label{eq:master-mass}
+ \lambda\sum_{m\in\mathcal S}w(m)
+ -\sum_{m\in\mathcal S}w(m)D(m)-R
+ \leq c\lambda N .
+\end{equation}
+Each squarefree \(m\) with three or more prime factors has
+nonpositive signed weight. Each \(P_2\) contributes at most
+\(c\lambda\), and the remaining positive weight is bounded by
+\(R\). The choices \((w,c)=(w_A,2)\) and \((t_A,1)\) apply to
+the finite triangular sieve and the dyadic range, respectively.
+
+For a window of length \(H\) with upper endpoint at most
+\(X\), separate the square divisors at an integer \(T\)
+with \(X<(T+1)^3\). For \(p\leq T\), the count of multiples of
+\(p^2\) is at most \(H/p^2+1\). For \(p>T\), write \(m=d p^2\).
+Then \(d\leq T\), and \(p\) belongs to the open interval
+\((n/\sqrt d,(n+1)/\sqrt d)\), of length at most one. Thus these
+large square divisors affect at most \(T\) integers in the
+whole square gap. For \(z>1\) the number of nonsquarefree
+\(z\)-rough integers in the window is at most
+\begin{equation}\label{eq:rough-square-count}
+ H/(z-1)+2T ,
+\end{equation}
+by \(\sum_{j\geq\lceil z\rceil}j^{-2}\leq1/(z-1)\).
+For a finer bound on \(R\), \eqref{eq:least-factor-allowance}
+allows each small square divisor to be charged the actual
+weighted mass on its multiples times
+\(\min\{\lambda,(\eta(p)-V)_+\}\).
+
+\section{Direct construction at small heights}\label{sec:initial}
+
+A prime-window certificate for \([a,b)\) with gap bound \(D\) supplies
+a prime \(q\in(t,t+D]\) for every integer \(t\in[a,b)\). If \(p\) is
+prime, \(a\leq\lfloor A/p\rfloor<b\), and \(Dp<n\), the construction
+gives
+\[
+ A<pq\leq p\lfloor A/p\rfloor+pD<A+n.
+\]
+For \(A=n^2\) and \(A=n(n+1)\), the products lie in the desired open
+intervals. Both products are strictly between consecutive squares,
+which forces \(p\ne q\).
+
+The same two certified windows work for both endpoints throughout
+a band \(\ell\leq n\leq u\). Suppose \([0,C)\) has gap bound \(G\)
+and \([a,b)\) has gap bound \(D\), with \(0<a<b\). The conditions
+\begin{equation}\label{eq:prime-window-band-tests}
+ (u+1)^2<Cb,\qquad Gab\leq\ell^2(b-a),\qquad D(u+3)\leq a
+\end{equation}
+suffice. The first permits the query \(\lfloor A/b\rfloor\) in the
+base window. Take \(p\) between \(\lfloor A/b\rfloor+1\) and
+\(\lfloor A/b\rfloor+G\). Then \(A<pb\), and the second condition
+gives \(pa\leq Aa/b+Ga\leq A\). Thus \(\lfloor A/p\rfloor\) is in the
+local window. The last condition yields
+\(Dp(n+3)\leq pa\leq A\leq(n+1)^2<n(n+3)\).
+
+\begin{proposition}\label{prop:initial}
+If \(n\geq2\) and \(X<2^{78}\), each of the two open
 half-intervals contains a \(\Ptwo\).
 \end{proposition}
 
-\subsection{A signed weight on each half-interval}
-
-Put $r=\lfloor n/2\rfloor$ and let $A$ be either $n^2$ or
-$n(n+1)$. In this section use the tent of peak one,
+\begin{proof}
+For \(2\leq n\leq512\), a direct prime search supplies both
+witnesses. For the next four bands, use the base window \([0,2^{26})\)
+with gap bound 256 and the fixed first prime in the table.
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\(\ell\) & \(u\) & \(p\) \\
+\midrule
+513 & 11500 & 2 \\
+11501 & 52000 & 41 \\
+52001 & 115000 & 199 \\
+115001 & 150000 & 443 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Each row satisfies \(256p<\ell\) and \((u+1)^2<2^{26}p\), so
+both quotients lie in the base window and the products lie in the
+required half-intervals. The remaining range through \(2^{39}\)
+uses 29 parameter rows in \eqref{eq:prime-window-band-tests},
+listed in \nolinkurl{prime-window-bands.tsv}.
+For instance, the final row takes \(\ell=2^{38}\), \(u=2^{39}\),
+\((C,G)=(1078000000,368)\), and
 \[
- t_A(m)=\bigl(1-|m-(A+r)|/r\bigr)_+.
+ (a,b,D)=(280375465084410,280375847952133,510).
 \]
-Its positive support is $A<m<A+2r$, and its sum on the integers
-is $r$. Since $2r\le n$, positive weights give witnesses strictly
-inside the designated half-interval. Put
+For a window \([a,b)\), list increasing prime anchors with the
+first in \((a,a+D]\), the last at least \(b\), and gaps at most
+\(D\). For each query \(t\), use the first anchor greater than
+\(t\). In the formal certificates, a modular inverse verifies
+that an anchor is coprime to a product containing every possible
+trial prime divisor through its square root. The finite checks give
+both witnesses through \(n=2^{39}\), which includes every
+\(n\) with \(X<2^{78}\) since \((n+1)^2=X+1\leq2^{78}\).
+\end{proof}
+
+\section{A shared finite sieve}\label{sec:bridge}
+
+\begin{proposition}\label{prop:bridge}
+If \(78\leq\log_2X<489\), each open half-interval contains at
+least \(\lceil W_n/3421467\rceil\) integers of type \(\Ptwo\).
+\end{proposition}
+
+\begin{proof}
+Use the scoring function \(\eta(t)=128\log_2t\). Since
+\((n+1)^2=X+1\), the assumed range gives
+\(4992\leq s\leq31296\) for \(s=\eta(n+1)\).
+Choose a checked row \([\ell,u]\) containing \(s\) and set
+\[
+ Q=2^{43},\qquad z=2^{14},\qquad J=2u,\qquad
+ Y=u-400,\qquad \lambda=u-1200.
+\]
+Let \(P_{\rm pre}\) be the primes below \(z\) and put \(V=J-2Y=800\).
+For a \(z\)-rough integer \(m\) in the tent and a prime divisor
+\(p\) with \(\eta(p)<Y\), define its mark to be
+\begin{equation}\label{eq:finite-actual-mark}
+ \mu_p(m)=(Y-\eta(p))
+     \prod_{\substack{q\mid m,\;q\text{ prime}\\q<p}}\min\left\{1,
+                         \frac{\eta(q)-V}{Y-\eta(p)}\right\},
+\end{equation}
+unless two distinct smaller prime divisors have score sum below
+\(J-Y\), in which case set \(\mu_p(m)=0\). All other primes have
+mark zero. If the two least primes form a short pair, their marks
+sum to \(\lambda\) and the later marks vanish. Otherwise every
+factor in the product is one. Thus the sum of these nonnegative
+marks is \(D_{\rm bridge}\) in \eqref{eq:charges-by-first-pair}.
+
+For \(p\) in the marked range, put \(k=\lfloor\eta(p)\rfloor\).
+Choose a previously sieved prefix \(P_i\) of the additional
+primes, with upper score \(v_i\leq k\) and \(2v_i+Y\leq J\).
+The initial additional prefix is empty, with \(v_0=0\).
+Its primes are all
+smaller than \(p\). If two hit a point \(m\), the stopping test in
+\eqref{eq:finite-actual-mark} makes the mark zero. If just one
+prime \(q\) hits, the mark is at most \(\eta(q)-V\), bounded
+by the price assigned to the block containing \(q\). If none hits,
+the mark is at most \(Y-k\). These three cases are precisely the
+marked mass \(M_{P_i}(p,Y-k)\) defined and bounded in
+Appendix~\ref{sec:finite-recurrence}.
+
+In a row, let \(B\) be the normalized rough lower word, \(U\)
+the marked upper word obtained by summing the certified fees
+\(f(k)/p\), and \(C\) the repeated-factor allowance. The appendix
+gives the recurrence, the fee test and the explicit formula for
+\(C\). The reserve is \(R=\lfloor B\lambda/Y\rfloor-U-C\).
+The certificate uses the same sieve states for all 632 rows and
+checks the following integer inequalities on each row.
+\begin{equation}\label{eq:finite-row-numerical}
+ R\geq5008573,\qquad 2Q\lambda\leq3421467\,RY.
+\end{equation}
+The signed-mass bound \eqref{eq:master-mass} gives
+\(RW_nY/Q\leq2\lambda N_\pm(n)\). The second comparison
+therefore gives \(W_n\leq3421467N_\pm(n)\), and integrality gives
+the stated ceiling.
+\end{proof}
+
+The essential economy is that every row reads a different linear
+combination of the same ordinary and one-hit masses. The recurrence
+is independent of the row once the starting score is translated to
+the common address scale.
+
+\section{The finite sieve with refunds}\label{sec:tail}
+
+\begin{proposition}\label{prop:tail}
+If $489\leq\log_2 X<1443$, each of the two open
+half-intervals contains a \(\Ptwo\).
+\end{proposition}
+
+\subsection{The refund weight and its margin}
+
+Use the triangle \(t_A\) of mass \(r\) from
+Section~\ref{sec:weights}. Put
 \[
  \sigma(x)=4\log_2 x,\qquad
  Q=2^{43},\qquad z=2^{Z/4},\qquad
  V(z)=\prod_{p<z}(1-1/p).
 \]
-Here and below $p,q$ in prime sums denote primes. We use integer
-parameters $J,Y,Z$ such that
+Here and below $p,q$ in prime sums denote primes. Set $\lambda=3Y-J$
+and choose integer parameters $J,Y,Z$ such that
 \[
- \sigma(X_*)\le J,\qquad 2Y\le J<3Y,\qquad J\le Z+2Y .
+ \sigma(X)\le J,\qquad 2Y\le J<3Y,\qquad J\le Z+2Y .
 \]
 All integers in the sums are $z$-rough, meaning their prime factors
 are at least $z$. Let $p_1$ be the least prime factor of $m$ and put
@@ -791,21 +396,15 @@ are at least $z$. Let $p_1$ be the least prime factor of $m$ and put
  f_{J,Y}(m)=\sum_{\substack{q\mid m\\q>p_1}}
        (J-Y-\sigma(p_1)-\sigma(q))_+ .
 \]
-Both sums are over distinct prime divisors. The signed numerator is
-$\lambda-d_Y(m)+f_{J,Y}(m)$, where $\lambda=3Y-J$.
-Replacing any of the pair contributions by a verified lower bound
-also gives an admissible weight.
-
-For every rough $m$ this numerator is at most $\lambda$. In fact
-$\sigma(p_1)\ge J-2Y$ implies that each refund is at most the
-corresponding mark. On a squarefree $m$ with at least three prime
-factors, write $x\le y\le u$ for the first three scores.
-If $x+y\ge J-Y$, the first three factors receive zero refund
-and have total mark at least $3Y-(x+y+u)\ge\lambda$.
-If $x+y<J-Y$, the net charge on the first two factors is at least
-$(Y-x)+(Y-y)-(J-Y-x-y)=\lambda$. All remaining net charges
-are nonnegative. Thus positive tent-weighted mass after paying for
-nonsquarefree integers implies the asserted witness.
+The net charge \(d_Y(m)-f_{J,Y}(m)\) is \(D_{\rm refund}\)
+from \eqref{eq:charges-by-first-pair}. In fact, with
+\(x_1=\sigma(p_1)\geq J-2Y\), for \(i\geq2\) we have
+\[
+ (Y-x_i)_+ - (J-Y-x_1-x_i)_+
+  =\min\{(Y-x_i)_+,x_1-(J-2Y)\}.
+\]
+Lower bounds on the pair contributions give a lower bound for
+the signed mass in \eqref{eq:master-mass}.
 
 Let $S_A$ be the rough integers in the positive support and put $U=rV(z)$.
 We use directed integer bounds $B,M,F,D$ satisfying
@@ -814,24 +413,27 @@ We use directed integer bounds $B,M,F,D$ satisfying
  M &\ge \frac{Q}{YU}\sum_{m\in S_A}t_A(m)d_Y(m),\\
  F &\le \frac{Q}{YU}\sum_{m\in S_A}t_A(m)f_{J,Y}(m),&
  D &\ge \frac{Q\lambda}{YU}
-        \left(\frac{2r}{z-1}+2X_*^{1/3}\right).
+        \left(\frac{2r}{z-1}+2X^{1/3}\right).
 \end{align*}
-The same bounds hold uniformly for both choices of $A$. To see the
-last allowance, for $z\le p\le X_*^{1/3}$ count multiples of $p^2$
-by spacing, at most $2r/p^2+1$. For $p>X_*^{1/3}$ write
-$m=vp^2$ with $v<X_*^{1/3}$. For each $v$, the open interval
-$(n/\sqrt v,(n+1)/\sqrt v)$ contains at most one possible $p$.
-Together the two contributions give the displayed bound. In the
-fixed-point units the test is
+The square bound is \eqref{eq:rough-square-count} with \(H=2r\)
+and \(T=\lfloor X^{1/3}\rfloor\), charged uniformly at
+\(\lambda\). All four bounds hold for either \(A\). The fixed-point test is
 \begin{equation}\label{eq:oppermann-d9}
  \left\lfloor\frac{B\lfloor Q(3Y-J)/Y\rfloor}{Q}\right\rfloor
        -M-D+F>0 .
 \end{equation}
-Both floors only decrease the gross term. This is the half-interval
-form of the D9 test of \cite{Legendre}. The certificate carries
-bounds on actual weighted sums with these directions.
+The gross term rounds a nonnegative factor and its product
+downwards. The left side therefore bounds the normalized left
+side of \eqref{eq:master-mass} from below. This is the
+half-interval form of the D9 test of \cite{Legendre}.
 
 \subsection{Cofactor bounds and rectangular discrepancies}
+
+A marked block can be bounded directly by the cofactor sieve,
+or by its harmonic main term plus a bound for the absolute
+discrepancy. The certificate uses the smaller upper bound
+when both methods are available. The harmonic calculation
+replaces each subset count by its reciprocal product.
 
 For a cofactor modulus $d$ and a finite set of sieve primes
 $\mathcal{P}$ define
@@ -855,14 +457,13 @@ reverses the required direction on odd orders. In each prime
 group the sign of the truncated remainder follows from
 $\sum_{i=0}^{k}(-1)^i\binom ti=(-1)^k\binom{t-1}{k}$ for
 $t>0$, applied to the actual prime divisors in that group.
-The harmonic model of a signed sieve replaces subset counts by
-their reciprocal products. The table checks and the validation of
-the rounded recurrence are separate steps.
+The rounded recurrence checks the inequality for the signed
+physical sum.
 
 A table address certifies an upper bound for $d/r$ uniformly in the
 tent centre. For example, in the D1 convention of \cite{Legendre},
 a table with reference score $C$ can be read at lower score $a$
-using $o=2(C-a)+16$. If $d^{16}2^o\le2^s$ and $2^a\le X_*^4$,
+using $o=2(C-a)+16$. If $d^{16}2^o\le2^s$ and $2^a\le X^4$,
 then
 \[
  \frac d r\le 2^{s/16-C/8}\frac{n+1}{2r}.
@@ -902,7 +503,7 @@ The difference between the harmonic evaluation and the physical
 tent sum is controlled on modulus rectangles. Convolution of two
 length-$r$ boxes gives
 \[
- \left|\sum_{d\mid m}t_A(m)-\frac r d\right|
+ \left|\sum_{m:\,d\mid m}t_A(m)-\frac r d\right|
       \le \min\{1,d/(4r)\}.
 \]
 Indeed each residue count is $\lfloor r/d\rfloor$ plus the
@@ -911,13 +512,13 @@ blocks is between $\max(0,2(r\bmod d)-d)$ and $r\bmod d$.
 Summing this bound gives the direct estimate on a rectangle.
 For the Fourier estimate on axes $[P,2P)$ and $[T,2T)$, put
 $t_0=PT/r$ and $u=k/t_0$ for a mode $k>0$. At a phase point
-$x\in[X_*/2,X_*]$ the reciprocal phase uses scale
+$x\in[X/2,X]$ the reciprocal phase uses scale
 $kx/(PT)=ux/r$, so
 \[
- u\sqrt{X_*}\le\frac{kx}{PT}\le\frac{200}{99}u\sqrt{X_*}.
+ u\sqrt{X}\le\frac{kx}{PT}\le\frac{200}{99}u\sqrt{X}.
 \]
-This follows from $r\le\sqrt{X_*}/2$ and
-$r\ge(999/2000)(n+1)>(99/200)\sqrt{X_*}$ on this range.
+This follows from $r\le\sqrt{X}/2$ and
+$r\ge(999/2000)(n+1)>(99/200)\sqrt{X}$ on this range.
 The two modes $\pm k$ have common majorant
 $2t_0^{-1}\min(1,4/(\pi^2u^2))$ for their coefficients.
 After Cauchy--Schwarz and a full or truncated expansion, the correlation on one
@@ -930,11 +531,33 @@ axis has reciprocal phase $C/v$. The estimate used is
 \]
 The Fourier moments of the majorant, with the indicated scale for
 each half, give the full and truncated rectangle estimates.
-Finally, $V(z)\log z>0.56$ gives
-$\sqrt{X_*}/U<(31/50)Z$. This converts the spatial estimates
-to the units of \eqref{eq:oppermann-d9}. The verified choices
-include direct cofactor prices and analytic rectangle prices,
-with the comparison performed separately on each applicable block.
+At the cutoffs used here, \(Z\geq88\) and \(V(z)\log z>0.56\).
+Using the same lower bound for \(r\) gives
+\[
+ \frac{\sqrt{X}}{U}<\frac{2000}{999}\frac{Z\log 2}{4\cdot0.56}
+ <\frac{31}{50}Z .
+\]
+This converts the spatial estimates to the units of
+\eqref{eq:oppermann-d9}. It also bounds the square allowance.
+For \(\sigma(X)\geq a\), use \(2r\leq\sqrt X\), \(\lambda\leq Y\),
+and \(X^{-1/6}\leq2^{-a/24}\) to take
+\begin{equation}\label{eq:d9-square-word}
+ D=\left\lceil \frac{31ZQ}{50}
+ \left(\frac{1}{2^{\lfloor Z/4\rfloor}-1}
+       +\frac{2}{2^{\lfloor a/24\rfloor}}\right)\right\rceil .
+\end{equation}
+
+For the coarse rectangle bounds with fixed axes, density caps
+and differencing parameters, the normalized discrepancy bounds
+decrease with height. Let \(C_0\) bound the chosen estimates for
+the discrepancies divided by \(\sqrt{X}\), at lower score
+\(a_0\) on the axis \(\sigma\).
+At a later lower score \(a\geq a_0\), the same bounds apply
+with \(C_0\,2^{-3(a-a_0)/32}\). In the D6 and D7 bounds the
+three components under the Euclidean norm decay with rates
+\(1/8,3/32,5/32\) in this score. Multiplying the whole norm
+by the slowest decay factor therefore suffices. The direct
+rectangle branches in these certificates obey the same factor.
 
 For a pair region with upper scores $v,t$, the factor
 $(J-Y-v-t)_+$ is a lower bound for the refund on an eligible pair.
@@ -949,10 +572,1278 @@ the larger verified lower bound can be used once.
 
 \subsection{Bounded certificates and their endpoints}
 
-For the first four cells the recovered fixed-point data are as
-follows. Each row uses $Z=192$, $a\le\sigma(X_*)<a+1$ and $J=a+1$.
-The gross column already includes the floors in
-\eqref{eq:oppermann-d9}.
+The first four cells in Appendix~\ref{sec:replay-d9} exhibit how
+the refund makes the directed lower bound positive. A second
+calculation in Appendix~\ref{sec:d9-grouped} shows how shared
+cofactor exponents allow several rectangles to be estimated with
+the same two density moments, and how to include refunds from
+pairs in the same binary bin.
+
+Later certificates can reuse a rectangle calculation across
+several cells. For example, at \(\log_2 X=836\) the coarse
+spatial allowance in fixed-point units is \(55{,}036{,}880{,}731\).
+Scaling the same spatial bounds gives allowances of
+\(19{,}458{,}476{,}097\) on \([840,842)\) and
+\(11{,}570{,}079{,}235\) on \([842,843)\), including outward
+rounding. The rough term, final marked blocks and refund
+use their own directed checks at these heights.
+
+The band $1074\leq\log_2 X<1083$ shares two cofactor
+cutoffs across eight least-prime bins. For a bin with upper
+score $v$, imposing $P^-(m/(pq))\ge 2^{C/4}$ for $C\ge v$
+ensures that $p$ is still the least prime factor of $m$.
+The cutoffs $C=464,496$ therefore allow bins to share their
+cofactor sieve while retaining their own prime endpoints in
+the credit. In units of $V(2^{434/4})$, the density at the
+raised cutoff is bounded below by $(434/C)27^4/(27^4+11)$.
+The rough and final marking terms can be bounded at height
+1074 through height 1080. The remaining decreasing factor
+in the initial weight reduces those seven margin checks to
+the one at height 1080. The new assembly uses 504 admissible
+rectangles across the two cutoffs, compared with 1,320 across
+the former 30, and is used in the Lean coverage proof.
+
+The bands \([1144,1154)\) and \([1154,1156)\) share one
+spatial certificate. For the low modulus bits, each run uses
+one endpoint bound and a geometric sum. Those bounds are
+computed at height 1143 and transferred to height 1144.
+For the final 13 modulus bits, indexed by distance \(d\) from
+the right endpoint, let \(\tau_d\) be a certified density bound.
+The density vector depends on the Rosser level and the
+terminal channel. Taking componentwise maxima over the
+levels in each of eight groups gives eight common vectors.
+
+For a D7 bound, let \(C_j\) be the three endpoint components
+and \(s_j\) their decay rates along the modulus axis. For a
+fixed density vector, transfer in height changes the components
+\(C_j\). The moments of the vector are common to both bands.
+Put
+\(M_t=\sum_d\sqrt{\tau_d}\,2^{-td}\). Cauchy--Schwarz gives
+\[
+ \sum_d\sqrt{\tau_d}\sqrt{\sum_{j=1}^3 C_j^2\,2^{-2s_jd}}
+ \leq \sqrt{M_\eta\sum_{j=1}^3 C_j^2 M_{2s_j-\eta}} .
+\]
+The D6 bound is linear in directed density moments. Since
+\(\tau_d^{3/4}\leq\sqrt{\tau_d}\) for \(0\leq\tau_d\leq1\),
+its three-quarter term reuses a square-root moment.
+Pricing the terminal groups directly at height 1144 gives
+a combined spatial charge of \(82{,}552{,}719{,}884\)
+from 1,245 endpoint receipts and 428 terminal groups.
+Both bands retain the admissible charge \(87{,}064{,}641{,}671\)
+in their endpoint comparisons.
+
+Another reuse of the spatial bound concerns the quarter-score
+panels. Fix the lower anchor score \(a_0\) and let \(d=a-a_0\),
+where \(a=\lfloor\sigma(X)\rfloor\). In the 27 bands using
+this comparison, each panel fixes \(B,Y,F,D\), a harmonic debit
+\(M_0\) and a late marked debit \(M_1\). A spatial bound
+\(C_s(9371/10000)^d+C_f(8974/10000)^d+C_0\) accounts for
+the rest of \(M\). Since \(0\leq B\leq Q\), the two floors in
+the gross term lose less than two units. With \(J=a+1\), a
+lower bound for the integer margin is therefore
+\begin{equation}\label{eq:d9-panel-margin}
+ \frac{B(3Y-a_0-1-d)}Y
+   -M_0-M_1-D+F-C_0-2
+   -C_s(9371/10000)^d-C_f(8974/10000)^d .
+\end{equation}
+For nonnegative \(C_s,C_f\) this expression is concave in \(d\).
+Its two endpoint values bound it from below throughout a panel.
+Each endpoint comparison is rational, since its exponent is a
+nonnegative integer. The table \nolinkurl{d9-quarter-panels.tsv}
+gives the inputs for both endpoints of every panel.
+
+The list has 181 interval certificates, each establishing
+existence in both half-intervals on a band
+\(2^a\leq X^4<2^b\). Some use the equivalent integer bounds on
+\(n\) from \eqref{eq:integer-height-switch}. An individual
+certificate can use several margin comparisons. Starting at 1956,
+an entry with \(a\leq c\) extends a covered right endpoint \(c\)
+to \(\max(c,b)\). The last entry covers \(1435\leq h<1447\).
+The resulting cover gives Proposition~\ref{prop:tail} and
+extends beyond the seam \(h=1443\) used in Theorem~\ref{thm:main}.
+The full list, with endpoints in the common score, is in
+\nolinkurl{d9-bands.tsv}.
+
+\paragraph{A signed endpoint comparison.}
+Some compact bands separate the mark and refund words into
+direct parts and parts estimated by functions of the score.
+Write \(P(a)\) for a lower bound for \(Y\) times the difference
+between the gross word and the sum of the square debit and
+the direct net debit. Along either
+parity of the integer score \(a\), the analytic marked model
+is convex and the analytic refund model is concave, both
+expressed in units multiplied by \(Y\). Their difference is
+therefore bounded above by a chord. If \(L_0,R_0\) are the
+first and last scores of that parity and \(c_L,c_R\) bound
+the difference at the endpoints, the resulting test at \(a\) is
+\begin{equation}\label{eq:d9-signed-chord}
+ \frac{P(a)-\bigl((R_0-a)c_L+(a-L_0)c_R\bigr)/(R_0-L_0)}Y
+       -\varepsilon>0 ,
+\end{equation}
+where \(\varepsilon\) is the allowance for rounding the net
+analytic debit from the model to its directed words.
+The two parities each use their own endpoints because the
+trim changes once per two integer scores. The table
+\nolinkurl{d9-signed-chords.tsv} gives the recorded physical
+readouts and chord inputs for 22 of these bands.
+
+\section{A uniform count at large heights}\label{sec:uniform-high}
+
+\subsection{The sieve coefficients and their main term}\label{sec:high-main}
+
+Let \(L=\log X\geq1000\), \(u=31/250\), \(g=11/20\),
+\(\beta=14/29\), \(\rho=263/125\), and \(z=X^u\). On the
+\(z\)-rough support use the Richert weight
+\begin{equation}\label{eq:high-richert}
+ R(m)=3-\rho-\sum_{p\mid m}(1-\rho\log p/L)_+ .
+\end{equation}
+The sum is over distinct primes. If three distinct primes divide
+\(m\leq X\), their three marks alone sum to at least \(3-\rho\).
+Every positive weight is at most \(3-\rho=112/125\). Thus it
+suffices to lower-bound the signed mass and remove the possible
+contribution of nonsquarefree integers.
+
+To construct the divisibility sums, use the odd primes \(p<z\)
+in decreasing order and handle the prime 2 by restricting to odd
+integers. Write \(V(y)=\prod_{p<y}(1-1/p)\),
+\(\delta=1/2000\), \(\kappa=281/500\), and
+\(q_p=\lceil\log p/\delta\rceil\). Independently for each sieve
+prime take a uniform coordinate \(v_p\) on
+\([V(p)(1-1/p),V(p)]\), and put
+\(T_p=\lfloor3\kappa/(\delta v_p)\rfloor\). Endpoints of these
+continuous distributions have measure zero. At a remaining integer
+budget \(b\), an included prime spends \(q_p\) and reverses the
+parity of the next test. A tested position can be included only if
+\(T_p<b\). The upper sieve tests the first position and then every
+other position, and the lower sieve tests the second position and
+then every other position.
+
+Here is the pointwise sieve inequality. Every omitted word has a
+unique shortest rejected prefix. For a prefix of length \(j\)
+ending at \(p\), the sum of all its extensions in the exact
+inclusion--exclusion formula is
+\[
+ (-1)^j\mathbf 1_{p_1\cdots p_j\mid m}
+             \prod_{3\leq q<p}(1-\mathbf 1_{q\mid m}),
+\]
+where products in sieve formulas range over primes. Rejected
+prefixes have odd length for the upper sieve and even length for
+the lower sieve. Subtracting these omitted sums gives the desired
+upper and lower bounds for the indicator of roughness on the odd
+integers. The same argument with the extra condition \(p\mid m\)
+applies when the marked prime \(p\) is outside the sieve list.
+
+For a window with half-radius \(r_H=\lfloor H/2\rfloor\), write
+\(t(m)=(1-|m-A-r_H|/r_H)_+\). A squarefree odd modulus \(d\)
+contributes
+\begin{equation}\label{eq:odd-remainder}
+ \sum_{d\mid m,\,m\text{ odd}} t(m)
+   =\frac{r_H}{2d}+E(d),\qquad
+ E(d)=\Delta(d)-\Delta(2d),\quad
+ \Delta(d)=\sum_{d\mid m}t(m)-\frac{r_H}{d}.
+\end{equation}
+In a marked term the modulus is multiplied by that marked prime.
+The unmarked lower coefficient and the subtracted marked upper
+coefficients therefore give a lower bound for the mass of
+\eqref{eq:high-richert}. Replacing divisibility counts by the first
+term of \eqref{eq:odd-remainder} gives the harmonic part, and the
+remaining terms form a signed sum of \(E(d)\).
+
+\paragraph{Comparison with the linear-sieve functions.}
+For completeness, the comparison for these particular grid
+coefficients uses the Euler-product coordinate directly. Let
+\(M_-(b,z)\) and \(M_+(b,z)\) be the two reciprocal-divisor sums
+averaged over the \(v_p\), each divided by \(2V(z)\). Put
+\(s=b\delta V(z)/\kappa\). We use
+\begin{equation}\label{eq:euler-sieve-comparison}
+ M_-(b,z)\geq f(s)\quad(s\geq2),\qquad
+ M_+(b,z)\leq F(s)\quad(s>0),
+\end{equation}
+where \(F,f\) are the dimension-one sieve functions. The comparison
+can be seen by summing over first failures. A failed prefix's
+remaining primes contribute the Euler product at its last prime.
+Its positive absolute mass, divided by \(V(z)\), is a failure
+layer. The first upper failure layer is at most \((3-s)_+/s\),
+by clipping the Euler intervals at \(3\kappa/(b\delta)\).
+
+For a successor layer, choose the largest prime \(p\) first.
+Its reciprocal weight times the Euler product for the suffix is
+\(V(p)/p\), the length of the Euler interval for \(p\). If this
+first position is tested, retain the part of its interval above
+\(3\kappa/(b\delta)\). These intervals, listed from the largest
+prime down, have disjoint interiors and adjoin one another. At a
+coordinate \(v\) in the retained part, put \(t=b\delta v/\kappa\).
+The explicit product estimate
+\(V(p)(\log p+\delta)<\kappa\) for \(p\geq3\) gives
+\[
+ (b-q_p)\delta V(p)/\kappa\geq t-1.
+\]
+Thus the induction bound for the normalized suffix is at most
+the preceding decreasing layer evaluated at \(t-1\). Change
+variable from \(v\) to \(t\), divide by \(V(z)\), and extend
+the nonnegative integrand to infinity. This gives exactly the
+majorant recursion
+\[
+ f_1(s)=(3-s)_+/s,\qquad
+ sf_j(s)=\int_{a_j(s)-1}^\infty f_{j-1}(t)\,dt,
+ \qquad a_j(s)=
+ \begin{cases}\max(3,s),&j\text{ odd},\\s,&j\text{ even}.\end{cases}
+\]
+Summing the odd majorants above the exact sieve and subtracting
+the even majorants below it gives \eqref{eq:euler-sieve-comparison}
+using the layer expansions of the linear sieve \cite{BJS}.
+For \(s<1\) the scaled first upper layer is at most \(3-s\)
+and the scaled higher odd bounds have lower integration limit
+3 independently of \(s\). Thus \(s M_+(b,z)\leq F(1)\),
+which is the upper branch \(sF(s)=2e^\gamma\) at these levels.
+
+\paragraph{The effect of the shift.}
+Let \(B_0=\lfloor gL/\delta\rfloor\), and, for a mark with
+\(t=\log p/L\), let \(B_p=\lfloor d(t)L/\delta\rfloor\), where
+\(d(t)=\min(g-t,2(\beta-t))\). Use the common shifted budgets
+\(B_0-j\) and \(B_p-j\) with \(j=i_1+i_2\), where
+\(i_1,i_2\) range independently from 0 to \(\lfloor L\rfloor\).
+Thus for the normalized loss \(x=\delta j/L\),
+\(0\leq x\leq\epsilon=1/1000\) and \(\mathbb E x\leq1/2000\).
+All physical levels \(gL-\delta j\) and \(d(t)L-\delta j\)
+used here are at least 13. Since \(V(z)uL>0.56\), rounding a
+physical level \(D\) down to the grid leaves sieve parameter
+at least \(\xi D/(uL)\), where \(\xi=2491/2500\). Indeed
+\[ (D-\delta) V(z)/\kappa\geq\xi D/(uL)\qquad(D\geq13). \]
+Write \(s_*=\xi(0.549)/u\) and \(c_0=2e^\gamma\). The
+linear-sieve envelopes \(f(s)\geq c_0\log(s-1)/s\) for \(s\geq2\)
+and \(F(s)\leq c_0[1+(s-3)_+^2/4]/s\) for \(0<s\leq3.5\)
+give, by monotonicity of the sieve functions,
+\[
+ M_-(B_0-j,z)\geq c_0\frac{1.22714}{s_*},\qquad
+ \frac{1-\rho t}{p}M_+(B_p-j,z)
+ \leq\frac{c_0}{\xi p}w(t)\left(1+\frac{x}{d(t)-\epsilon}\right),
+\]
+where \(w(t)=(1-\rho t)[1+(d(t)/u-3)_+^2/4]/(d(t)/u)\).
+In the second inequality the numerator of the envelope can only
+decrease under the shift, and \(d/(d-x)=1+x/(d-x)\leq
+1+x/(d-\epsilon)\).
+
+The reciprocal estimates in Appendix~\ref{sec:high-prime-arithmetic}
+give, for \(\mathcal P=\{p:z\leq p<X^{1/\rho}\}\),
+\begin{equation}\label{eq:high-mark-two}
+ \sum_{p\in\mathcal P}\frac{w(\log p/L)}p<0.24592282,
+ \qquad
+ \sum_{p\in\mathcal P}\frac{w(\log p/L)}{p(d(\log p/L)-\epsilon)}\leq1.028.
+\end{equation}
+Average the preceding bounds and use \(c_0>3.562\). In units of
+\(r_H V(z)\) the resulting harmonic term is bounded below by
+\begin{equation}\label{eq:high-main-bound}
+ 3.562\left(0.896\frac{1.22714}{s_*}
+        -\frac{0.24592282+1.028/2000}{\xi}\right)>0.00681.
+\end{equation}
+The affine dependence on \(x\) is what permits averaging the loss
+before comparing it with the main term.
+
+\subsection{The spatial discrepancy and the window count}
+
+\begin{proposition}\label{prop:uniform-high}
+Let \(n\geq2\) and put \(L=\log X\). Suppose \(L\geq1000\), the endpoints
+\(n^2\leq A<B\leq X\) are integers, and
+\(H=B-A\geq0.99\sqrt{X}\). Then \((A,B)\) contains strictly
+more than \(H/(425L)\) integers of type \(\Ptwo\) all of whose
+prime factors are at least \(X^{31/250}\).
+\end{proposition}
+
+\begin{proof}
+Write \(r_H=\lfloor H/2\rfloor\),
+\(z=X^{31/250}\), and \(V(z)=\prod_{p<z}(1-1/p)\).
+Use the signed mass and the shifted coefficient averages of
+Section~\ref{sec:high-main}. It remains to bound the spatial
+discrepancy in \eqref{eq:odd-remainder}.
+
+The sieve coefficients are indexed by decreasing words of primes.
+Write their ordinary grid charges divided by \(L\) as
+\(c_1\geq\cdots\geq c_k\), and write \(m\) for the
+normalized logarithm of the marked prime, with \(m=0\) for the
+unmarked term. With \(g=11/20\) and \(T=m+\sum_i c_i\), the
+accepted-word bounds are
+\[
+ T\leq g,\qquad m+\sum_{i<j}c_i+2c_j\leq g .
+\]
+Each tested terminal score is at least \(3c_j\). Monotonicity
+supplies the inequality at intervening positions. The unchecked
+leading prime of an unmarked word satisfies the prefix bound
+directly from the prime cutoff.
+
+For low marks, take long-axis score limit \(b_0=4459/10000\).
+If \(T>b_0\), first put the largest ordinary prime on the short
+axis and then, if necessary, the shortest tail that takes the
+short-axis score to \(T-b_0\). Write \(s_{\mathrm{short}}\) for
+that score and \(\Delta=g-T\). If the tail is nonempty, put \(c\)
+for the last score added and \(w\) for the smaller scores already
+in the tail. The prefix inequality gives \(c\leq w+\Delta\).
+Write \(f\) for the first short-axis score, \(\tau=g-b_0\), and
+\(\varepsilon=T-b_0-f-w>0\) for the shortfall before the last
+step. Since \(c\leq f\) and \(c\leq w+\Delta\), we have
+\(2c\leq\tau-\varepsilon\) and hence
+\(s_{\mathrm{short}}+\Delta=\tau-\varepsilon+c<3\tau/2\).
+If \(E=3\tau/2-s_{\mathrm{short}}-\Delta\) is small, then the
+same two inequalities give
+\[
+ \frac{\tau}{2}-E<c\leq f<\frac{\tau}{2}+E.
+\]
+Thus the short axis near the extremal score contains two distinct
+prime factors in a narrow band. On widening the score band for
+grid rounding, counting multiples of such pairs bounds the support
+density by the square of the band's reciprocal-prime mass.
+
+The order and level conditions recover the original word from
+the two axes. In each occupied dyadic box the resulting
+comparisons are inequalities between one quantity on each axis.
+Their Fourier expansions make the box estimate applicable to
+the signed sieve remainder. Appendix~\ref{sec:uniform-fourier}
+derives the rectangle bound, the two narrow-band moments and the
+summation of the resulting coefficients. In particular, the
+low marks cost less than \(0.02418r_H/L\), including the unmarked
+term and the common-divisor terms. High marks \(m>b_0\) stay on
+the long axis. Their monotone level condition restricts its sum
+to an initial segment and gives the separate high-mark bound.
+In units of \(r_HV(z)\) the combined bound is
+\begin{equation}\label{eq:high-remainder}
+ \bigl|\text{spatial discrepancy}\bigr|
+ \leq \bigl(\underbrace{0.005355}_{\text{low marks}}+
+             \underbrace{0.0005}_{\text{high marks}}\bigr)r_HV(z)
+ = 0.005855r_HV(z).
+\end{equation}
+
+By \eqref{eq:high-main-bound}, the shifted main term is at least
+\(0.00681r_HV(z)\). The positive contribution of a nonsquarefree term is at most
+\(112/125\). The square-factor count is below
+\(10^{-6}r_HV(z)\). Indeed, divide \eqref{eq:rough-square-count}
+with window width \(2r_H\) and \(T=\lfloor X^{1/3}\rfloor\) by
+\(r_HV(z)\). With \(r_H\geq0.4851\sqrt X\) the upper bound is
+\[
+ \frac{uL}{0.56}
+ \left(\frac{2}{e^{uL}-1}+\frac{2}{0.4851}e^{-L/6}\right)
+ <10^{-6}.
+\]
+For the last comparison, retain the sixth-degree term of each
+exponential and use \(L\geq1000\). Both resulting bounds
+decrease as \(L^{-5}\). Hence the remaining \(P_2\) mass is strictly
+greater than
+\[
+ \bigl(0.00681-0.005855-(112/125)10^{-6}\bigr)r_HV(z).
+\]
+Each admissible integer contributes at most \(112/125\), and
+every integer in the sifted support has prime factors at least
+\(z\). Using \(r_H\geq0.49H\) and the volume bound above, the
+count is strictly larger than
+\[
+ \frac{0.49\cdot0.56}{(31/250)(112/125)}
+ \bigl(0.00681-0.005855-(112/125)10^{-6}\bigr)\frac{H}{L}
+ >\frac{H}{425L}.
+\]
+\end{proof}
+
+\appendix
+\section{Recurrence and verification of the shared sieve}\label{sec:finite-recurrence}
+
+\subsection{Ordinary and one-hit masses}
+
+Fix a row and write \(W=W_n\). Let \(P\) be the union of the
+processed blocks above the seed sieve \(P_{\rm pre}\). Each prime \(q\in P\)
+has block price \(b(q)=v-800\), where \(v\) is the upper score of
+its block. At a point \(m\) let \(D_P(m,t)\) have value \(t\)
+if no prime in \(P\) hits, value \(b(q)\) if exactly one distinct
+prime \(q\in P\) hits, and value zero otherwise. Define
+\[
+ \begin{aligned}
+ H_P(d)&=\frac{Qd}{W}\sum_{d\mid m} w_A(m)e_{P_{\rm pre}}(m)e_P(m),\\
+ M_P(d,t)&=\frac{Qd}{W}\sum_{d\mid m} w_A(m)e_{P_{\rm pre}}(m)D_P(m,t),
+ \end{aligned}
+\]
+where \(e_P\) is the indicator of no hit from \(P\).
+The marked state is affine in its residual variable,
+\(M_P(d,t+a)=M_P(d,t)+aH_P(d)\).
+
+For a new disjoint block \(B\) of common price \(b=v-800\), put
+\(p_C=\prod_{q\in C}q\) for \(C\subseteq B\). At a modulus
+coprime to the block, the exact update is
+\begin{equation}\label{eq:finite-affine-recurrence}
+ \begin{aligned}
+ H_{P\cup B}(d)&=\sum_{C\subseteq B}\frac{(-1)^{|C|}}{p_C}H_P(dp_C),\\
+ M_{P\cup B}(d,t)&=\sum_{C\subseteq B}
+                  \frac{(-1)^{|C|}}{p_C}M_P(dp_C,t-|C|b).
+ \end{aligned}
+\end{equation}
+For the second identity, at a point with \(h\) new hits and no
+old hit the local sum is \(\sum_j(-1)^j\binom hj(t-jb)\).
+It gives \(t,b,0\) for \(h=0,1,\geq2\), respectively.
+With one old hit the price is independent of the residual and
+ordinary inclusion--exclusion applies. The factor \(1/p_C\)
+restores the normalization after multiplying the modulus.
+
+For a truncation at depth \(j\), multiply the partial sum by
+\((-1)^j\) to give the upper bound for that sign. For the
+marked column add the nonnegative correction
+\begin{equation}\label{eq:finite-truncation-correction}
+ ((j+1)b-t)_+\sum_{|C|=j+1}\frac{H_P(dp_C)}{p_C}.
+\end{equation}
+Only points with \(h>j\) need consideration. With no old hit
+and \(h\geq2\) the signed local partial sum is
+\(t\binom{h-1}{j}-bh\binom{h-2}{j-1}\), with its second term
+zero when \(j=0\). Since \(hj/(h-1)\leq j+1\) and
+\(\binom{h-1}{j}\leq \binom h{j+1}\), the added term covers
+its possible negative part. For \(h=1,j=0\) the added term
+covers the difference \(b-t\). With one old hit the signed
+partial sum is already nonnegative.
+
+There is a second upper bound using only degrees zero, one and
+two. There are at most 34 hits in any new block on the support,
+since 35 distinct primes at least \(2^{14}\) have product at
+least \(2^{490}>X\). For \(t\geq b\), set \(c=t-b\) and choose
+\[
+ t_2=\left\lceil\max\left(0,\max_{2\leq h\leq34}
+                          \frac{2(hc-t)}{h(h-1)}\right)\right\rceil .
+\]
+Then the local upper bound is
+\(D_P(m,t)-hD_P(m,c)+\binom h2 D_P(m,t_2)\).
+With no old hit it is exact at \(h=0,1\) and nonnegative at
+\(h\geq2\) by the choice of \(t_2\). With one old hit its
+coefficient is \(1-h+\binom h2\), which agrees at \(h=0\) and
+is nonnegative at all integer \(h\geq1\). This is another
+admissible candidate for the directed upper column.
+
+\subsection{Integer addresses and the row comparisons}
+
+For a row beginning at \(\ell\), set \(s_0=33536-(\ell-1)\).
+An address \(s_0\leq s\leq34047\) encloses positive integers
+\(d\) with \(d^{128}\leq2^{s-s_0}\) and coprime to all primes
+of \(P_{\rm pre}\cup P_i\). The ordinary columns
+\(H_i^+(s),H_i^-(s)\) enclose
+\(H_P(d),-H_P(d)\). There are three marked columns in each sign,
+with residuals
+\[
+ t(s,m)=33537-400-s+800m,\qquad m=0,1,2.
+\]
+They are used at addresses where \((m+1)v_i\leq s\), with
+\(v_i\) the last processed upper score. A degree \(j\) child
+has address \(s+jv\), and
+\[
+ t(s+jv,m+j)=t(s,m)-j(v-800).
+\]
+Thus a whole layer in \eqref{eq:finite-affine-recurrence} reads
+one address. To read a residual \(t\) from a covered residual
+\(t'\), use the stored upper word for the prescribed sign
+\(\sigma M_P(d,t')\) and add an upper bound for
+\(\sigma(t-t')H_P(d)\), taking the positive or negative
+ordinary column according to the sign of \(\sigma(t-t')\).
+Between two covered residuals, affine interpolation is also
+valid. An alternative upper bound for the affine constant is
+obtained by charging every single hit the maximum block price
+and using the seed ordinary mass. The seed marked state has
+affine constant zero.
+
+For each degree \(j\), bracket \(Q\sum_{|C|=j}p_C^{-1}\) by
+integers \(c_j^-\leq c_j^+\). They are enclosures of the
+coefficients of \(\prod_{q\in B}(1+T/q)\), obtained by
+multiplying one linear factor at a time with directed rounding,
+or by the reciprocal-mass block bounds in \cite{Legendre}.
+For a parent of sign \(\sigma\in\{1,-1\}\), the child on
+level \(j\) has sign \(\sigma(-1)^j\). If \(Z_j\) bounds
+every signed child in the layer, use
+\(\lceil Z_jc_j^+/Q\rceil\) when \(Z_j\geq0\) and
+\(\lceil Z_jc_j^-/Q\rceil\) when \(Z_j<0\). Check that each
+stored word is at least an admissible sum of these rounded bounds from
+\eqref{eq:finite-affine-recurrence},
+\eqref{eq:finite-truncation-correction}, or the two-degree
+upper bound. This preserves the signed enclosures inductively
+from the seed described below.
+
+At a row \([\ell,u]\), set \(x=s_0+k+1\) for
+\(k=\lfloor\eta(p)\rfloor\), so that \(p^{128}\leq2^{x-s_0}\).
+At the seed use \(x'=x\). At a later stage use
+\(x'=\min(34047,6\lceil x/6\rceil)\). With \(M_i^+(0,x')\)
+the first positive marked column, the fee receipt is
+\begin{equation}\label{eq:finite-fee-receipt}
+ M_i^+(0,x')+\bigl(u-(\ell-1)+x'-x\bigr)H_i^+(x)
+    \leq Y f(k).
+\end{equation}
+Indeed the ordinary correction changes the residual
+\(t(x',0)\) to \(Y-k\). This explains why the marked word is
+read at the rounded address while the ordinary word is read at
+the original address. By \eqref{eq:finite-actual-mark}, the left
+side bounds \(Qp/W\) times the sum of the pointwise marks for
+\(p\), weighted by the tent on the rough support. Thus the final
+row tests are
+\[
+ B\leq -H_0^-(s_0),\qquad
+ \sum_{p\geq z,\,\eta(p)<Y} \frac{f(\lfloor\eta(p)\rfloor)}p\leq U,
+\]
+together with \eqref{eq:finite-fee-receipt} for each relevant
+score and \eqref{eq:finite-row-numerical}. For example,
+the row \([4992,5056]\) has gross word \(374107560630\),
+marked word \(364762021603\), and square word \(7142781523\).
+The reserve is \(2202757504\).
+
+\subsection{Seed, block coefficients and funding}
+
+For a wheel of modulus \(M\) write
+\(S_M(R,c)=\sum_{(j,M)=1}(R-|j-c|)_+\). At a modulus \(d\)
+coprime to 30030,
+put \(R=W/(2d)\) and \(c=(A+W/2)/d\). The initial wheel mass
+is exactly \(Q S_{30030}(R,c)/R^2\), and
+\[
+ S_{30030}(R,c)=S_{2310}(R,c)-13S_{2310}(R/13,c/13).
+\]
+The second term subtracts multiples of 13 in the 2310 wheel.
+For a residue progression the tent is a pair of arithmetic sums.
+Consequently \(S_M(R,c)-\varphi(M)R^2/M\) is periodic in
+\(c\) and in \(R\), with period \(M\). The radius cells and
+phase cells are delimited by the endpoints and peaks of these
+tents. At each radius the remainder is affine in the phase
+within a cell. Test the two bounding phase lines and then,
+for the resulting quadratic in the radius, the radius endpoints
+and any vertex in the cell. For wide tents the 2310-wheel
+residual is bounded by 529 \cite{Legendre}. The split identity
+gives the allowance \((1+13)529=7406\) for the 30030 wheel.
+The certificate uses the tighter cell bounds at smaller
+allowed radii.
+The permitted radii at address \(s\) satisfy \(2R\geq Q/q(s)\),
+where \(q(s)=2\) through address 28032 and
+\(2^{s-28032}\leq q(s)^{128}\) above it. The ordinary recurrence
+extends this wheel to primes below 8192, then through 128
+further ordinary blocks to primes below \(2^{14}\).
+
+The block endpoints from score 1664 through 2816 have step
+one, and from 2816 through 3200 step four, with cutoffs
+\(\lceil2^{v/128}\rceil\). Above 3200, at nominal steps of four,
+place the endpoint just after the prime where the reciprocal sum
+starting at \(2^{25}\) first reaches \(\log(v/3200)\).
+The overshoot is at most the reciprocal of that last prime.
+Reciprocal-prime bounds give conservative upper score
+\(v+\lceil v/12000\rceil\). For order \(j\), if \(L_B,U_B\)
+enclose a block's reciprocal mass and \(p_0,p_1\) bound its
+primes, its elementary symmetric reciprocal sums satisfy
+\[
+ \frac{(L_B-(j-1)/p_0)_+}{j}E_{j-1}\leq E_j
+ \leq\frac{(U_B-(j-1)/p_1)_+}{j}E_{j-1}.
+\]
+This counts each \(j\)-subset once for every removed prime.
+These bounds, intersected with the directed enclosures used for
+the block, supply the coefficients in the recurrence.
+
+To fund the marks above score 3200, define
+\(E(k)=\sum_{2^{25}\leq p<2^{k/128}}p^{-1}-\log(k/3200)\)
+and set \(f(Y)=0\). Summing by parts gives the exact weighted
+tail
+\[
+ \sum_{k=3200}^{Y-1}\bigl(f(k)\log(1+1/k)
+                     +(f(k)-f(k+1))E(k+1)\bigr).
+\]
+Use the cubic alternating upper bound for \(\log(1+1/k)\).
+For fee decreases, use \(E(j)\leq e_+(j)/10^{12}\) at
+\(j=k+1\), where the directed upper ticks are
+\[
+ e_+(j)=
+ \begin{cases}
+  50000000,&j<3584,\\
+  \min\!\left(66000000,
+    \left\lceil\dfrac{4\cdot69315\,j\,10^{12}}
+           {100\cdot100000\cdot128\cdot2^{\lfloor j/256\rfloor}}
+    \right\rceil\right),&j\geq3584 .
+ \end{cases}
+\]
+For increases, use \(-E(j)\leq1/12001\) if \(j<5120\)
+and \(-E(j)\leq1/44000\) otherwise. The rows use upward-rounded
+rates in units of \(10^{-12}\), plus the direct funding below
+score 3200. Both the cutpoint bounds and the centered error
+enclosures in this step use the explicit prime estimates.
+
+\subsection{Allowance for repeated factors}
+
+If a rough point has \(p^2\mid m\), the least prime of \(m\)
+is at most \(p\) and pays its full mark. The positive signed
+contribution before applying the tent is therefore at most
+\(\sigma(p)=\min\{\lambda,(\eta(p)-800)_+\}\).
+Put \(T=2^{\lceil 2u/384\rceil}\). Then
+\(X<(n+1)^2\leq2^{2u/128}\leq T^3\). Below \(T\), an odd square divisor has at most
+\(W/(2p^2)+1\) odd multiples in the tent. Above \(T\), write
+\(m=dp^2\) with odd \(d\leq T\). For each \(d\) the interval
+\((n/\sqrt d,(n+1)/\sqrt d)\) contains at most one possible \(p\).
+Since \(w_A\leq2\), the two contributions total at most
+\[
+ W\sum_{z\leq p\leq T}\frac{\sigma(p)}{p^2}+2\lambda T.
+\]
+For \(t\geq8192\), the period-30030 wheel with 5760 reduced
+residues gives \(\sum_{p\geq t}p^{-2}<1/(5t)\). Indeed its
+prefix count \(C_0(j)\) on one period satisfies
+\(\lvert1001C_0(j)-192j\rvert\leq4000\), a check on
+\(0\leq j\leq30030\) by counting reduced residues. Periodicity
+then bounds the prime count in \([t,x]\) by
+\((192/1001)(x-t)+64\), and integration gives
+\((192/1001)/t+64/t^2<1/(5t)\).
+
+Bound \(\eta(p)\) by its upper endpoint on each dyadic band
+beginning at \(z=2^{14}\). The initial bound \(1920-800\),
+plus increments of 128 on successive tails, gives
+\(\sum_{z\leq p\leq T}\sigma(p)/p^2\leq (1792-800+256)/(5\cdot2^{14})\).
+Finally \(W\geq2^{\lfloor(\ell-1)/128\rfloor}\), so the
+directed square word used in the row tests is
+\[
+ C=\left\lceil\frac{Q(1792-800+256)}{5\cdot2^{14}Y}\right\rceil
+ +\left\lceil\frac{2Q\lambda}
+ {2^{\min(50,\,\lfloor(\ell-1)/128\rfloor-\lceil2u/384\rceil)}Y}\right\rceil .
+\]
+
+\section{Prime arithmetic for the uniform main term}\label{sec:high-prime-arithmetic}
+
+Write \(C=151.3\) and
+\[
+ \mathcal R(y)=\frac{C}{4y^4}+\frac{6C}{5y^5}.
+\]
+The Chebyshev estimate \eqref{eq:oppermann-theta} is used in
+this appendix in the form
+\(\lvert\vartheta(t)-t\rvert\leq Ct/(\log t)^4\) for \(t\geq2\).
+Partial summation with \(1/(t\log t)\) gives
+\begin{equation}\label{eq:reciprocal-prime-error}
+ \left|\sum_{A<p\le B}\frac1p-\log\frac{\log B}{\log A}\right|
+ \leq \mathcal R(\log A)\qquad(4\leq\log A\leq\log B).
+\end{equation}
+Indeed the integrated error is bounded by the integral of
+\(C(1+\log t)/(t(\log t)^6)\). In the variable \(y=\log t\)
+its integral to infinity is \(C/(4y^4)+C/(5y^5)\). The positive
+endpoint error at \(B\) is absorbed by the omitted tail of this
+integral, and the endpoint at \(A\) costs \(C/(\log A)^5\).
+For a closed interval add the possible prime at \(A\). In
+particular, for \(aL\geq100\),
+\begin{equation}\label{eq:prime-bin-simple}
+ \sum_{e^{aL}\leq p\leq e^{bL}}p^{-1}
+ \leq (b-a)/a+5/(aL)^3.
+\end{equation}
+This follows from \(\log(b/a)\leq(b-a)/a\) and
+\(\mathcal R(y)+e^{-y}\leq5/y^3\) for \(y\geq100\).
+
+The Euler-product bounds used in Section~\ref{sec:high-main}
+come from a finite anchor and the same estimate. Up to
+\(A=2^{22}\), enumerate primes and bracket the product with scale
+\(2^{60}\). At each prime multiply the lower and upper integers
+by \((p-1)/p\), rounding down and up, respectively. Before the
+multiplication at \(p\) the product is \(V(p)\). Between primes
+the factor \(\log x+\delta\) is increasing, so the upper product
+test can be made at each right endpoint. The finite comparisons
+give \(V(x)(\log x+\delta)<281/500\) through \(2^{22}\) and
+bracket \(2^{60}V(A)\) between \(42447883614880862\) and
+\(42447883615155861\). For \(x\geq A\), sum
+\(\log(1-1/p)=-1/p+O(1/(p(p-1)))\), with the error between
+\(-1/(p(p-1))\) and zero. The latter bound telescopes over all
+integers, and changing from a closed to an open prime endpoint costs
+at most \(1/A\). Consequently
+\[
+ \left|\log\frac{V(x)\log x}{V(A)\log A}\right|
+ \leq\mathcal R(\log A)+\frac{2}{A-1}<0.000922.
+\]
+This gives \(V(x)\log x>0.56\) and extends the upper bound
+\(V(x)(\log x+\delta)<281/500\) to the remaining range.
+
+\subsection{The integral for the mark charge}
+
+For a nonnegative decreasing weight \(w\) on \([a,b]\), apply
+partial summation to \eqref{eq:reciprocal-prime-error}. The
+coefficient of its endpoint error is
+\(w(b)+\int_a^b(-w'(t))\,dt=w(a)\). It follows that
+\[
+ \sum_{e^{aL}<p\leq e^{bL}}\frac{w(\log p/L)}p
+ \leq\int_a^b w(t)\frac{dt}{t}+w(a)\mathcal R(aL).
+\]
+For the weight in Section~\ref{sec:high-main}, put
+\(a_0=u\), \(a_1=89/500\), \(a_2=241/580\), and \(a_3=1/\rho\).
+The first break is where the quadratic term vanishes, and the
+second is where the two bounds defining \(d(t)\) coincide.
+On these three intervals the weights are, respectively,
+\[
+ \frac{1-\rho t}{g-t}\left(u+\frac{(a_1-t)^2}{4u}\right),
+ \quad u\frac{1-\rho t}{g-t},
+ \quad \frac{u}{2}\frac{1-\rho t}{\beta-t}.
+\]
+Each is decreasing. For the first one this follows from
+\((1-\rho g)/(g-t)^2<0\) and the decrease of \((a_1-t)^2\)
+on its interval. For the last one use \(1-\rho\beta<0\).
+Each left value is at most \(1/4\), and
+\(\mathcal R(a_i L)<10^{-6}\) for \(L\geq1000\). The three
+interval errors therefore total at most \(0.00000075\). A prime
+at the initial endpoint contributes at most \(0.00000025\).
+
+The integral of the three weights divided by \(t\) equals
+\[
+ \frac{13u}{4}J_g(a_0,a_1)+C_1(a_1)-C_1(a_0)
+ +uJ_g(a_1,a_2)+\frac u2 J_\beta(a_2,a_3),
+\]
+where
+\[
+ \begin{aligned}
+ J_c(a,b)&=\frac{\log(b/a)+(c\rho-1)\log((c-b)/(c-a))}{c},\\
+ C_1(t)&=\frac{(g-6u)(\log t-\rho t)-t+\rho t^2/2}{4u}.
+ \end{aligned}
+\]
+These antiderivatives follow by partial fractions. For the first
+one, use \((a_1-t)^2=(g-t-3u)^2\) to separate the rational
+part from the correction \(C_1\). To enclose the logarithms,
+reduce the argument to \([1,2]\) by powers of 2 and use
+\(2\sum_{j=0}^{N-1}v^{2j+1}/(2j+1)\), where
+\(v=(x-1)/(x+1)\). The absolute tail is at most
+\(2|v|^{2N+1}/((2N+1)(1-v^2))\). With \(N=24\) the integral
+is less than \(0.24592182\). The same series gives
+\(\log(s_*-1)>1.22714\) in \eqref{eq:high-main-bound}.
+Adding the endpoint allowances proves the first bound in
+\eqref{eq:high-mark-two}.
+
+\subsection{The sensitivity to shifting the level}
+
+Divide each of the three intervals \([a_i,a_{i+1}]\) into 64 equal
+cells. On a cell \([a,b]\), the numerator of
+\(w(t)/(d(t)-\epsilon)\) is decreasing, as is the denominator.
+Taking their endpoints separately and applying
+\eqref{eq:prime-bin-simple} gives the rational upper charge
+\[
+ \frac{u(1-\rho a)\bigl[1+(d(a)/u-3)_+^2/4\bigr]}
+      {d(b)(d(b)-\epsilon)}
+ \left(\frac{b-a}{a}+\frac5{(1000a)^3}\right).
+\]
+Round each charge up to a multiple of \(10^{-12}\). The three
+integer sums are \(196745970055\), \(619747173737\), and
+\(210556469184\), giving \(1.027049612976<1.028\).
+This bounds the second sum in \eqref{eq:high-mark-two}, including
+all endpoint primes. All entries of this calculation are rational.
+
+\section{Summation of the Fourier discrepancy}\label{sec:uniform-fourier}
+
+\subsection{One rectangle}
+
+Use \(r=r_H\) in this appendix and \(e(t)=\exp(2\pi i t)\).
+For an odd modulus \(d\), the nonzero Fourier modes of the tent
+on odd multiples are
+\begin{equation}\label{eq:high-poisson}
+ E(d)=\frac{r}{2d}\sum_{k\ne0}(-1)^k
+      \left(\frac{\sin(\pi kr/(2d))}{\pi kr/(2d)}\right)^2
+      e\left(\frac{k(A+r)}{2d}\right).
+\end{equation}
+This follows by writing the tent as the convolution of two
+intervals and applying the Fourier series on the progression
+\(d+2d\mathbb Z\). For \(d=mn\), take a rectangle
+\(M\leq m<2M\), \(N\leq n<2N\) on odd integers, with
+\(\sum_m |a_m/m|^2\leq\eta^2/M\), \(|b_n|\leq1\) and at most
+\(\varrho N\) occupied short integers. Put \(X'=X/2\) and
+\(Q_b=MN/r\).
+
+First ignore the triangular Fourier multiplier and take a block
+of at most \(K\) positive modes, all in \(1\leq k\leq2K\),
+with coefficients of modulus at most one. The Cauchy--Schwarz
+bound is used with phase \(kt/(mn)\) for
+\(t\in[A/2,(A+2r)/2]\subset[X'/2,X']\).
+Cauchy--Schwarz on the long axis uses the reciprocal-square
+norm of its coefficients. Enlarge the other, nonnegative
+quadratic sum to all integers in the long interval. Its expansion
+leaves pairs \((k_1,n_1),(k_2,n_2)\) with reciprocal phase \(C/m\).
+For a monotone long-axis restriction, retain the two indicators
+in this expansion. Their intersection is an initial subinterval.
+If \(k_1n_2=k_2n_1\), the number of mode pairs for
+fixed short integers is at most \(2K(n_1,n_2)/N\). On odd
+short integers the sum of their greatest common divisors is at
+most \(N^2(4+\tfrac12\log N)\). To see this, sum
+\(d(N/d+1)^2\) over odd \(d<2N\) and use
+\(\sum_{d<2N,\,d\text{ odd}}d^{-1}\leq1+\tfrac12\log N\).
+The latter follows by bounding each reciprocal after the first
+by the integral across the adjacent interval of length two.
+
+For a nonzero determinant the phase parameter satisfies
+\(X'/(8N^2)\leq |C|\leq 2X'K/N\). The reciprocal second
+derivative estimate used on the long interval is
+\[
+ \left|\sum_m e(C/m)\right|
+ \leq 32\sqrt{|C|/M}+16M/\sqrt{|C|/M}.
+\]
+On the long interval or any subinterval of length \(\ell\leq M\),
+the magnitude of the second difference of \(C/m\) is
+\(2|C|/[m(m+1)(m+2)]\), between \(\lambda\) and \(8\lambda\)
+for \(\lambda=|C|/(4M^3)\) when the difference stays in the interval.
+The discrete second-difference bound
+\(8(8\ell\sqrt\lambda+1/\sqrt\lambda)\) gives the displayed
+estimate \cite{Legendre}. Incorporating the short
+reciprocals and taking square roots bounds the frequency block
+by \(D K^{1/2}+I K+P K^{5/4}\), with
+\begin{align*}
+ D&=\eta\sqrt{2(4+\tfrac12\log N)/N},\\
+ I&=\eta\varrho\sqrt{16\sqrt8}\,M^{1/4}N^{1/2}(X')^{-1/4},\\
+ P&=\eta\varrho\sqrt{32\sqrt2}\,(X')^{1/4}M^{-3/4}N^{-1/4}.
+\end{align*}
+In particular both non-diagonal terms carry the short-axis
+density \(\varrho\).
+
+For a frequency cutoff \(B\), put \(r'=r/2\) and use
+\[
+ \left(\frac{\sin(\pi y)}{\pi y}\right)^2
+    =\int_{-1}^1(1-|s|)e(sy)\,ds,
+ \qquad y=kr'/(mn),
+\]
+on the low modes. The continuous average changes the phase by
+a shift of at most \(r'\). On a tail block \(K\leq k<2K\),
+expand \(\sin^2\) into three exponentials of total absolute
+coefficient one. The multiplier outside this expansion is
+\(mn/(\pi^2r'k^2)\). Write \(mn=(mn)^2/(mn)\) and absorb
+\((m/(2M))^2,(n/(2N))^2,(K/k)^2\) into the coefficients.
+Including the two frequency signs gives the factor
+\(32M^2N^2/(\pi^2r')=128r' Q_b^2/\pi^2\) before summing the
+blocks.
+For a block price \(K^s\), these two operations cost at most
+\[
+ \frac r2\left(2(B-1)^s+
+      \frac{128}{\pi^2}\frac{Q_b^2 B^{s-2}}{1-2^{s-2}}\right),
+ \qquad s\in\{1/2,1,5/4\}.
+\]
+The factor 2 accounts for the two frequency signs in the
+low modes. In the tail use \(mn<4MN\) and the sum of the
+geometric series of ratio \(2^{s-2}\). Taking
+\(B=\lceil5Q_b\rceil\) gives prices
+\(6.27Q_b^{1/2},15.2Q_b,24.6Q_b^{5/4}\) after extracting
+\(r/2\). Taking \(B=1\) instead gives
+\(Q_b^2(20.1,26,34)\). Their minimum is at most
+\begin{equation}\label{eq:rectangle-three-powers}
+ \frac r2\left[6.27D Q_b^{1/2}\min(1,((11/5)Q_b)^{3/2})
+              +15.2 I Q_b+24.6 P Q_b^{5/4}\right].
+\end{equation}
+For \(Q_b\leq5/11\) this follows by using the second estimate
+and comparing each coefficient; above that point use the first.
+
+\subsection{The comparison conditions and common factors}
+
+Fix the shift and all terminal choices. With a nonempty tail,
+the conditions on the short head and the tail stopping prime
+each give an interval of prime-order keys once the long-axis
+value is fixed. For the head, the lower endpoint comes from
+the order of the middle primes and the upper endpoint comes
+from the prefix budget. For the stopping prime the lower
+endpoint comes from minimality of the chosen tail and the
+upper endpoint comes from the same order test. One more
+comparison checks the tail's remaining budget. Thus all tests
+are differences of integer address functions of the individual
+axes. More explicitly, for a fixed starting parity in a segment
+\(S\), let \(C(S)\) be the sum of its charges and let \(R(S)\)
+be the maximum of its internal preceding charge sum plus terminal
+score over the tested positions. For a head \(p_1\), middle
+\(V\), and tail \(Z\), the tests under the shifted cap \(B_*\) are
+\[
+ R(p_1)<B_*,\quad q_{p_1}+R(V)<B_*,\quad
+ q_{p_1}+C(V)+R(Z)<B_*.
+\]
+An empty tested set imposes no condition. Keep the parity of
+the middle length fixed when forming the tail test. In normalized
+scores, the long axis must have total charge at most \(b_0\),
+and adding back the largest tail charge must raise it above
+\(b_0\). This is the exact condition that the selected tail is
+shortest. With an empty tail use the head charge in place of
+the largest tail charge.
+
+The key of an ordinary prime is \(K(p)=q_p+T_p\). The Euler
+intervals are ordered, so both summands are nondecreasing in
+\(p\), and equal keys have equal charges and terminal scores.
+For a tied class divided by a boundary, sum over the assignments
+of the required numbers of its ranks to each axis, with uniform
+weight over the assignments. Within that class the charges and
+terminal scores are identical, so the budgets and the choice of
+route are preserved. For a tied term include the indicator that
+its key occurs for at least two distinct odd primes. This
+indicator is one for the original coprime split and is a
+one-axis multiplier of modulus at most one after extension to
+independent axes. The factor
+\(\binom{k+n+2}{k+1}^{-1}\) in the one-boundary normalization
+has separated integral representation
+\[
+ \binom{k+n+2}{k+1}^{-1}
+    =\int_0^1 (k+1)t^k(1-t)(1-t)^n\,dt.
+\]
+Both separated factors have modulus at most one. For distinct
+tied labels use independent integrals, and for a common label
+use the union of the tied classes.
+
+The key bound is
+\(K(p)<4\kappa/(\delta V(z))\leq1104L\), since
+\(v_p\geq V(z)\), \(V(p)(\log p+\delta)<\kappa\), and
+\(V(z)uL>0.56\). In the remaining budget comparison each
+residual address can be clipped to the tests' range from zero
+through \(B_0+1\), where \(B_0\leq1100L\). Allow three
+extra addresses for absent endpoints and converting weak
+inequalities to strict ones. Each half-line comparison on
+the resulting integer addresses has Fourier
+norm at most \(J=1.02+0.32\log(1104L+4)\). To obtain the bound,
+place the comparison on a cyclic group of order \(2D\),
+\(D=\lceil1104L+4\rceil\). The half-circle indicator has zero-mode
+coefficient \(1/2\), zero nonzero-even coefficients, and odd
+coefficients of modulus \(1/(2D|\sin(\pi k/(2D))|)\).
+For \(0<y\leq\pi/2\), \(\sin y\geq y-y^3/6\) gives
+\(1/\sin y\leq1/y+2y/7\). Summing on both sides of zero
+therefore costs at most \(2/\pi\) times the odd harmonic sum
+plus \((\pi/7)(\lceil D/2\rceil/D)^2\).
+Evaluate the first eight odd reciprocals and bound the rest
+by integrating across their midpoint intervals. This gives
+\(\tfrac12\log D+0.636\) for the odd harmonic sum and
+\(0.112501\) for the sine correction. A strict interval
+comparison costs at most \(2J\) and an equality comparison
+has norm one. The two intervals and the remaining budget test
+therefore cost at most \(J(2J+1)^2\).
+
+Insert \(\sum_{e\mid\gcd(m,n)}\mu(e)\) to impose coprimality of
+the two axes. For fixed \(e\) apply the same rectangle argument
+to the quotient axes with both endpoints of the phase range
+and the radius divided by \(e^2\). The grouping of the
+long-axis coefficients is still disjoint when pulled back to
+the physical long axis. If \(e>1\), a surviving weakly ordered
+term has a common prime across one of the two boundaries.
+That boundary must be tied, whether the common prime is the
+short head or a tail prime. Thus the term with both interval
+comparisons strict vanishes in this fold.
+The comparison cost for this fold is at most \(J(4J+1)\).
+An empty tail uses one interval, with cost \(2J+1\); its
+nonidentity fold uses only the equality part. When the middle is
+empty, omit its order comparisons and keep the charge and level
+tests. A long axis consisting solely of the marked prime, which
+is outside the ordinary sieve, has no common prime with the
+short axis. When there is a
+tail, the long-axis parity and the choice of marked or unmarked
+coefficient give a common norm factor at most
+\(\sqrt{2(0.896^2+0.74^2)}<1.644\) by Cauchy--Schwarz over
+the disjoint groups. With empty tail the factor is at most
+\(\sqrt{0.896^2+0.74^2}<1.162075\).
+
+Every prime common to the two axes lies in a key class that can
+be split between them, so its grid charge is shared by a second
+distinct odd prime. If \(p<q\) are such primes, then
+\(\log(q/p)<1/2000\) and \(q-p\geq2\). The inequality
+\(\log(1+2/p)>2/(p+1)\) shows that \(p\geq3999\).
+The integers 3999 and 4000 are composite, hence every
+nontrivial folding divisor is at least 4001. The resulting
+inverse-power totals satisfy
+\[
+ \sum_{e\geq4001}e^{-3/2}<0.032,
+ \qquad\sum_{e\geq4001}e^{-9/4}<0.000026 .
+\]
+
+\subsection{Summation over the physical boxes}
+
+Write \(M=2^i\), \(N=2^j\), \(c=g-b_0=0.1041\), and
+\(S=3c/2\). The boxes with a nonempty tail have
+\(i\leq b_0h\), \(j\leq Sh\), and \(i+j\leq gh\).
+The same boxes built at shift zero contain every shifted word,
+since decreasing the cap only removes words and the axis choice
+does not involve the shift. Even on the extended rectangular
+support, \(mn<4X^g<X/2\leq A\).
+For an even dyadic base \(M\), the intervals \([m-1,m+1]\)
+for odd \(m\) tile \([M,2M]\). By convexity of \(t^{-2}\),
+\(\sum_{M\leq m<2M,\,m\,\mathrm{odd}}m^{-2}\leq1/(4M)\),
+so the unweighted long-axis norm has \(\eta=1/2\).
+The diagonal term carries \(2^{i/2}\sqrt{8+j\log2}\)
+times the small-area cutoff from \eqref{eq:rectangle-three-powers}.
+For fixed \(i\), the cutoff is bounded by
+\(\min(1,2^{3(j-j_i)/2})\), where
+\(j_i=h/2-i-\log_2(c_*/\lambda_*)\),
+\(\lambda_*=0.4851\), and \(c_*=11/5\) on the original axes.
+The radius satisfies \(r\geq\lambda_*\sqrt X\). The total
+weight over \(j\leq gh-i\) is bounded by
+\[(g-1/2)h+\log_2(c_*/\lambda_*)+1+(1-2^{-3/2})^{-1}.\]
+On the saturated portion of this range its average position is
+at most \((g+1/2)h/2+1/2-i\), and lower positions can only
+decrease the mean. Concavity of the square root bounds the
+weighted sum by the weight mass times the root at this mean.
+Finally extend to all \(i\leq b_0h\) with weights \(2^{i/2}\).
+The mean deficit from \(b_0h\) is at most
+\((1-2^{-1/2})^{-1}\), by the geometric series. A second
+application of concavity gives the common root
+\[
+ s_h=\sqrt{8+(0.0791h+0.5+3.41422)\log 2}.
+\]
+The width caps on the original and quotient axes are respectively
+\(d_h=0.05h+3.4+1+1.54693\) and
+\(f_h=0.05h+6.6+1+1.54693\). The quotient cap uses \(c_*=45\),
+which accommodates the enlarged quotient boxes.
+
+For the other two terms, sum along the long axis first. Apart
+from the fixed constants and densities, the positive-frequency
+and inverse-difference terms are bounded by
+\[
+ G_{1/2}\,2^{gh/2+j/2-3h/8},\qquad
+ G_{5/4}\,2^{5gh/4+j/4-3h/4},\qquad
+ G_t=(1-2^{-t})^{-1}.
+\]
+For the first bound sum \(2^{i/2}\) to \(gh-j\); for the
+second sum \(2^{5i/4}\) to the same endpoint. The remaining
+sum in either case is a short-axis density moment.
+
+Let \(d=Sh-j\). The short-axis grid charge is at least its
+physical binary logarithm in the same units, and the short
+product is at least \(2^j\). Thus the deficit \(E\) in
+Section~\ref{sec:uniform-high} satisfies \(EL\leq d\log2\).
+The two forced primes of the short axis are in
+\([\exp((ch/2-d)\log2-\delta),\exp((ch/2+d)\log2)]\).
+When \(d\leq\sigma h\), their product divided by \(N\) is
+at most \(2^{(3\sigma-c/2)h}\). Counting multiples of each
+unordered pair costs at most \(N/(pq)+1\); the sum of
+\(1/(pq)\) over unordered distinct pairs is at most half the
+square of the band's reciprocal-prime mass. Define
+\begin{align*}
+ a_\sigma&=(c/2-\sigma)L-\delta,&
+ \ell_\sigma&=2\log 2/a_\sigma,\\
+ \epsilon_\sigma&=\delta/a_\sigma+\mathcal R(a_\sigma)+e^{-a_\sigma},&
+ \gamma_\sigma&=(1+2^{(3\sigma-c/2)h})/2.
+\end{align*}
+By \eqref{eq:reciprocal-prime-error}, the band's mass is at
+most \(\ell_\sigma d+\epsilon_\sigma\), including a possible
+prime at the lower endpoint. Thus a valid upper density is
+\(\gamma_\sigma(\ell_\sigma d+\epsilon_\sigma)^2\) near the
+top, and 1 elsewhere. Compare the near part to integer distances
+\(k=\lfloor Sh\rfloor-j\), where \(k\leq d<k+1\), and sum
+the zeroth, first, and second geometric moments. Writing
+\(q=2^{-t}\), the resulting short-axis moment is at most
+\begin{align*}
+ W_t(\sigma)={}&\gamma_\sigma\left(
+     \ell_\sigma^2\frac{q(1+q)}{(1-q)^3}
+    +2\ell_\sigma(\ell_\sigma+\epsilon_\sigma)\frac{q}{(1-q)^2}
+    +\frac{(\ell_\sigma+\epsilon_\sigma)^2}{1-q}\right)\\
+ &+G_t2^{-t\sigma h}.
+\end{align*}
+The last term is the distant part summed with density one.
+Use \(P_h=W_{1/2}(0.0132)\) and \(I_h=W_{1/4}(0.016)\).
+
+On a quotient axis with \(e<e^{a_\sigma}\) the same two
+distinct primes are still present. Counting their multiples
+below twice the base of the quotient axis gives density at most
+\((\ell_\sigma d+\epsilon_\sigma)^2\), so three times the
+moment above is an upper bound. For larger folds ignore density
+and use the inverse-power tails
+\(3e^{-a_{0.0132}/2}\) and \(2e^{-5a_{0.016}/4}\), by integration.
+On the quotient long axis take \(M'=\lceil M/e\rceil\).
+Its support is contained in \([M',2M')\), and
+\(M'\leq3M/e\) whenever the quotient box is nonempty.
+Use the trivial \(\eta\leq1\) there. The short-axis
+base has the same enlargement. The powers of the axes in the three estimates,
+with a factor two for the quotient price, give the multipliers
+\(2\sqrt3<3.464102\), \(2\cdot3^{3/2}<10.392306\), and
+\(2\cdot3^{11/4}<41.03246\).
+
+\subsection{Numerical bounds on the whole height range}
+
+We give the scalar coefficients in units of \(r/L\), to make
+the passage from the box sums to the final constant explicit.
+Set
+\begin{align*}
+ A_h&=1.5675L\lambda_*^{-1/2},&
+ B_h&=24.6L\sqrt2\lambda_*^{-5/4},&
+ C_h&=30.4L/\lambda_*,\\
+ F_T&=1.644J(2J+1)^2,&
+ F_E&=3.288J(2J+1),& F_H&=1.162075(2J+1).
+\end{align*}
+The first three coefficients below, before taking the indicated
+binary powers, have respectively the diagonal, positive-frequency,
+and inverse-difference contributions. Write
+\(A'_h=3.41422 A_hs_h\), \(E_P=e^{-a_{0.0132}/2}\), and
+\(E_I=e^{-5a_{0.016}/4}\).
+\begin{align*}
+ C_D={}&(F_T+F_H)A'_hd_h
+      +(F_E+1.162075)3.464102\cdot0.032 A'_hf_h
+      +2\cdot0.896\cdot2.829\cdot3.41422 A_h,\\
+ C_P={}&3.41422 B_h\bigl[F_TP_h+F_E\,10.392306
+       (3\cdot0.032P_h+3\cdot3.41422E_P)\bigr],\\
+ C_I={}&1.72548 C_h\bigl[F_TI_h+F_E\,41.03246
+       (3\cdot0.000026I_h+2\cdot6.2853E_I)\bigr].
+\end{align*}
+For the short axis consisting of a single prime, the cutoff is
+\(j\leq uh\); it has at most the full short-axis density.
+This replaces the moments above by the ordinary geometric sums
+and gives coefficients
+\begin{align*}
+ C_{HP}&=(F_H+1.162075\cdot10.392306\cdot0.032)
+                                 3.41422^2 B_h,\\
+ C_{HI}&=(F_H+1.162075\cdot41.03246\cdot0.000026)
+                                 1.72548\cdot6.2853 C_h.
+\end{align*}
+The unit short axis is bounded directly using
+\(\lvert E(d)\rvert\leq d/(2r)\) from the triangle discrepancy
+on the residue class \(d\pmod{2d}\). The diagonal allowance in \(C_D\) covers
+this bound. For small long axes \(i\leq0.1h\), the same
+pointwise estimate with at most \(MN\) terms per rectangle
+costs at most \((r/L)16(h+1)^2 L\lambda_*^{-2}2^{-0.4877h}\)
+in all. One may retain the two nonnegative spare coefficients
+\(2\cdot0.896\cdot3.41422 B_h\) and
+\(2\cdot0.896\cdot1.72548 C_h\) at rates \(0.15205\)
+and \(0.192625\), respectively.
+
+The rates for \(C_D,C_P,C_I\) are obtained by collecting the
+binary powers above. They are \((1/2-b_0)/2\),
+\(3/8-(g+S)/2\), and \(3/4-5g/4-S/4\), respectively.
+For the second and third bound with a single prime, replace
+\(S\) by \(u\). The following integer table bounds the entire
+low-mark price after factoring out \((h/h_0)^6\), where
+\(h_0=1000/0.69314719<h\). In the final row use the smallest
+rate among the three allowances.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Term & Coefficient cap & Rate \(s\) & Upper value of \(2^{-s h_0}\)\\
+\midrule
+Diagonal & 7587174480 & 0.02705 & \(1.789678\cdot10^{-12}\)\\
+Positive frequency & 21254161 & 0.021925 & \(3.01944\cdot10^{-10}\)\\
+Inverse difference & 64394408 & 0.0234625 & \(6.4866\cdot10^{-11}\)\\
+Single-prime positive & 14332648 & 0.038 & \(3.1438\cdot10^{-17}\)\\
+Single-prime inverse & 9462546 & 0.0315 & \(2.0987\cdot10^{-14}\)\\
+Remaining allowances & 141713281960 & 0.15205 & \(2^{-100}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example the coefficient caps follow by inserting
+\(J\leq5.49(h/h_0)\),
+\((A_h,B_h,C_h)\leq(2250.57,85933.22,62667.50)(h/h_0)\),
+\((s_h,d_h,f_h)\leq(9.477,78.0817,81.2817)(h/h_0)\),
+\((P_h,I_h)\leq(0.04794,0.45949)\), and
+\((E_P,E_I)\leq(3.664\cdot10^{-9},2.704\cdot10^{-20})\)
+in the preceding formulas. The fixed moment bounds follow from
+the formulas at \(h_0\): the reciprocal error, the near-band
+geometric coefficient and the distant term all decrease with
+height. Every growing monomial has degree at most six. Since
+\(6/h_0<s\log2\) for every row, \((h/h_0)^6 2^{-sh}\) is
+decreasing. The sum of the products in the last table is less
+than \(0.02418\). All bounds on exponential powers there can
+be rounded upwards using
+\(\exp(-v)\leq[\sum_{k=0}^{20}(v/128)^k/k!]^{-128}\) for
+\(v\geq0\), together with the rational bounds on \(\log2\).
+
+High marks stay on the long axis and the sole monotone condition
+can be kept inside the long-axis Cauchy--Schwarz inequality.
+After squaring, the product of two such conditions is still the
+indicator of an initial interval. The dyadic prime bound for
+\(p>X^{0.4459}\) gives the long-axis norm with factor
+\(\eta_H=\sqrt{1.02/(0.444L)}\). Here
+\(i+j\leq0.55h\), \(j\leq0.075h\), and
+\(i+j/2\leq(14/29)h\). For the diagonal combine the two kernel
+prices by \(\min(6.27\sqrt{Q_b},20.1Q_b^2)\leq10.05Q_b\)
+and sum \(2^{i+j/2}\) along the long axis. This gives the
+factor \(2^{-h/58}\). The two other terms are bounded
+respectively by \(1360\,2^{-0.05625h}\) and
+\(1248\,2^{-0.040625h}\) before the common factors. Summing
+over at most \((h+1)^2\) boxes, an upper charge in units of
+\(r/L\) is
+\[
+ L\cdot0.063\eta_H\left[
+ \frac{10.05G}{\lambda_*}(0.075h+1)2^{-h/58}
+     +1400(h+1)^2 2^{-0.040625h}\right],\quad
+ G=9.12h/1442 .
+\]
+Here \(G\) bounds \(\sqrt{8+j\log2}\); the remaining
+factor \(0.063\) bounds the Richert mark on this range.
+Use \(\eta_H\leq0.048\), \(L\leq1000h/1442\), and
+\(0.075h+1\leq110h/1442\). The polynomial factors have degree
+at most three. Evaluate the resulting majorant at 1442,
+using \(2^{-1442/58}\leq0.553\,2^{-24}\) and
+\(2^{-0.040625\cdot1442}\leq2^{-58}\). This gives less
+than \(0.002072r/L\), which is below \(0.0005rV(z)\).
+Combining with the low-mark estimate proves
+\eqref{eq:high-remainder}.
+
+\section{Certificate data and formal verification}\label{sec:replay}
+
+The formal entry point is \nolinkurl{FourRegimeTarget.lean}. It
+uses the direct witness and shared sieve declarations below for
+the first two ranges, and \nolinkurl{HeadTailVerified.holdsAt}
+for \(X^4\geq2^{1956}\). That last declaration combines the
+finite cover with the uniform count at the integer seam
+\eqref{eq:integer-height-switch}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.34\linewidth}p{0.61\linewidth}@{}}
+\toprule
+Mathematical result & Lean declaration \\
+\midrule
+Theorem~\ref{thm:main} & \nolinkurl{OppermannP2.oppermann_p2_four_regimes} \\
+Proposition~\ref{prop:initial} & \nolinkurl{InitialCertificate.through549755813888} \\
+Proposition~\ref{prop:bridge} & \nolinkurl{OppermannP2.spacedSix_count} \\
+Proposition~\ref{prop:tail} & \nolinkurl{HeadTailFiniteBridge.coveredThroughCrossingBand} \\
+Proposition~\ref{prop:uniform-high} & \nolinkurl{HeadTailVerified.rough_count_at} \\
+Discrepancy bound \eqref{eq:high-remainder} & \nolinkurl{HeadTailRemainderBridge.spatial_of_low_bound} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The finite triangular sieve uses a common sequence through stage
+2400 and 300 grouped price banks. The open-interval statement,
+distinct-factor condition and proof dependencies are checked by
+\nolinkurl{audit/FourRegimes.lean}. The two quantitative statements
+are checked by \nolinkurl{audit/source_replay/AuditCounts.lean}.
+The source and replay instructions are in the
+\href{https://github.com/Geofront33/oppermann-p2/tree/lean-unified-replay}{Lean repository}.
+
+\subsection{Independent numerical checks}
+
+The directory \nolinkurl{supplement/independent-checks} contains
+tab-separated inputs, sparse binary readouts, checksums and
+standard-library Python checkers. Run \texttt{python3 check.py}
+there. The first
+check searches for prime witnesses at \(2\leq n\leq512\) and verifies
+the endpoint conditions for the four fixed-prime bands and the
+29 window rows. The optional \nolinkurl{--prime-windows} mode
+recomputes the gaps by a segmented sieve up to the listed window
+endpoints. The full segmented run verified all 44 distinct windows.
+
+For the shared sieve, \nolinkurl{spaced-six-rows.tsv} gives
+\(\ell,u,B,U\) on every row. The checker derives \(Y,\lambda,C,R\),
+tests \eqref{eq:finite-row-numerical}, and checks the entire closed
+score cover \([4992,31296]\). The last row \([31295,31296]\)
+attains both the minimum reserve 5008573 and the maximum
+required count divisor 3421467. The companion tools for the
+source replay inputs evaluate the 128 ordinary steps from
+the seed at cutoff \(2^{13}\), followed by the signed word updates
+for all 2400 stages from cutoff \(2^{14}\), and check
+\eqref{eq:finite-fee-receipt} on all 14946736 marked-score
+obligations. A separate checker evaluates the upward-rounded
+principal, decrease and increase terms in all 110066 fee
+packets. The tools use directed coefficient enclosures and
+reciprocal-prime estimates as inputs. These checks run independently
+of Lean. The repository verification report records the complete
+numerical runs and their inputs.
+
+For the refund sieve, \nolinkurl{d9-bands.tsv} verifies that
+all 181 bands cover \([1956,5788)\), with no gaps. The separate
+margin checks reproduce the directed comparisons for every
+band and verify the ledger \nolinkurl{d9-all-margins.tsv}.
+They use direct integer margins, signed chords
+\eqref{eq:d9-signed-chord}, and concave endpoint panels
+such as \eqref{eq:d9-panel-margin}. The direct checks
+recompute both floors of the gross payout and the square debit.
+The four opening cells also include the individual marked and
+pair terms whose sums appear in the table below. Verification
+of a band endpoint concerns the domain of its estimates.
+Verification of its margin additionally requires the
+directed cofactor bounds, rectangle charges and reciprocal-prime
+inputs. The terminal data contain the sparse words needed
+to reassemble the marked and refund terms and to evaluate the
+individual rectangle charges where those choices are supplied.
+Some bands take previously certified bounds as directed inputs.
+The band starting at score 2000 uses the active parity chords
+and has minimum integer margin 22364381. The certificate for
+\(1119\leq h<1129\) gives a minimum of one fixed-point unit at
+the charged spatial cap.
+
+A Lean~4.35.0 source replay began with an empty output library
+and compiled all 24,640 modules in the four-range target's dependency
+closure. The main theorem and both quantitative declarations passed
+their statement and axiom audits. They depend only on \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\subsection{The first four D9 cells}\label{sec:replay-d9}
+
+In each row \(Z=192\), \(a\leq\sigma(X)<a+1\), and \(J=a+1\).
+The gross column includes the floors in \eqref{eq:oppermann-d9}.
+The square allowance \eqref{eq:d9-square-word} is \(D=4\) in all four rows.
+The first cell has margin \(-302{,}432{,}837{,}374\) before the
+refund and \(109{,}607{,}659\) after it. The declaration
+\nolinkurl{AdaptiveD9CompactBand1956Through1960.verified}
+checks these margins using the gross readouts, marked blocks and
+692 pair boxes.
 \begin{center}
 \footnotesize
 \begin{tabular}{@{}rrr r r r@{}}
@@ -966,195 +1857,146 @@ $a$ & $Y$ & Gross & $M$ & $F$ & Margin \\
 \bottomrule
 \end{tabular}
 \end{center}
-Here $D=4$. To obtain the square allowance for a lower score
-$a$, use $2r\le\sqrt{X_*}$, $\lambda\le Y$ and
-$\sqrt{X_*}/U<(31/50)Z$ in the bound for $D$. An integer
-upper bound is
+\section{A grouped refund calculation}\label{sec:d9-grouped}
+
+Consider the four cells \(a\leq\sigma(X)<a+1\) with
+\(a=1968+k\), \(0\leq k<4\). Here \(Z=192\), \(J=a+1\),
+and \(Y=963+\lfloor k/2\rfloor\). Write \(U=rV(2^{Z/4})\).
+Use \(i,j\) for binary prime bins, and put \(c_i=4(i+1)\),
+the upper score in bin \(i\).
+
+\subsection{Different-bin pairs}
+
+For \(i<j\), sieve the cofactor at \(2^{i+1}\). This ensures
+that the selected smaller prime is the actual least prime factor.
+The base refund is \(G=J-Y-c_i-c_j\). Divide each bin into
+16 equal score intervals. A prime lying in the \(v\)-th prefix
+of a bin, for \(1\leq v\leq15\), has score deficit at least
+\((16-v)/4\) from the right endpoint. Its \(1/4\) credits for
+membership in these prefixes total at most its score deficit.
+Let \(L,R\) be lower bounds on the reciprocal masses of the two
+full bins, and let \(L_\Sigma,R_\Sigma\) be the sums of the 15
+prefix bounds on the respective sides. The harmonic lower bound
+on the refund in units of \(U\) is then
+\begin{equation}\label{eq:d8-harmonic-layout}
+ (1-e)\frac{Z}{c_i}\frac{27^4}{27^4+11}
+ \left(G L R+\frac{L_\Sigma R+LR_\Sigma}{4}\right) .
+\end{equation}
+Here \(e\) encloses the relative error of the lower cofactor
+sieve. The ratio in front is the lower volume conversion for the
+raised cutoff, as in Section~\ref{sec:tail}. If \(S\) bounds
+the normalized spatial discrepancy of each of the full and
+prefix rectangles, the spatial debit is \((G+15/2)S\).
+The 30 prefix weights each cost \(1/4\) of this common bound.
+This gives a valid signed lower bound even when a particular
+prefix estimate is negative.
+
+The cofactor level used for these cells is
 \[
- D=\left\lceil \frac{31ZQ}{50}
- \left(\frac{1}{2^{\lfloor Z/4\rfloor}-1}
-       +\frac{2}{2^{\lfloor a/24\rfloor}}\right)\right\rceil .
+ \ell=\min\left\{624,8\left\lfloor
+           \frac{985-4j-2i-d_k}{8}\right\rfloor\right\},\qquad
+ d_k=\begin{cases}60,&k\text{ even},\\58,&k\text{ odd}.\end{cases}
 \]
-The source group for $[1956,1960)$
-checks the gross readouts, the marked blocks, and the 692 pair
-boxes, and then checks the four integer differences. The full
-list of bounded certificates is in
-\texttt{D9ContinuousCoverage.lean}. It has 186 entries. Some
-entries cover a single cell, while others sum common cofactor
-and rectangle bounds or compare the margin over several cells.
-
-Each entry is read as an interval
-$2^a\le X_*^4<2^b$. In particular the integer cutoff
-$n\ge\lfloor\sqrt{2^h}\rfloor$ is equivalent to $X_*\ge2^h$.
-This follows from $n\ge\lfloor\sqrt{2^h}\rfloor$ if and only if
-$(n+1)^2>2^h$, and the endpoints are integers. The certificate
-scan starts at 1956. If the current right endpoint is $c$ and an
-entry starts at $a\le c$, its right endpoint $b$ extends coverage
-to $\max(c,b)$. Using the actual ordered list, this integer check
-reaches $4\cdot3589=14356$. Hence the bounded certificates
-cover $489\le\log_2 X_*<3589$.
-
-\subsection{The floor-counting tail}
-
-The remaining argument uses hard windows $(A,B]\cap\mathbb Z$,
-with $B=n(n+1)-1$ or $(n+1)^2-1$, respectively. Write $H=B-A$
-and let $X\ge B$ be the reference for the sieve. Set
-$L=\log X$, $z=X^{31/250}$ and $b=263/125$. The Richert weight is
+Use the pairs with \(48\leq i\leq66\), \(i<j<252\),
+\(c_i+c_j<1006\), and \(\ell\geq384\). Put \(T=j+\ell/4\).
+Away from the upper cap, if \(j=2m+\varepsilon\), then
 \[
- 3-b-\sum_{p\mid m}(1-b\log(p)/L)_+ .
+ T=\varepsilon+2\left\lfloor
+                   \frac{985-2i-d_k-4\varepsilon}{8}\right\rfloor.
 \]
-For squarefree $m\le X$ with three or more prime factors, the
-first three contributions repay $3-b$ since their logarithms
-sum to at most $L$. For all rough $m$ the weight is at most one.
-The actual divisor count is
-$\lfloor B/d\rfloor-\lfloor A/d\rfloor$. Replacing it by $H/d$
-defines the harmonic main term. The resulting signed difference
-of endpoint sums is estimated with both endpoints in
-$[X/2,2X]$. In every application here $H\ge(99/100)\sqrt X$.
-When normalized by $HV(z)$, the bound for the nonsquarefree
-contribution is at most
-\[
- \frac L4\left(\frac{1}{z-1}+\frac{200}{99}e^{-L/6}\right).
-\]
-For $L\ge2490$ this is smaller than $10^{-6}$, by the square
-count used above and the density estimate $V(z)>4/L$.
+Thus the exponent in the D6 bound is constant at a fixed lag
+for a group with the same \(i,T\). The implementation also
+groups by \(\lfloor(j-i)/8\rfloor\) for the cofactor bounds.
+For example, with \(\varrho_i=1001/(690i)\), the three D6
+components at product bit \(t\) are combined as
+\begin{equation}\label{eq:d8-d6-coeff}
+ P_{a,i}(t)=2.55\cdot0.77\,2^{i/2+t-a/8}
+       +6.60\cdot0.62\sqrt{\varrho_i}\,2^{i+t/2-3a/32}
+       +27.82\cdot0.71\varrho_i^{1/4}2^{i+t-5a/32}.
+\end{equation}
+If \(\eta_s\) bounds the density in the cofactor bit of lag
+\(s\), the two product bits are \(T-s\) and \(T-s+1\).
+The product map is injective, since the larger prime is recovered
+as the unique factor in its bin. The doubled width of the upper
+bit therefore replaces \(\eta_s\) by \(\eta_s/2\) there. The
+low bits are summed geometrically to lag 15, since each component
+of \eqref{eq:d8-d6-coeff} increases by at least \(2^{1/2}\) per
+bit. One may take
+\begin{align*}
+ S={}&\frac{31Z}{50}\,0.867\sqrt{\varrho_i\varrho_j}
+ \left[\frac72 P_{a,i}(T-15) \right.\\[-2pt]
+ &\left.\hspace{1.5em}+\frac{18}{25}\sum_{s=1}^{15}
+ \bigl(P_{a,i}(T-s)\sqrt{\eta_s}
+        +P_{a,i}(T-s+1)\sqrt{\eta_s/2}\bigr)\right].
+\end{align*}
+Within a group the coefficients \(P_{a,i}\) factor out. For each
+of the 31 remaining square-root sums, use weights
+\(\omega_j=4G+30\) and density factors \(u_j\) equal to
+\(\varrho_i\varrho_j\) times the appropriate support bound.
+Then \(\sum_j\omega_j\sqrt{u_j}\leq
+\sqrt{(\sum_j\omega_j)(\sum_j\omega_j u_j)}\).
+The two moments are affine in the common increment
+\(4(J-Y-1006)\). The geometric mean of two nonnegative affine
+functions is concave: its second derivative, where the product
+is positive, is
+\(- (AD-BC)^2/(4((A+Bx)(C+Dx))^{3/2})\).
+Its left tangent therefore bounds the group at every later
+increment. When the product at the left endpoint is zero, use the
+direct upward-rounded square root. This is the grouping step that
+avoids a separate numerical root enclosure for each member.
 
-The floor-counting range starts at $n=4952\cdot10^{537}$.
-Until $n=4990\cdot10^{537}$ use the common reference
-$X=(4990\cdot10^{537})^2$. This reference is at least $X_*$,
-and its logarithm is at least 2490. For larger $n$, when
-$\log X_*<8900$, use $X=B$ separately on each half.
-On both branches $L\ge2490$. With
-$\delta=(\log2)/4$, the ordinary lower-sieve rank is
-$\lfloor(11/20)L/\delta\rfloor$ and the upper rank on a marked
-prime of relative logarithm $t=\log(p)/L$ is
-\[
- \left\lfloor\frac L\delta
-     \min\{11/20-t,\ 2(14/29-t)\}\right\rfloor .
-\]
-The A8 recurrence and the A10 slab bounds compare the lower
-harmonic ordinary term, multiplied by $112/125$, with the sum
-of the upper harmonic marked terms at these ranks
-\cite{Legendre}. The checked main term is larger than $0.00605$
-in units $HV(z)$ on 241 slabs. One slab covers the cutoff scores
-\(c=1782,\ldots,1787\), where \(c=\lceil(62/125)L/\log 2\rceil\),
-and the remaining 240 cover scores 1788
-through 6369. The signed floor remainder in these units has
-absolute value at most $(100/99)\cdot0.00598$. Thus the lower
-bound $0.00605-(100/99)\cdot0.00598-10^{-6}$ is positive.
-The actual mass and endpoint comparison is checked in
-\texttt{TailA10NoPsiFinite.lean}. The few dyadic cells from height
-3589 to the start of this branch are checked in
-\texttt{HighPilotAndEarlyTailVerified.lean}; the comparison
-$4952\cdot10^{537}\le\lfloor\sqrt{2^{3593}}\rfloor$ places the
-start within this checked overlap.
+\subsection{Same-bin pairs and the final comparisons}
 
-For $\log X_*\ge8900$ take $X=X_*$ on both halves. Split the
-sieve into a small-prime part and a linear sieve on the
-remaining primes, using the explicit dimension-one sieve
-of Bordignon, Johnston and Starichkova \cite{BJS}. The
-dimension-one product input at its actual cutoff is
-\[
- \prod_{p\in\mathcal P}(1-1/p)^{-1}
-       \le 1.0001\frac{\log b_1}{\log a_1}
- \quad( e^{15}\le a_1\le b_1,\quad
-          \mathcal P\subseteq\{p:a_1\le p\le b_1\} ).
-\]
-To obtain it, write $D_1(x)=\sum_{p\le x}p^{-1}-\log\log x$.
-The directed reciprocal-prime certificate bounds
-$D_1(v)-D_1(u)$ by $0.00005$ for
-$3268999\le u\le v\le2^{28}$, and bounds
-$D_1(2^{28})-D_1(u)$ by $0.00001$ in the same range.
-Partial summation and Schoenfeld's estimate
-\cite{Schoenfeld}, applied with the ordinary Riemann hypothesis
-\cite{Alpoge}, give a combined bound $0.0000985$ above
-the first possible cutoff $e^{15}$. The quadratic and endpoint
-terms in $-\log(1-1/p)$ are included in the product comparison.
-Combining the lower ordinary model and the upper weighted
-marked model gives a lower bound $0.002196$ in units $HV(z)$.
-The final comparison can use the weaker model lower bound
-$0.000118$. The actual signed floor discrepancy costs less than
-$(100/99)\cdot0.000115$ in the same units, and the resulting bound
-$0.000118-(100/99)\cdot0.000115-10^{-6}$ is positive. These main term and
-window estimates are checked in \texttt{TailNestedMain.lean},
-\texttt{TailNestedError.lean} and \texttt{TailNestedFinal.lean}.
-The product-ratio proof and the finite slabs are joined in
-\texttt{HighReciprocalVerified.lean}.
+For \(49\leq i\leq58\), let \(K\) be the number of distinct
+prime factors of \(m\) in the bin \([2^i,2^{i+1})\), restricting
+to \(2^i\)-rough integers. The inequality
+\(\mathbf 1_{K\geq2}\geq\binom K2-2\binom K3\) gives a lower
+bound by half the ordered square of the bin, less half its
+diagonal and twice its triple mass. The diagonal is at most
+\(U/Q\), by the triangle count at each square modulus. To bound
+a triple modulus \(d\), apply the Selberg upper sieve to its
+cofactor with level \(D=2^{\lfloor i/2\rfloor}\). For every
+squarefree sieve modulus the triangle discrepancy is at most
+one, and the Selberg coefficients have modulus at most one.
+The Selberg denominator is at least \(\sum_{m\leq D}1/m\),
+by grouping integers according to their squarefree kernel.
+Thus the upper mass is \(r/(d\log(D+1))+D^2\).
 
-For $X_*\ge2^{3589}$ the two floor-counting branches and the
-overlap cells give both witnesses. For smaller $X_*$ in the
-proposition, the bounded certificates give them by
-\eqref{eq:oppermann-d9}. This proves
-Proposition~\ref{prop:tail}.
+If \(u_i\) is an upper bound for the reciprocal mass of the bin,
+with \(u_i\geq1/i\), the reciprocal mass of triples is at most
+\(u_i^3/6\). For its main term use
+\(V(z)\log z>0.56088\) and
+\(i/\lfloor i/2\rfloor\leq49/24\), which bound its coefficient
+in units of \((Z/(4i))Uu_i^3/6\) by \(147/40\).
+For the error, use \(a\geq32i+96\),
+\(\sqrt X\leq(309/500)ZU\) and the prime cardinality bound
+\(\#\mathrm{bin}(i)\leq(1001/690)2^i u_i\).
+They bound the coefficient in the same units by \(1/8\).
+Twice the triple deduction is therefore at most
+\((19/15)(Z/(4i))Uu_i^3\). Multiply the remaining event mass by
+\(J-Y-8(i+1)\). An event of this kind supplies one refund to
+an additional prime in the same bin as the least prime, while
+the different-bin rectangles refund primes in other bins. These
+credits can be added pointwise.
 
-\appendix
-\section{Certificate data and formal verification}\label{sec:replay}
-
-The finite checks enter the proof through inequalities about the
-actual translated sieve. A replay must establish a lower bound for
-the rough mass, upper bounds for the local marking charges and
-repeated-factor loss, and the stated strict residual. For the
-intermediate-height method, it also establishes the lower bound
-for the two-prime refund. For each height family the associated
-geometric and sieve-parameter comparisons are checked over the
-entire family. A final endpoint check joins the covered intervals.
-
-The finite bridge uses the data under
-\texttt{affine-path-scout/stock64} in the proof project.
-The entries in \texttt{head-affine192/head-budgets.tsv} give
-the caps \(F_{\ell,h}\) in the bridge, and \texttt{tail-budgets.tsv}
-gives the tail caps \(T_{\ell,h}\). The file \texttt{bridge99.tsv}
-in the supplement lists these comparisons after the group-rounding allowance. The common tail tape gives a
-stage, offset, hard value and mark value for each address
-in its range. The first two identify a legal read of the sieve
-recurrence. The last two determine the affine bound used in the
-fee sum. Thus the positive residual calculation and the
-verification of the data used in it have distinct mathematical
-content.
-
+The finite inputs to these calculations are the directed
+cofactor enclosures, prime-bin reciprocal bounds, and cofactor
+support-density bounds \(\eta_s\). With the indicated directed
+rounding, the gross term, marked debit and combined credits are
+as follows. The square debit is 4 in each row.
 \begin{center}
-\small
-\begin{tabular}{@{}ll@{}}
+\footnotesize
+\begin{tabular}{@{}rrrrr@{}}
 \toprule
-Range or result & Lean file or declaration \\
+\(a\)& Gross & \(M\)& \(F\)& Margin\\
 \midrule
-Initial range & \texttt{HalfJoint.initial\_through29504} \\
-Finite bridge & \texttt{Stock64GroupedHeadReduction.lean} \\
-Dyadic range and analytic tail & \texttt{D9ContinuousCoverage.lean} \\
-Quantitative finite bridge & \texttt{Stock64BridgeCounts.lean} \\
-Theorem~\ref{thm:main} & \texttt{VerifiedTarget.lean} \\
+1968 & 8395400145557 & 8710014383467 & 315206560634 & 592322720 \\
+1969 & 8386330957274 & 8701835987066 & 317472478900 & 1967449104 \\
+1970 & 8395919424482 & 8711815970621 & 317003933059 & 1107386916 \\
+1971 & 8386858824558 & 8704575380845 & 319708816033 & 1992259742 \\
 \bottomrule
 \end{tabular}
 \end{center}
-The files in the table are in the \texttt{Analytic} directory.
-In the namespace \texttt{OppermannP2}, the declaration
-\texttt{oppermann\_p2} has type \texttt{Target}. The target unfolds to two
-existential statements with the strict endpoints and the
-prime-or-distinct-product condition in Theorem~\ref{thm:main}.
-The axiom audit for that declaration reports
-\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
-The audit also checks that the 99 closed rows are the ones
-used by the theorem and verifies the declaration for the count bound.
-
-The formal proof uses Lean~4.35.0 and Mathlib at revision
-\texttt{56a00585}. The verification notes give the full revision,
-the versions of the Schoenfeld and ordinary RH proofs, and the
-import order for the generated certificate modules.
-Once these dependencies and the proof artifacts are built,
-the audit command is run from the proof project's root.
-
-\begin{verbatim}
-lake env lean -j1 -M22500 \
-  scripts/audit_quadratic_stock64_target.lean
-\end{verbatim}
-The project records the data and generators for those modules
-in \texttt{FORMALIZATION.md}. The lower-level finite arrays are
-checked by directed integer arithmetic and the Lean kernel.
-The included copy of the companion paper and its numerical
-supplement fixes the version of the estimates and tables
-cited in the main text. These companion files concern the
-full-square analysis. Replay of the half-interval theorem uses
-the separate Oppermann proof project and its certificate data.
 
 \begin{thebibliography}{99}
 
@@ -1178,6 +2020,12 @@ P. J. Campbell,
 On the existence of integers with at most 3 prime factors between every pair of consecutive squares,
 \href{https://arxiv.org/abs/2603.10356v2}{arXiv:2603.10356v2}, 2026.
 
+\bibitem{ChenShortIntervals}
+J.-R. Chen,
+On the distribution of almost primes in an interval,
+\emph{Sci. Sinica} \textbf{18} (1975), 611--627.
+\href{https://doi.org/10.1360/ya1975-18-5-611}{doi:10.1360/ya1975-18-5-611}.
+
 \bibitem{Dusart}
 P. Dusart,
 Explicit estimates of some functions over primes,
@@ -1189,6 +2037,12 @@ G. Greaves,
 The weighted linear sieve and Selberg's \(\lambda^2\)-method,
 \emph{Acta Arith.} \textbf{47} (1986), 71--96.
 \href{https://doi.org/10.4064/aa-47-1-71-96}{doi:10.4064/aa-47-1-71-96}.
+
+\bibitem{IwaniecLaborde}
+H. Iwaniec and M. Laborde,
+\(P_2\) in short intervals,
+\emph{Ann. Inst. Fourier} \textbf{31} (1981), no.~4, 37--56.
+\href{https://doi.org/10.5802/aif.848}{doi:10.5802/aif.848}.
 
 \bibitem{Schoenfeld}
 L. Schoenfeld,
@@ -1227,6 +2081,12 @@ A. Weeks,
 \emph{Explicit polynomial bounds for Jacobsthal's function},
 November 2026.
 \href{https://hexagonmath.org/2611.01459v1}{HexagonMath:2611.01459v1}.
+
+\bibitem{WuShortIntervals}
+J. Wu,
+Almost primes in short intervals,
+\emph{Sci. China Math.} \textbf{53} (2010), 2511--2524.
+\href{https://doi.org/10.1007/s11425-010-4039-y}{doi:10.1007/s11425-010-4039-y}.
 
 \end{thebibliography}
 \end{document}

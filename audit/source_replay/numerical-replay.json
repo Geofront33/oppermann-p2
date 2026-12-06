@@ -1,0 +1,40 @@
+{
+  "prime_windows": {
+    "windows": 44,
+    "audit_log_sha256": "1cd229a5051c4e70ca8b50107d599b4a9087014b4f50273738b543e328732754"
+  },
+  "ordinary_prefix": {
+    "steps": 128,
+    "coefficient_bounds": 2000,
+    "audit_log_sha256": "eabf2625501b7218a06afea83c08acedc379961505e62e43fdf4accf991583d9"
+  },
+  "recurrence": {
+    "stages": 2400,
+    "ordinary_words": 163430400,
+    "retained_marked_words": 26807110,
+    "audit_log_sha256": "c92bc171f98b4301dec4911392b569ea9eb8e2c6de5fbd401c2c4551006cba34"
+  },
+  "score_quotes": {
+    "rows": 632,
+    "score_obligations": 14946736,
+    "audit_log_sha256": [
+      "2ff80d6472930f4a4499329e686e619cf347db87c1f2c79ccc63acb264acfcdb",
+      "8ccbbaeacd26183aa2ebcf6190052f5ab2ca554a1eed5e1d1e5f4f877185a483",
+      "7ab5509ddac2864fe908aad74d8d64a5a56043ddef91dd06c1ec046b81049b1a",
+      "e9193fe499a54c699c95d6579a576483391b980331fef3d97ec8ef464bb7697a",
+      "01b813cfe8ffcf759b8f4a8c89dc12fbbc592425ae2ec0458854744c41f6d48b",
+      "ee5314e7e77e7af35843254147ba9e1d70c628f1161539fba40e585f8d3df1e9"
+    ]
+  },
+  "fee_packets": {
+    "rows": 632,
+    "packets": 110066,
+    "smallest_slack": 1262,
+    "audit_log_sha256": "6f85eeef491bf97eb51994934090e6dfcd0115260c84316d5b273dbd681e43c0"
+  },
+  "directed_final_comparisons": {
+    "shared_sieve_rows": 632,
+    "D9_bands": 181,
+    "audit_log_sha256": "861d83c1e18c8714871ebde5a26dbc7353fe975f2afcc73858a43bcfb46115ea"
+  }
+}
