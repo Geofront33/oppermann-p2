@@ -17,8 +17,9 @@ PROOF = ROOT / 'oppermann-p2'
 TOOLING = ROOT / 'audit/source_replay'
 RUN = PROOF / '.lake/source-replay'
 RELEASE = 'https://github.com/Geofront33/oppermann-p2/releases/download/lean-unified-replay'
+CURRENT_RELEASE = 'https://github.com/Geofront33/oppermann-p2/releases/download/source-replay'
 sys.path.insert(0, str(TOOLING))
-from inputs import digest, pack_extra_inputs, prepare_inputs
+from inputs import digest, pack_extra_inputs, prepare_current_inputs, prepare_inputs
 
 
 def save_json(path, value):
@@ -67,6 +68,30 @@ def prepare_packages(manifest, packages):
     return receipts
 
 
+def validate_source_plan(path):
+    with (TOOLING / 'current-plan.jsonl').open() as stream:
+        expected = {row['name']: row for row in map(json.loads, stream)}
+    with path.open() as stream:
+        actual = {row['name']: row for row in map(json.loads, stream)}
+    if actual.keys() != expected.keys():
+        raise ValueError(f'Source closure differs from the published plan: '
+                         f'{len(actual.keys() - expected.keys())} extra, '
+                         f'{len(expected.keys() - actual.keys())} missing')
+    for name, target in expected.items():
+        row = actual[name]
+        source = Path(row['source'])
+        expected_root = path.parent if target['cwd'] == 'package' else ROOT
+        imports = {n for n in row['imports'] if n.split('.')[0] not in {'Init', 'Lean', 'Std', 'Lake'}}
+        if (source != expected_root / target['source'] or imports != set(target['imports'])
+                or digest(source) != target['sha256']):
+            raise ValueError(f'Source path, imports or SHA-256 differ for {name}')
+        row['cwd'] = str(source.parent if target['cwd'] == 'source' else
+                         Path(row['sourceRoot']) if target['cwd'] == 'package' else PROOF)
+        row['source_sha256'] = target['sha256']
+    path.write_text(''.join(json.dumps(row) + '\n' for row in actual.values()))
+    print(f'Verified hashes and source closure for all {len(actual):,} modules', flush=True)
+
+
 def prepare(args):
     env = {key: val for key, val in os.environ.items() if key not in ('LEAN_PATH', 'LEAN_SYSROOT', 'LEAN_SRC_PATH')}
     env['LEAN_NUM_THREADS'] = '1'
@@ -77,9 +102,11 @@ def prepare(args):
     cache = RUN / 'inputs'
     cache.mkdir(exist_ok=True)
     prepare_inputs(ROOT, RELEASE, cache, args.assets_dir)
+    prepare_current_inputs(ROOT, CURRENT_RELEASE, cache, args.assets_dir)
     input_manifests = [ROOT / 'SHA256SUMS', ROOT / 'oppermann-shared-inputs.tar.zst.sha256',
                        TOOLING / 'shared-inputs.sha256', PROOF / 'spaced-archives.sha256',
-                       PROOF / 'spaced-assets.sha256']
+                       PROOF / 'spaced-assets.sha256', TOOLING / 'current-inputs.json',
+                       TOOLING / 'current-plan.jsonl']
     save_json(RUN / 'input-provenance.json', {str(path.relative_to(ROOT)): digest(path) for path in input_manifests})
     packages = prepare_packages(PROOF / 'lake-manifest.json', RUN / 'packages')
     save_json(RUN / 'package-provenance.json', packages)
@@ -87,12 +114,13 @@ def prepare(args):
         (PROOF / 'generated-outputs' / stem / 'CoarseProfileReplay').mkdir(parents=True, exist_ok=True)
     subprocess.run([str(lean), '-j1', '--run', str(TOOLING / 'ColdPlan.lean'), str(ROOT), str(RUN)],
                    cwd=ROOT, env=env, check=True)
+    validate_source_plan(RUN / 'plan.jsonl')
     return lean, env
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('--assets-dir', type=Path, help='Use a local directory containing the four proof replay assets')
+    parser.add_argument('--assets-dir', type=Path, help='Use a local directory containing the proof replay assets')
     parser.add_argument('--prepare-only', action='store_true', help='Verify inputs and resolve imports without building modules')
     parser.add_argument('--resume', action='store_true', help='Verify and reuse this replay’s completed modules')
     parser.add_argument('--jobs', default=4, type=int, help='Total parallel module limit')

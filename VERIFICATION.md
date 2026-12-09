@@ -2,11 +2,15 @@
 
 ## Source replay
 
-The [source replay](README.md#build-the-lean-proof-from-source) targets `OppermannP2.Analytic.FourRegimeTarget`. The [statement audit](audit/FourRegimes.lean) checks both strict open intervals, the distinct-factor condition and the final proof's dependencies. The [count audit](audit/source_replay/AuditCounts.lean) checks the finite-sieve count and the high-window count with the prime-factor cutoff. The audits allow only `propext`, `Classical.choice`, and `Quot.sound`.
+The [source replay](README.md#build-the-lean-proof-from-source) targets `FourRegimeVerified988`. Its [audit](audit/source_replay/Audit988.lean) checks both strict open intervals, the distinct-factor condition, the two finite-sieve counts and the analytic window count with the prime-factor cutoff. All four declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
 
-The target completed a source replay from an empty output library on December 7, 2026. All 15,609 proof-source modules and 9,031 pinned package modules in the target dependency closure compiled under Lean 4.35.0. The main statement and both quantitative declarations passed the audits above. The [cold replay receipt](audit/source_replay/cold-replay.json) records the inputs and output digests. The release plan was compared to the successful cold run by module, source path, source SHA-256 and imports. The public audit files were also run against that output library. A separate clean checkout hydrated all four release archives, fetched the nine pinned dependency repositories, and resolved the same 24,640 modules with matching source hashes and imports.
+The target completed source replay from an empty output library on December 9, 2026. All 4,916 project modules and 9,031 pinned package modules compiled under Lean 4.35.0. The [cold replay receipt](audit/source_replay/current-cold-replay.json) records the run. A separate preparation check verified the public release inputs, source hashes and all logical imports against the [portable source plan](audit/source_replay/current-plan.jsonl). The 81 relocated trace sources differ from the cold inputs only in the path strings used to read byte-identical certificates. The public audit was checked against the cold output library.
 
-## Independent numerical replay
+## Earlier source replay
+
+The previous release compiled 24,640 modules from an empty output library on December 7, 2026. Its [receipt](audit/source_replay/cold-replay.json), [statement audit](audit/FourRegimes.lean) and [count audit](audit/source_replay/AuditCounts.lean) document the earlier proof.
+
+## Independent numerical replay of the earlier release
 
 The Python checkers passed all 44 segmented prime windows, all 128 ordinary prefix steps, all 2,400 shared-sieve recurrence stages, all 14,946,736 score obligations, and all 110,066 fee packets. The final directed comparisons passed for all 632 shared-sieve rows and 181 refund bands. The [numerical receipt](audit/source_replay/numerical-replay.json) records the counts and scope. The [independent checker commands](oppermann-p2-journal/supplement/independent-checks/README.md) use the frozen numerical inputs and directed analytic bounds.
 

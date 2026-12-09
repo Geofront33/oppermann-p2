@@ -15,8 +15,7 @@ from inputs import digest
 TOOLING = Path(__file__).resolve().parent
 WORKTREE = TOOLING.parents[1]
 PROOF = WORKTREE / 'oppermann-p2'
-STATEMENT_AUDIT = WORKTREE / 'audit' / 'FourRegimes.lean'
-COUNT_AUDIT = TOOLING / 'AuditCounts.lean'
+STATEMENT_AUDIT = TOOLING / 'Audit988.lean'
 CORE = {'Init', 'Lean', 'Std', 'Lake'}
 PACKAGE_ARGS = {
     'mathlib': ('-Dpp.unicode.fun=true', '-DautoImplicit=false', '-DmaxSynthPendingDepth=3',
@@ -39,15 +38,13 @@ PROOF_ARGS = {
 }
 for _root in ('New', 'Main', 'Statements'):
     PROOF_ARGS[_root] = PROOF_ARGS['Lib']
-TARGET = 'OppermannP2.Analytic.FourRegimeTarget'
-TARGET_DECLARATION = 'OppermannP2.oppermann_p2_four_regimes'
-# These modules required isolated jobs in the macOS source replay.
+TARGET = 'FourRegimeVerified988'
 ISOLATED_MEMORY = {
-    'OppermannP2.HalfTableFirstD9': 24576,
-    'OppermannP2.HalfTableHighD3Stages.HighQuarterSeed': 15500,
-    'OppermannP2.Analytic.D8Pilot1968Numbers': 24576,
+    'OppermannP2.HalfTableHighD3Stages.HighQuarterSeed': 20000,
+    'OppermannP2.HalfTableHighD3Stages.HighQuarterSeed664': 20000,
 }
-
+FIXED_LANE = re.compile(r'Fixed800Lane\d{4}End\d{4}$')
+FIXED_STATE = re.compile(r'Fixed800State\d{4}$')
 
 
 def save(path, value):
@@ -85,7 +82,6 @@ def main():
         'lean': version,
         'package_sources_sha256': digest(run / 'package-provenance.json'),
         'audit_sha256': digest(STATEMENT_AUDIT),
-        'count_audit_sha256': digest(COUNT_AUDIT),
         'initial_lean_path': [str(run / 'lib')],
         'fresh_library_initial_contents': 0,
     }
@@ -107,6 +103,10 @@ def main():
     rank = {}
     for name in reversed(order):
         rank[name] = 1 + max((rank[dependent] for dependent in reverse[name]), default=0)
+    fixed_lanes = {name for name in plan if FIXED_LANE.fullmatch(name)}
+
+    def priority(name):
+        return (name not in ISOLATED_MEMORY, -rank[name], name)
 
     lib, logs = run / 'lib', run / 'logs'
     history = run / 'compiled.jsonl'
@@ -124,7 +124,7 @@ def main():
                 latest[record['name']] = record
         for name, record in latest.items():
             if record['returncode'] == 0 and output_for(lib, name).is_file():
-                if record['source_sha256'] != digest(Path(plan[name]['source'])):
+                if record['source_sha256'] != plan[name]['source_sha256']:
                     raise RuntimeError(f'Compiled input source changed at {name}')
                 done.add(name)
         for name in done:
@@ -142,7 +142,7 @@ def main():
     failures = {}
     group_done = Counter('package' if is_package[n] else 'proof' for n in done)
     togo = {name: len(parents - done) for name, parents in deps.items() if name not in done}
-    ready = [(-rank[name], name) for name, count in togo.items() if count == 0]
+    ready = [priority(name) for name, count in togo.items() if count == 0]
     heapq.heapify(ready)
     active = {}
     disk_blocked = False
@@ -160,7 +160,7 @@ def main():
         row = plan[name]
         source = Path(row['source'])
         package_root = Path(row['sourceRoot'])
-        cwd = package_root if is_package[name] else PROOF
+        cwd = row['cwd']
         extra = (PACKAGE_ARGS.get(package_root.name, ()) if is_package[name]
                  else PROOF_ARGS.get(name.split('.')[0], ()))
         output = output_for(lib, name)
@@ -169,6 +169,8 @@ def main():
         if log.exists():
             log.rename(log.with_suffix(f'.{time():.0f}.previous.log'))
         memory = max(args.memory, ISOLATED_MEMORY.get(name, 0))
+        if name in fixed_lanes or FIXED_STATE.fullmatch(name):
+            memory = max(memory, 18000)
         cmd = [lean, '-j1', f'-M{memory}',
                f'--root={package_root}', *extra, '-o', str(output), str(source)]
         source_digest = digest(source)
@@ -189,25 +191,32 @@ def main():
             held = []
             while (ready and len(active) < args.jobs and not disk_blocked
                    and not any(name in ISOLATED_MEMORY for name in active.values())):
+                running_lanes = any(name in fixed_lanes for name in active.values())
+                if running_lanes and len(active) >= 4:
+                    break
                 if shutil.disk_usage(lib).free < 5 * 2**30:
                     disk_blocked = True
                     print('Disk reserve reached. Stopping dispatch until there is more room.', flush=True)
                     break
-                score, name = heapq.heappop(ready)
+                entry = heapq.heappop(ready)
+                name = entry[-1]
+                if name in ISOLATED_MEMORY and active:
+                    held.append(entry)
+                    break
+                if (running_lanes and name not in fixed_lanes or
+                        name in fixed_lanes and active and not running_lanes):
+                    held.append(entry)
+                    continue
                 if name in ISOLATED_MEMORY:
-                    # Drain ordinary jobs before launching an isolated module.
-                    if active:
-                        held.append((score, name))
-                        break
                     print(f'Building isolated module {name}', flush=True)
                     active[workers.submit(compile_module, name)] = name
                     break
                 heavy = sum(not is_package[item] for item in active.values())
                 if not is_package[name] and (heavy >= args.proof_jobs or len(active) >= mixed_job_limit):
-                    held.append((score, name))
+                    held.append(entry)
                     continue
                 if is_package[name] and heavy and len(active) >= mixed_job_limit:
-                    held.append((score, name))
+                    held.append(entry)
                     continue
                 active[workers.submit(compile_module, name)] = name
             for item in held:
@@ -231,7 +240,7 @@ def main():
                     if child in togo:
                         togo[child] -= 1
                         if togo[child] == 0:
-                            heapq.heappush(ready, (-rank[child], child))
+                            heapq.heappush(ready, priority(child))
                 if len(done) % 100 == 0:
                     print(f'{len(done)}/{len(plan)} built after {monotonic()-start:.1f}s', flush=True)
             if monotonic() - tick > 8:
@@ -241,24 +250,13 @@ def main():
         progress('disk-limit' if disk_blocked else 'failed')
         raise SystemExit(1)
     progress('auditing')
-    audit = run / 'Audit.lean'
-    audit.write_text(STATEMENT_AUDIT.read_text() + f'\n#print axioms {TARGET_DECLARATION}\n')
     with (run/'audit.log').open('w') as log:
-        result = subprocess.run([lean, '-j1', f'-M{args.memory}', f'--root={run}', str(audit)],
-                                cwd=WORKTREE, env=env, stdout=log, stderr=subprocess.STDOUT)
-    receipt = (run/'audit.log').read_text()
-    axioms = re.search(r'depends on axioms: \[([^\]]+)\]', receipt)
-    if result.returncode or not axioms or set(re.split(r',\s*', axioms[1])) != {'propext', 'Classical.choice', 'Quot.sound'}:
-        progress('audit-failed')
-        raise SystemExit(1)
-    print(receipt, end='')
-    with (run / 'audit-counts.log').open('w') as log:
-        result = subprocess.run([lean, '-j1', f'-M{args.memory}', f'--root={TOOLING}', str(COUNT_AUDIT)],
+        result = subprocess.run([lean, '-j1', f'-M{args.memory}', f'--root={TOOLING}', str(STATEMENT_AUDIT)],
                                 cwd=WORKTREE, env=env, stdout=log, stderr=subprocess.STDOUT)
     if result.returncode:
         progress('audit-failed')
         raise SystemExit(1)
-    print((run / 'audit-counts.log').read_text(), end='')
+    print((run / 'audit.log').read_text(), end='')
     progress('complete')
     print(f'Cold target and axiom audit passed after {monotonic()-start:.1f}s', flush=True)
 

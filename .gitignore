@@ -8,3 +8,4 @@ __pycache__/
 *.ir.sig
 /oppermann-p2-v1/
 /oppermann-p2-v1.tar.zst
+/oppermann-p2/generated/current/*.bin

@@ -1,0 +1,128 @@
+import JointPivotEndpoint1077
+import CompleteSincUniformExtras1027
+import CompleteComparisonPayment
+
+/-! The two loss moments pay the complete sinc kernel on the whole
+988 ray using the height dependence of their respective short caps. -/
+
+namespace OppermannP2.JointPivotHarmonicEndpoint988
+
+open Finset Real
+open CompleteComparisonPayment (fee_growth_at pay_with_log)
+open LegendreP2.FullScore (Cell)
+open TentTailCount (logReference)
+open TailHeight (height2 height2_log)
+open PrefixCrossedMomentsAudit (dyad)
+open ShiftedTailTransport (comparisonAddressSize)
+open ScoreSieveWordMasks (comparisonCost)
+open private cost_nonneg from CompleteSincShellRay
+open HeadTailBoxKernel (tailFee)
+open CompleteSincShellRay (fee)
+open CompleteSincShellPayment (positiveDyad)
+open private fee_nonneg from CompleteSincShellRay
+open private read_moment from JointPivotEndpoint1077
+open private dyad_pos dyad_add from OppermannP2.Analytic.HeadTail.PrefixCrossedMomentsAudit
+open private dyad_bound from OppermannP2.Analytic.HeadTail.HeadTailLowScalarAudit
+open scoped Classical
+
+noncomputable section
+
+def budget (h unchecked checked : ℝ) : ℝ :=
+  80*(unchecked*dyad (-0.019*h)+checked*dyad (-0.028*h))
+
+
+theorem fee_growth {n : ℕ} (height : 988 ≤ height2 n) :
+    CompleteSincShellRay.fee n ≤ (1.644*5.441*11.882^2)*(height2 n/988)^3 :=
+  fee_growth_at (by norm_num) (by norm_num) height
+
+
+private theorem pay_with {n : ℕ} {r V B P c : ℝ} (height : 988 ≤ height2 n)
+    (r0 : 0 ≤ r) (B0 : 0 ≤ B) (volume : 0.56 ≤ V*((31/250:ℝ)*logReference n))
+    (sumBound : P ≤ 1.644*B)
+    (credit : ((31/250:ℝ)/0.56)*logReference n*fee n*B ≤ c) :
+    tailFee 1 (comparisonCost (ShiftedTailTransport.comparisonAddressSize n))*r*P ≤ c*(r*V) := by
+  apply pay_with_log _ r0 B0 volume sumBound credit
+  rw [←height2_log]
+  exact mul_pos ((by norm_num : (0:ℝ)<988).trans_le height) (log_pos (by norm_num))
+
+def endpointCharge (unchecked checked : ℝ) : ℝ := 34.376*unchecked+0.07243*checked
+
+/-- The comparison fee grows at most cubically and the volume
+normalization linearly. Both exponential rates cover that growth. -/
+theorem normalized {n : ℕ} (height : 988 ≤ height2 n) {u c : ℝ}
+    (u0 : 0 ≤ u) (c0 : 0 ≤ c) :
+    ((31/250:ℝ)/0.56)*logReference n*fee n*budget (height2 n) u c ≤ endpointCharge u c := by
+  let h := height2 n
+  let y := h/988
+  let W : ℝ := (31/250)/0.56*684.829415*(1.644*5.441*11.882^2)
+  have h0 : 0 ≤ h := (by norm_num : (0:ℝ) ≤ 988).trans height
+  have y0 : 0 ≤ y := by unfold y; positivity
+  have Vnorm : ((31/250:ℝ)/0.56)*logReference n*fee n ≤ W*y^4 := by
+    have logCap : logReference n ≤ 684.829415*y := by
+      rw [←height2_log]
+      change h*log 2 ≤ 684.829415*y
+      have q := mul_le_mul_of_nonneg_left log_two_lt_d9.le h0
+      unfold y
+      linarith only [q,h0]
+    calc
+      _ ≤ ((31/250:ℝ)/0.56)*(684.829415*y)*((1.644*5.441*11.882^2)*y^3) := by
+        exact mul_le_mul (mul_le_mul_of_nonneg_left logCap (by norm_num))
+          (fee_growth height) (fee_nonneg n) (by positivity)
+      _ = _ := by unfold W; ring
+  have uDy : y^4*dyad (-0.019*h) ≤ dyad (-0.019*988) :=
+    FeeWeightedInverse.anchored (by norm_num) height 4 (by norm_num; linarith only [log_two_gt_d9])
+  have cDy : y^4*dyad (-0.028*h) ≤ dyad (-0.028*988) :=
+    FeeWeightedInverse.anchored (by norm_num) height 4 (by norm_num; linarith only [log_two_gt_d9])
+  have uDy0 : dyad (-0.019*988) ≤ 2.233907e-6 :=
+    dyad_bound (-18.772) 2.233907e-6 (by norm_num)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have cDy0 : dyad (-0.028*988) ≤ 4.702256e-9 :=
+    dyad_bound (-27.664) 4.702256e-9 (by norm_num)
+      (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have B0 : 0 ≤ budget h u c := by unfold budget; positivity [dyad_pos (-0.019*h),dyad_pos (-0.028*h)]
+  have uCost : W*80*(y^4*dyad (-0.019*h)) ≤ 34.376 :=
+    (mul_le_mul_of_nonneg_left (uDy.trans uDy0) (by unfold W; positivity)).trans
+      (by unfold W; norm_num)
+  have cCost : W*80*(y^4*dyad (-0.028*h)) ≤ 0.07243 :=
+    (mul_le_mul_of_nonneg_left (cDy.trans cDy0) (by unfold W; positivity)).trans
+      (by unfold W; norm_num)
+  calc
+    _ ≤ W*y^4*budget h u c := mul_le_mul_of_nonneg_right Vnorm B0
+    _ = (W*80*(y^4*dyad (-0.019*h)))*u+(W*80*(y^4*dyad (-0.028*h)))*c := by unfold budget; ring
+    _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_right uCost u0) (mul_le_mul_of_nonneg_right cCost c0)
+
+theorem paid_from_moments {n : ℕ} {r V P cap u c : ℝ} (height : 988 ≤ height2 n)
+    (r0 : 0 ≤ r) (volume : 0.56 ≤ V*((31/250:ℝ)*logReference n)) (u0 : 0 ≤ u) (c0 : 0 ≤ c)
+    (T : Finset Cell) (wU wC : Cell → ℝ)
+    (momentU : (∑ x∈T,wU x*dyad ((x.1:ℝ)/2+x.2)) ≤ dyad (0.356*height2 n)*u)
+    (momentC : (∑ x∈T,wC x*dyad ((x.1:ℝ)/2+x.2)) ≤ dyad (0.347*height2 n)*c)
+    (raw : P ≤ 1.644*80*((∑ x∈T,wU x*positiveDyad (height2 n) x)+
+      ∑ x∈T,wC x*positiveDyad (height2 n) x))
+    (endpoint : endpointCharge u c ≤ cap) :
+    tailFee 1 (comparisonCost (comparisonAddressSize n))*r*P ≤ cap*(r*V) := by
+  let h := height2 n
+  have b0 : 0 ≤ budget h u c := by unfold budget; positivity [dyad_pos (-0.019*h),dyad_pos (-0.028*h)]
+  apply pay_with height r0 b0 volume _ ((normalized height u0 c0).trans endpoint)
+  have useU := mul_le_mul_of_nonneg_left momentU (dyad_pos (-(3/8:ℝ)*h)).le
+  have useC := mul_le_mul_of_nonneg_left momentC (dyad_pos (-(3/8:ℝ)*h)).le
+  have ufit : (∑ x∈T,wU x*positiveDyad h x) ≤ u*dyad (-0.019*h) := by
+    rw [read_moment]
+    refine useU.trans_eq ?_
+    rw [←mul_assoc,←dyad_add,mul_comm]
+    congr 2
+    ring
+  have cfit : (∑ x∈T,wC x*positiveDyad h x) ≤ c*dyad (-0.028*h) := by
+    rw [read_moment]
+    refine useC.trans_eq ?_
+    rw [←mul_assoc,←dyad_add,mul_comm]
+    congr 2
+    ring
+  exact raw.trans ((mul_le_mul_of_nonneg_left (add_le_add ufit cfit) (by norm_num)).trans_eq (by
+    unfold budget
+    ring))
+
+#print axioms normalized
+#print axioms paid_from_moments
+
+end
+end OppermannP2.JointPivotHarmonicEndpoint988

@@ -26,14 +26,14 @@ def sourceRoots (worktree packages : FilePath) (name : Name) : Array FilePath :=
   | "ProofWidgets" => #[packages / "proofwidgets"]
   | "Qq" => #[packages / "Qq"]
   | "Cli" => #[packages / "Cli"]
-  | _ => #[proof, proof / "generated" / "spaced", proof / "generated"]
+  | _ => #[proof / "generated" / "current", proof, proof / "generated" / "spaced", proof / "generated"]
 
 def main (args : List String) : IO UInt32 := do
   let [worktreePath, runPath] := args |
     throw <| IO.userError "Expected the isolated worktree and cold-run directory"
   let worktree : FilePath := ⟨worktreePath⟩
   let run : FilePath := ⟨runPath⟩
-  let mut pending := #[(`OppermannP2.Analytic.FourRegimeTarget, `coldRoot)]
+  let mut pending := #[(`FourRegimeVerified988, `coldRoot)]
   let mut visited : Std.HashSet Name := {}
   let mut missing : Array String := #[]
   let mut rows : Array ColdSource := #[]

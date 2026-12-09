@@ -1,6 +1,7 @@
 """Fetch and verify the input files used by the source build."""
 
 from hashlib import sha256
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -109,7 +110,7 @@ def fetch(name, release_url, cache, assets_dir):
 
 
 def extract_zstd(bundle, dest):
-    with subprocess.Popen(['zstd', '-dc', str(bundle)], stdout=subprocess.PIPE) as decoder:
+    with subprocess.Popen(['zstd', '-dc', str(bundle.resolve())], stdout=subprocess.PIPE) as decoder:
         unpack = subprocess.run(['tar', '-xf', '-', '-C', str(dest)], stdin=decoder.stdout)
         decoder.stdout.close()
         if decoder.wait() or unpack.returncode:
@@ -153,3 +154,31 @@ def prepare_inputs(root, release_url, cache, assets_dir):
             if assets_dir is None:
                 bundle.unlink()
             raise
+
+
+def prepare_current_inputs(root, release_url, cache, assets_dir):
+    manifest = root / 'audit/source_replay/current-inputs.json'
+    archives = json.loads(manifest.read_text())['archives']
+    dest = root / 'oppermann-p2/generated/current'
+    for name, info in archives.items():
+        members = info['members']
+        if first_invalid(dest, members) is None:
+            continue
+        bundle = fetch(name, release_url, cache, assets_dir)
+        if digest(bundle) != info['sha256']:
+            if assets_dir is None:
+                bundle.unlink()
+            raise ValueError(f'SHA-256 mismatch for {bundle}')
+        print(f'Extracting {name}', flush=True)
+        with TemporaryDirectory(prefix='.current-replay-', dir=dest) as directory:
+            pending = Path(directory)
+            extract_zstd(bundle, pending)
+            if {path.name for path in pending.iterdir()} != set(members):
+                raise ValueError(f'Unexpected members in {bundle}')
+            if any(path.is_symlink() or not path.is_file() for path in pending.iterdir()):
+                raise ValueError(f'Expected regular files in {bundle}')
+            invalid = first_invalid(pending, members)
+            if invalid:
+                raise ValueError(f'Missing or modified proof input {invalid} in {bundle}')
+            for member in members:
+                (pending / member).replace(dest / member)

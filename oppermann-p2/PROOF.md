@@ -5,7 +5,13 @@
 I_-(n)=(n^2,n(n+1)),\qquad
 I_+(n)=(n(n+1),(n+1)^2)
 \]
-各含一个素数或两个不同素数的乘积。下文把这两类数统称为 \(P_2\)。[英文预印本](../oppermann-p2-journal/paper.pdf) · [Lean 主定理](OppermannP2/Analytic/VerifiedTarget.lean)
+各含一个素数或两个不同素数的乘积。下文把这两类数统称为 \(P_2\)。[英文预印本](../oppermann-p2-journal/paper.pdf) · [当前 Lean 主定理](generated/current/FourRegimeVerified988.lean)
+
+当前证明记 \(X=n^2+2n\)、\(h=\log_2X\)、\(W_n=2\lfloor n/2\rfloor\)。在 \(h<78\) 时用素数窗口和间隔构造。在 \(78\le h<524\) 时用停筛计数，在 \(524\le h<800\) 时用固定检查点，分别得到每侧 \(\lceil W_n/3421467\rceil\) 和 \(\lceil W_n/1411829\rceil\) 的下界。D9 证书桥承担 \(800\le h<988\) 的覆盖，统一解析计数从 \(h=988\) 开始。 [有限筛](generated/current/FiniteThrough800.lean) · [D9 桥](generated/current/D9Bridge800To1000.lean) · [解析计数](generated/current/D9Count988.lean) · [独立审计](../audit/source_replay/Audit988.lean)
+
+## 早期证明记录
+
+下文保留早期 99 行有限桥和 D9 接合的推导。 [早期 Lean 入口](OppermannP2/Analytic/VerifiedTarget.lean)
 
 令
 \[

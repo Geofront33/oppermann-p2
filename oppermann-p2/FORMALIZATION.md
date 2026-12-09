@@ -1,5 +1,9 @@
 # Lean 形式化
 
+当前发布入口是 `OppermannP2.FourRegimeVerified988.oppermann_p2`。全量源码重放和四项声明审计见[验证报告](../VERIFICATION.md)。 [入口](generated/current/FourRegimeVerified988.lean) · [复现命令](../README.md#build-the-lean-proof-from-source)
+
+## 早期形式化记录
+
 完整定理 `OppermannP2.oppermann_p2 : OppermannP2.Target` 已通过 Lean 内核，公理审计只列出 `propext`、`Classical.choice`、`Quot.sound`。有限筛过渡段采用 99 个评分行，覆盖分数 29504 至 31296。下表保留证明使用的有限证书和解析估计，也列出较早的条件归约。 [完整定理](OppermannP2/Analytic/VerifiedTarget.lean) · [匹配构建](data/handoff-2026-12-03/audits/MatchedColdTarget.md)
 
 `target_of_remaining_bands` 已接入 Lean 验证的初始范围和整个大参数尾段，直接列出其余三个区间和两个切比雪夫前提。 [分段定理](OppermannP2/RemainingBands.lean)

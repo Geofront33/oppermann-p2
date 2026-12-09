@@ -15,12 +15,14 @@ gives old and portable source hashes for files whose input or output
 locations were made relative to the proof directory. The Lean proofs,
 data encodings and arithmetic checks use the same declarations.
 
-The current [source plan](module-plan.json) selects the modules reachable
-from the current theorem. Retained inputs are in the shared replay
+The current [source plan](audit/source_replay/current-plan.jsonl) selects the
+13,947 modules reachable from `FourRegimeVerified988`. The
+[certificate manifest](audit/source_replay/current-inputs.json) identifies the
+3,990 inputs added for the finite-sieve proof. Retained inputs are in the shared replay
 archive. Its `shared-input-origins.tsv` identifies each input's original
 original path and SHA-256, including the retained terminal inputs placed at the
-paths used by Lean. The [finite-sieve plan](oppermann-p2/spaced-module-plan.json)
-lists the new generated sources and inputs. The driver derives logical
+paths used by Lean. The [earlier finite-sieve plan](oppermann-p2/spaced-module-plan.json)
+lists the generated sources and inputs of the preceding release. The driver derives logical
 module names from these paths and prepares the required output
 directories.
 
